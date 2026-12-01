@@ -32,7 +32,9 @@ const baseOptions = {
     entities: ["dist/**/*.entity.js", "dist/**/*.embeddable.js"],
     entitiesTs: ["src/**/*.entity.ts", "src/**/*.embeddable.ts"],
     loadStrategy: LoadStrategy.JOINED,
-    allowGlobalContext: true,
+    // The global EntityManager keeps every loaded entity forever (memory leak):
+    // only the tests, which call services outside of a request, may use it.
+    allowGlobalContext: process.env.NODE_ENV === "test",
 };
 
 const config: Options = definePGConfig({
