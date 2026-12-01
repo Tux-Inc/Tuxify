@@ -54,7 +54,8 @@ describe("AuthService", () => {
     // The auth service sends emails through the mailer service over NATS.
     const mailerClient = { emit: jest.fn() };
     const emitted = (pattern: string) =>
-        mailerClient.emit.mock.calls.filter(([subject]) => subject === pattern).length;
+        mailerClient.emit.mock.calls.filter(([subject]) => subject === pattern)
+            .length;
 
     let module: TestingModule,
         authService: AuthService,
@@ -128,7 +129,6 @@ describe("AuthService", () => {
 
     describe("sign up", () => {
         it("should create a new user", async () => {
-
             const message = await authService.signUp({
                 name,
                 email,
@@ -345,15 +345,14 @@ describe("AuthService", () => {
                 await cacheManager.get(`blacklist:${id}:${tokenId}`),
             ).toBeDefined();
 
-            await expect(
-                authService.refreshTokenAccess(token),
-            ).rejects.toThrow("Invalid token");
+            await expect(authService.refreshTokenAccess(token)).rejects.toThrow(
+                "Invalid token",
+            );
         });
     });
 
     describe("reset password email", () => {
         it("should send the reset password email", async () => {
-
             const message = await authService.resetPasswordEmail({ email });
             expect(message.message).toStrictEqual("Reset password email sent");
             expect(isUUID(message.id)).toBe(true);

@@ -1,7 +1,10 @@
 import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 
 /** Constant-time comparison of two strings (false when either is missing). */
-export function safeEqual(a: string | undefined | null, b: string | undefined | null): boolean {
+export function safeEqual(
+    a: string | undefined | null,
+    b: string | undefined | null,
+): boolean {
     if (typeof a !== "string" || typeof b !== "string") return false;
     const left = Buffer.from(a);
     const right = Buffer.from(b);
@@ -19,7 +22,8 @@ function sign(payload: string, secret: string): string {
  */
 export function signUserState(userId: number, secret: string): string {
     if (!secret) throw new Error("A secret is required to sign a user state");
-    if (!Number.isSafeInteger(userId) || userId < 0) throw new Error("Invalid user id");
+    if (!Number.isSafeInteger(userId) || userId < 0)
+        throw new Error("Invalid user id");
     const payload = `${userId}.${randomBytes(12).toString("base64url")}`;
     return `${payload}.${sign(payload, secret)}`;
 }
@@ -47,7 +51,8 @@ export function signExpiringUserState(
     now: number = Date.now(),
 ): string {
     if (!secret) throw new Error("A secret is required to sign a user state");
-    if (!Number.isSafeInteger(userId) || userId < 0) throw new Error("Invalid user id");
+    if (!Number.isSafeInteger(userId) || userId < 0)
+        throw new Error("Invalid user id");
     const expiresAt = Math.floor(now / 1000) + ttlSeconds;
     const payload = `${userId}.${expiresAt}.${randomBytes(16).toString("base64url")}`;
     return `${payload}.${sign(payload, secret)}`;
@@ -64,7 +69,8 @@ export function verifyExpiringUserState(
     if (parts.length !== 4) return null;
     const [id, expiresAt, nonce, signature] = parts;
     if (!/^\d+$/.test(id) || !/^\d+$/.test(expiresAt) || !nonce) return null;
-    if (!safeEqual(signature, sign(`${id}.${expiresAt}.${nonce}`, secret))) return null;
+    if (!safeEqual(signature, sign(`${id}.${expiresAt}.${nonce}`, secret)))
+        return null;
     if (Number(expiresAt) * 1000 < now) return null;
     const userId = Number(id);
     return Number.isSafeInteger(userId) ? userId : null;

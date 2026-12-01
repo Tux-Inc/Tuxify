@@ -25,7 +25,12 @@ THE SOFTWARE.
 */
 
 import { lastValueFrom } from "rxjs";
-import { FindProviderByAccount, ProviderEntity, ProviderRequestTokens, UserProviderTokens } from "@tuxify/common";
+import {
+    FindProviderByAccount,
+    ProviderEntity,
+    ProviderRequestTokens,
+    UserProviderTokens,
+} from "@tuxify/common";
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { ClientProxy, RpcException } from "@nestjs/microservices";
 
@@ -92,7 +97,12 @@ export class TokensService {
 
     /** Link of the Google account with this email (fresh tokens), or null. */
     public async findByAccount(email: string): Promise<ProviderEntity | null> {
-        const request: FindProviderByAccount = { provider: "google", accountId: email.toLowerCase() };
-        return lastValueFrom(this.natsClient.send("providers.google.findByAccount", request));
+        const request: FindProviderByAccount = {
+            provider: "google",
+            accountId: email.toLowerCase(),
+        };
+        return lastValueFrom(
+            this.natsClient.send("providers.google.findByAccount", request),
+        );
     }
 }

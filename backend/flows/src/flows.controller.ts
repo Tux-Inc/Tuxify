@@ -24,11 +24,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-import {
-    EventPattern,
-    MessagePattern,
-    Payload,
-} from "@nestjs/microservices";
+import { EventPattern, MessagePattern, Payload } from "@nestjs/microservices";
 import { Flow } from "./schemas/flow.schema";
 import { FlowsService } from "./flows.service";
 import { GetFlow } from "./events/GetFlow.event";

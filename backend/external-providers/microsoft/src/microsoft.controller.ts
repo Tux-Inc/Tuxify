@@ -28,7 +28,12 @@ import { MicrosoftService } from "./microsoft.service";
 import { MICROSOFT_ACTIONS } from "./actions/actions.controller";
 import { MICROSOFT_REACTIONS } from "./reactions/reactions.controller";
 import { ActionReaction, ActionReactionService } from "@tuxify/common";
-import { Controller, Inject, Logger, OnApplicationBootstrap } from "@nestjs/common";
+import {
+    Controller,
+    Inject,
+    Logger,
+    OnApplicationBootstrap,
+} from "@nestjs/common";
 import { ClientProxy, EventPattern } from "@nestjs/microservices";
 
 /* The MicrosoftController class is a TypeScript controller that handles actions
@@ -73,6 +78,9 @@ export class MicrosoftController implements OnApplicationBootstrap {
     /** The providers service asks for the catalogs when it starts. */
     @EventPattern("providers.catalog.request")
     publishCatalog(): void {
-        this.natsClient.emit<ActionReactionService>("heartbeat.providers.microsoft", this.catalog);
+        this.natsClient.emit<ActionReactionService>(
+            "heartbeat.providers.microsoft",
+            this.catalog,
+        );
     }
 }

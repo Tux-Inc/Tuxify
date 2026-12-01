@@ -9,16 +9,26 @@ describe("Google catalog", () => {
     it("is published at start and when the providers service asks for it", () => {
         jest.useFakeTimers();
         const emitted: { pattern: string; data: any }[] = [];
-        const controller = new GoogleController({} as any, {
-            emit: (pattern: string, data: any) => emitted.push({ pattern, data }),
-        } as any);
+        const controller = new GoogleController(
+            {} as any,
+            {
+                emit: (pattern: string, data: any) =>
+                    emitted.push({ pattern, data }),
+            } as any,
+        );
         controller.onApplicationBootstrap();
         jest.advanceTimersByTime(60_000); // no more periodic heartbeat
         controller.publishCatalog();
         expect(emitted).toHaveLength(2);
         expect(emitted[0].pattern).toBe("heartbeat.providers.google");
-        expect(emitted[0].data).toMatchObject({ name: "google", actions: GOOGLE_ACTIONS, reactions: GOOGLE_REACTIONS });
-        expect(GOOGLE_ACTIONS.map((a) => a.name)).toEqual(["provider.google.action.gmail.receive"]);
+        expect(emitted[0].data).toMatchObject({
+            name: "google",
+            actions: GOOGLE_ACTIONS,
+            reactions: GOOGLE_REACTIONS,
+        });
+        expect(GOOGLE_ACTIONS.map((a) => a.name)).toEqual([
+            "provider.google.action.gmail.receive",
+        ]);
         expect(GOOGLE_REACTIONS.map((r) => r.name)).toEqual([
             "provider.google.reaction.gmail.send",
             "provider.google.reaction.calendar.event.add",
@@ -28,7 +38,9 @@ describe("Google catalog", () => {
 
     it("turns a lifetime in seconds into an expiry date", () => {
         const now = Date.UTC(2026, 0, 1);
-        expect(expiresInSeconds(3599, now)).toBe(new Date(now + 3599_000).toISOString());
+        expect(expiresInSeconds(3599, now)).toBe(
+            new Date(now + 3599_000).toISOString(),
+        );
         expect(expiresInSeconds(undefined, now)).toBeNull();
         expect(expiresInSeconds("not a number", now)).toBeNull();
     });

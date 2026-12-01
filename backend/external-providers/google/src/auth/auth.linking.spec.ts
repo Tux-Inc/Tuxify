@@ -13,32 +13,69 @@ describe("Google provider linking (state from the gateway)", () => {
     afterEach(() => jest.restoreAllMocks());
 
     it("puts the gateway state in the authorisation URL, for each user independently", async () => {
-        const first = new URL(await service.addProvider({ provider: "google", userId: 1, state: "state-of-user-1" }));
-        const second = new URL(await service.addProvider({ provider: "google", userId: 2, state: "state-of-user-2" }));
+        const first = new URL(
+            await service.addProvider({
+                provider: "google",
+                userId: 1,
+                state: "state-of-user-1",
+            }),
+        );
+        const second = new URL(
+            await service.addProvider({
+                provider: "google",
+                userId: 2,
+                state: "state-of-user-2",
+            }),
+        );
         expect(first.searchParams.get("state")).toBe("state-of-user-1");
         expect(second.searchParams.get("state")).toBe("state-of-user-2");
-        expect(first.searchParams.get("redirect_uri")).toBe("https://api.example.com/providers/google/callback");
+        expect(first.searchParams.get("redirect_uri")).toBe(
+            "https://api.example.com/providers/google/callback",
+        );
     });
 
     it("refuses to build a URL without a state", async () => {
-        await expect(service.addProvider({ provider: "google", userId: 1 } as any)).rejects.toThrow();
+        await expect(
+            service.addProvider({ provider: "google", userId: 1 } as any),
+        ).rejects.toThrow();
     });
 
     it("links the tokens to the user given by the gateway, not to the state", async () => {
         const getToken = jest
             .spyOn(OAuthClass.prototype, "getToken")
-            .mockImplementation(async (_code: string, userId: number) => ({ accessToken: "a", refreshToken: "r", userId }));
+            .mockImplementation(async (_code: string, userId: number) => ({
+                accessToken: "a",
+                refreshToken: "r",
+                userId,
+            }));
         // a linking started by user 1 no longer breaks when user 2 starts one in between
-        await service.addProvider({ provider: "google", userId: 1, state: "s1" });
-        await service.addProvider({ provider: "google", userId: 2, state: "s2" });
-        const added = await service.addProviderCallback({ provider: "google", code: "c", state: "1-anything", userId: 1 });
+        await service.addProvider({
+            provider: "google",
+            userId: 1,
+            state: "s1",
+        });
+        await service.addProvider({
+            provider: "google",
+            userId: 2,
+            state: "s2",
+        });
+        const added = await service.addProviderCallback({
+            provider: "google",
+            code: "c",
+            state: "1-anything",
+            userId: 1,
+        });
         expect(added.userId).toBe(1);
         expect(getToken).toHaveBeenCalledWith("c", 1);
     });
 
     it("rejects a callback without a verified user", async () => {
         await expect(
-            service.addProviderCallback({ provider: "google", code: "c", state: "x-42" } as any),
+            service.addProviderCallback({
+                provider: "google",
+                code: "c",
+                state: "x-42",
+            } as any),
         ).rejects.toThrow();
     });
 });

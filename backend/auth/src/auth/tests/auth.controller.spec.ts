@@ -54,7 +54,8 @@ describe("AuthController", () => {
     // The auth service sends emails through the mailer service over NATS.
     const mailerClient = { emit: jest.fn() };
     const emitted = (pattern: string) =>
-        mailerClient.emit.mock.calls.filter(([subject]) => subject === pattern).length;
+        mailerClient.emit.mock.calls.filter(([subject]) => subject === pattern)
+            .length;
 
     let module: TestingModule,
         controller: AuthController,
@@ -258,16 +259,16 @@ describe("AuthController", () => {
         const res = createResponseMock();
 
         it("should throw a UnauthorizedException if there is no token", async () => {
-            await expect(
-                controller.refreshAccess(req, res),
-            ).rejects.toThrow("Unauthorized");
+            await expect(controller.refreshAccess(req, res)).rejects.toThrow(
+                "Unauthorized",
+            );
         });
 
         it("should throw a UnauthorizedException if the token is invalid", async () => {
             req.setCookie(cookieName, "invalid");
-            await expect(
-                controller.refreshAccess(req, res),
-            ).rejects.toThrow("Invalid token");
+            await expect(controller.refreshAccess(req, res)).rejects.toThrow(
+                "Invalid token",
+            );
         });
 
         it("should refresh token", async () => {

@@ -4,7 +4,10 @@
 import fastifyCookie from "@fastify/cookie";
 import { Test } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
-import { FastifyAdapter, NestFastifyApplication } from "@nestjs/platform-fastify";
+import {
+    FastifyAdapter,
+    NestFastifyApplication,
+} from "@nestjs/platform-fastify";
 import { AuthController } from "../auth.controller";
 import { AuthService } from "../auth.service";
 import { UsersService } from "../../users/users.service";
@@ -19,17 +22,36 @@ const user = {
     updatedAt: new Date(0),
 };
 
-const refreshCookieOf = (res: { headers: Record<string, unknown> }): string | undefined =>
-    ([res.headers["set-cookie"]].flat().filter(Boolean) as string[]).find((c) => c.startsWith("rf="));
+const refreshCookieOf = (res: {
+    headers: Record<string, unknown>;
+}): string | undefined =>
+    ([res.headers["set-cookie"]].flat().filter(Boolean) as string[]).find((c) =>
+        c.startsWith("rf="),
+    );
 
 describe("Session cookie", () => {
     let app: NestFastifyApplication;
     const authService = {
-        signIn: jest.fn(async () => ({ user, accessToken: "access-1", refreshToken: "refresh-1" })),
-        refreshTokenAccess: jest.fn(async () => ({ user, accessToken: "access-2", refreshToken: "refresh-2" })),
-        logout: jest.fn(async () => ({ id: "x", message: "Logout successful" })),
+        signIn: jest.fn(async () => ({
+            user,
+            accessToken: "access-1",
+            refreshToken: "refresh-1",
+        })),
+        refreshTokenAccess: jest.fn(async () => ({
+            user,
+            accessToken: "access-2",
+            refreshToken: "refresh-2",
+        })),
+        logout: jest.fn(async () => ({
+            id: "x",
+            message: "Logout successful",
+        })),
     };
-    const config: Record<string, unknown> = { REFRESH_COOKIE: "rf", "jwt.refresh.time": 604800, testing: false };
+    const config: Record<string, unknown> = {
+        REFRESH_COOKIE: "rf",
+        "jwt.refresh.time": 604800,
+        testing: false,
+    };
 
     beforeAll(async () => {
         const moduleRef = await Test.createTestingModule({
@@ -37,10 +59,15 @@ describe("Session cookie", () => {
             providers: [
                 { provide: AuthService, useValue: authService },
                 { provide: UsersService, useValue: {} },
-                { provide: ConfigService, useValue: { get: (key: string) => config[key] } },
+                {
+                    provide: ConfigService,
+                    useValue: { get: (key: string) => config[key] },
+                },
             ],
         }).compile();
-        app = moduleRef.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
+        app = moduleRef.createNestApplication<NestFastifyApplication>(
+            new FastifyAdapter(),
+        );
         await app.register(fastifyCookie as any, { secret: COOKIE_SECRET });
         await app.init();
         await app.getHttpAdapter().getInstance().ready();
@@ -56,7 +83,10 @@ describe("Session cookie", () => {
         return app.inject({
             method: "POST",
             url: "/api/auth/sign-in",
-            payload: { emailOrUsername: "jane@example.com", password: "Passw0rd!" },
+            payload: {
+                emailOrUsername: "jane@example.com",
+                password: "Passw0rd!",
+            },
         });
     }
 
@@ -80,9 +110,16 @@ describe("Session cookie", () => {
 
     it("refresh-access reads the cookie and rotates it", async () => {
         const cookie = refreshCookieOf(await signIn())!.split(";")[0];
-        const res = await app.inject({ method: "POST", url: "/api/auth/refresh-access", headers: { cookie } });
+        const res = await app.inject({
+            method: "POST",
+            url: "/api/auth/refresh-access",
+            headers: { cookie },
+        });
         expect(res.statusCode).toBe(200);
-        expect(authService.refreshTokenAccess).toHaveBeenCalledWith("refresh-1", undefined);
+        expect(authService.refreshTokenAccess).toHaveBeenCalledWith(
+            "refresh-1",
+            undefined,
+        );
         expect(res.json().accessToken).toBe("access-2");
         expect(res.json().refreshToken).toBeUndefined();
         expect(refreshCookieOf(res)).toMatch(/HttpOnly/i);
@@ -110,7 +147,11 @@ describe("Session cookie", () => {
 
     it("logout revokes the refresh token of the cookie and clears it", async () => {
         const cookie = refreshCookieOf(await signIn())!.split(";")[0];
-        const res = await app.inject({ method: "POST", url: "/api/auth/logout", headers: { cookie } });
+        const res = await app.inject({
+            method: "POST",
+            url: "/api/auth/logout",
+            headers: { cookie },
+        });
         expect(res.statusCode).toBe(200);
         expect(authService.logout).toHaveBeenCalledWith("refresh-1");
         expect(refreshCookieOf(res)).toMatch(/Expires=Thu, 01 Jan 1970/);

@@ -57,14 +57,19 @@ describe("MailerWrapperController", () => {
             to: "jane@example.com",
             subject: "Reset your password",
             template: "reset-password",
-            context: { link: "https://tuxify.fr/auth/reset-password?token=xyz" },
+            context: {
+                link: "https://tuxify.fr/auth/reset-password?token=xyz",
+            },
         });
     });
 
     it("does not crash the service when the SMTP server refuses the email", async () => {
         sendMail.mockRejectedValue(new Error("535 authentication failed"));
         expect(() =>
-            controller.handleUserCreated({ email: "jane@example.com", confirmationLink: "x" }),
+            controller.handleUserCreated({
+                email: "jane@example.com",
+                confirmationLink: "x",
+            }),
         ).not.toThrow();
         await new Promise((resolve) => setImmediate(resolve));
     });

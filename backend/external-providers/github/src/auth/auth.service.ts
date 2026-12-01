@@ -24,52 +24,67 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-import { HttpService } from '@nestjs/axios';
-import { OAuthClass } from './classes/oauth.class';
-import { Injectable, Logger } from '@nestjs/common';
-import { AddProvider, AddProviderCallback, AddedProvider, IClient, ProviderEntity, RefreshRevoked } from '@tuxify/common';
-import { RpcException } from '@nestjs/microservices';
-
+import { HttpService } from "@nestjs/axios";
+import { OAuthClass } from "./classes/oauth.class";
+import { Injectable, Logger } from "@nestjs/common";
+import {
+    AddProvider,
+    AddProviderCallback,
+    AddedProvider,
+    IClient,
+    ProviderEntity,
+    RefreshRevoked,
+} from "@tuxify/common";
+import { RpcException } from "@nestjs/microservices";
 
 @Injectable()
 export class AuthService {
-  private readonly logger: Logger = new Logger(AuthService.name);
+    private readonly logger: Logger = new Logger(AuthService.name);
 
-  constructor(public readonly httpService: HttpService) {}
+    constructor(public readonly httpService: HttpService) {}
 
-  /** Authorisation URL for the OAuth state created by the gateway. */
-  async addProvider(addProvider: AddProvider): Promise<string> {
-    if (!addProvider.state) throw new RpcException('Missing OAuth state');
-    this.logger.log('Sending authentication URL to client');
-    return this.oauth().authorizationUrl(addProvider.state);
-  }
-
-  /** The gateway has verified the state: the user comes from the callback message. */
-  async addProviderCallback(
-    addProviderCallback: AddProviderCallback,
-  ): Promise<AddedProvider> {
-    this.logger.log('Callback received from Github');
-    const { code, userId } = addProviderCallback;
-    if (!code || !Number.isSafeInteger(userId)) {
-      throw new RpcException('Invalid Github callback');
+    /** Authorisation URL for the OAuth state created by the gateway. */
+    async addProvider(addProvider: AddProvider): Promise<string> {
+        if (!addProvider.state) throw new RpcException("Missing OAuth state");
+        this.logger.log("Sending authentication URL to client");
+        return this.oauth().authorizationUrl(addProvider.state);
     }
-    const tokensUser: AddedProvider = await this.oauth().getToken(code, userId);
-    this.logger.log(`Tokens received from Github for user ${tokensUser.userId}`);
-    return tokensUser;
-  }
 
-  async refreshTokens(
-    providerEntity: ProviderEntity,
-  ): Promise<ProviderEntity | RefreshRevoked> {
-    return await this.oauth().refreshTokens(providerEntity);
-  }
+    /** The gateway has verified the state: the user comes from the callback message. */
+    async addProviderCallback(
+        addProviderCallback: AddProviderCallback,
+    ): Promise<AddedProvider> {
+        this.logger.log("Callback received from Github");
+        const { code, userId } = addProviderCallback;
+        if (!code || !Number.isSafeInteger(userId)) {
+            throw new RpcException("Invalid Github callback");
+        }
+        const tokensUser: AddedProvider = await this.oauth().getToken(
+            code,
+            userId,
+        );
+        this.logger.log(
+            `Tokens received from Github for user ${tokensUser.userId}`,
+        );
+        return tokensUser;
+    }
 
-  /** A new instance per call, so that no OAuth data is shared between users. */
-  private oauth(): OAuthClass {
-    const client: IClient = {
-      id: process.env.GH_CLIENT_ID,
-      secret: process.env.GH_CLIENT_SECRET,
-    };
-    return new OAuthClass(client, process.env.API_BASE_URL, this.httpService);
-  }
+    async refreshTokens(
+        providerEntity: ProviderEntity,
+    ): Promise<ProviderEntity | RefreshRevoked> {
+        return await this.oauth().refreshTokens(providerEntity);
+    }
+
+    /** A new instance per call, so that no OAuth data is shared between users. */
+    private oauth(): OAuthClass {
+        const client: IClient = {
+            id: process.env.GH_CLIENT_ID,
+            secret: process.env.GH_CLIENT_SECRET,
+        };
+        return new OAuthClass(
+            client,
+            process.env.API_BASE_URL,
+            this.httpService,
+        );
+    }
 }

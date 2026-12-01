@@ -9,11 +9,16 @@ const VERSION = "v1";
 const ALGORITHM = "aes-256-gcm";
 
 /** Decodes a base64 key, or throws when it is missing or not 32 bytes long. */
-export function parseEncryptionKey(base64Key: string | undefined, name = "encryption key"): Buffer {
+export function parseEncryptionKey(
+    base64Key: string | undefined,
+    name = "encryption key",
+): Buffer {
     if (!base64Key) throw new Error(`${name} is not set`);
     const key = Buffer.from(base64Key, "base64");
     if (key.length !== 32) {
-        throw new Error(`${name} must be 32 bytes, base64-encoded (openssl rand -base64 32)`);
+        throw new Error(
+            `${name} must be 32 bytes, base64-encoded (openssl rand -base64 32)`,
+        );
     }
     return key;
 }
@@ -21,17 +26,30 @@ export function parseEncryptionKey(base64Key: string | undefined, name = "encryp
 export function encryptSecret(plaintext: string, key: Buffer): string {
     const iv = randomBytes(12);
     const cipher = createCipheriv(ALGORITHM, key, iv);
-    const ciphertext = Buffer.concat([cipher.update(plaintext, "utf8"), cipher.final()]);
+    const ciphertext = Buffer.concat([
+        cipher.update(plaintext, "utf8"),
+        cipher.final(),
+    ]);
     const tag = cipher.getAuthTag();
-    return [VERSION, iv, tag, ciphertext].map((part) => (typeof part === "string" ? part : part.toString("base64url"))).join(".");
+    return [VERSION, iv, tag, ciphertext]
+        .map((part) =>
+            typeof part === "string" ? part : part.toString("base64url"),
+        )
+        .join(".");
 }
 
 /** Throws when the value was not produced by encryptSecret with this key, or was altered. */
 export function decryptSecret(payload: string, key: Buffer): string {
     const parts = payload.split(".");
-    if (parts.length !== 4 || parts[0] !== VERSION) throw new Error("Not an encrypted value");
-    const [, iv, tag, ciphertext] = parts.map((part) => Buffer.from(part, "base64url"));
+    if (parts.length !== 4 || parts[0] !== VERSION)
+        throw new Error("Not an encrypted value");
+    const [, iv, tag, ciphertext] = parts.map((part) =>
+        Buffer.from(part, "base64url"),
+    );
     const decipher = createDecipheriv(ALGORITHM, key, iv);
     decipher.setAuthTag(tag);
-    return Buffer.concat([decipher.update(ciphertext), decipher.final()]).toString("utf8");
+    return Buffer.concat([
+        decipher.update(ciphertext),
+        decipher.final(),
+    ]).toString("utf8");
 }

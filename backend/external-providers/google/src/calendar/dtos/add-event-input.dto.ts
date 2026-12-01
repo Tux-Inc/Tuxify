@@ -24,7 +24,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-
 /* The AddEventInput class represents the input for adding an event to a calendar. */
 export class AddEventInput {
     calendarId: string;

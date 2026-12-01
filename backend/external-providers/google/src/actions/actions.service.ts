@@ -29,7 +29,10 @@ import { HttpService } from "@nestjs/axios";
 import { ClientProxy } from "@nestjs/microservices";
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { TokensService } from "../tokens/tokens.service";
-import { GmailPubsubPublishEvent, PubsubPushBody } from "./events/gmail-pubsub-publish.event";
+import {
+    GmailPubsubPublishEvent,
+    PubsubPushBody,
+} from "./events/gmail-pubsub-publish.event";
 
 const GMAIL_API = "https://gmail.googleapis.com/gmail/v1/users/me";
 export const GMAIL_RECEIVE_ACTION = "provider.google.action.gmail.receive";
@@ -64,12 +67,16 @@ export class ActionsService {
     public async receiveEmail(push: PubsubPushBody): Promise<void> {
         const event = ActionsService.decode(push);
         if (!event) {
-            this.logger.warn("Ignoring a Gmail notification without a valid payload");
+            this.logger.warn(
+                "Ignoring a Gmail notification without a valid payload",
+            );
             return;
         }
         const link = await this.tokensService.findByAccount(event.emailAddress);
         if (!link) {
-            this.logger.warn("Ignoring a Gmail notification for an address that no user linked");
+            this.logger.warn(
+                "Ignoring a Gmail notification for an address that no user linked",
+            );
             return;
         }
         let message: any;
@@ -77,10 +84,13 @@ export class ActionsService {
             message = await this.getNewestUnreadMessage(link.accessToken);
         } catch (error) {
             const status = error?.response?.status ?? error?.message ?? error;
-            this.logger.warn(`Could not read the Gmail inbox of user ${link.userId}: ${status}`);
+            this.logger.warn(
+                `Could not read the Gmail inbox of user ${link.userId}: ${status}`,
+            );
             return;
         }
-        if (!message || this.lastMessageByUser.get(link.userId) === message.id) return;
+        if (!message || this.lastMessageByUser.get(link.userId) === message.id)
+            return;
         this.lastMessageByUser.set(link.userId, message.id);
         this.natsClient.emit("flows.actions", {
             userId: link.userId,
@@ -89,16 +99,24 @@ export class ActionsService {
         });
     }
 
-    private static decode(push: PubsubPushBody): GmailPubsubPublishEvent | null {
+    private static decode(
+        push: PubsubPushBody,
+    ): GmailPubsubPublishEvent | null {
         try {
-            const event = JSON.parse(Buffer.from(push?.message?.data ?? "", "base64").toString("utf8"));
+            const event = JSON.parse(
+                Buffer.from(push?.message?.data ?? "", "base64").toString(
+                    "utf8",
+                ),
+            );
             return typeof event?.emailAddress === "string" ? event : null;
         } catch {
             return null;
         }
     }
 
-    private async getNewestUnreadMessage(accessToken: string): Promise<any | null> {
+    private async getNewestUnreadMessage(
+        accessToken: string,
+    ): Promise<any | null> {
         const headers = { Authorization: `Bearer ${accessToken}` };
         const { data: list } = await lastValueFrom(
             this.httpService.get(`${GMAIL_API}/messages`, {
@@ -110,20 +128,27 @@ export class ActionsService {
         const id = list?.messages?.[0]?.id;
         if (!id) return null;
         const { data: message } = await lastValueFrom(
-            this.httpService.get(`${GMAIL_API}/messages/${id}`, { headers, params: { format: "full" } }),
+            this.httpService.get(`${GMAIL_API}/messages/${id}`, {
+                headers,
+                params: { format: "full" },
+            }),
         );
         return message;
     }
 
     /** from / subject / body, the outputs declared by the Gmail action. */
     static toReceivedEmail(message: any): ReceivedEmail {
-        const headers: { name: string; value: string }[] = message?.payload?.headers ?? [];
+        const headers: { name: string; value: string }[] =
+            message?.payload?.headers ?? [];
         const header = (name: string) =>
             headers.find((h) => h.name.toLowerCase() === name)?.value ?? "";
         return {
             from: header("from"),
             subject: header("subject"),
-            body: ActionsService.plainText(message?.payload) ?? message?.snippet ?? "",
+            body:
+                ActionsService.plainText(message?.payload) ??
+                message?.snippet ??
+                "",
         };
     }
 

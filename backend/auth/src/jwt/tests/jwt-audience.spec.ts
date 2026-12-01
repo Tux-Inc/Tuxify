@@ -24,13 +24,25 @@ describe("JWT audience", () => {
         { get: (key: string) => config[key] } as any,
         { throwInternalError: <T>(promise: Promise<T>) => promise } as any,
     );
-    const user = { id: 42, email: "jane@example.com", credentials: { version: 0 } } as any;
+    const user = {
+        id: 42,
+        email: "jane@example.com",
+        credentials: { version: 0 },
+    } as any;
 
     it("signs access tokens for the configured domain, whatever the request Origin", async () => {
-        const token = await service.generateToken(user, TokenTypeEnum.ACCESS, "https://evil.example");
-        const payload = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString());
+        const token = await service.generateToken(
+            user,
+            TokenTypeEnum.ACCESS,
+            "https://evil.example",
+        );
+        const payload = JSON.parse(
+            Buffer.from(token.split(".")[1], "base64url").toString(),
+        );
         expect(payload.aud).toBe("https://tuxify.fr");
-        await expect(service.verifyToken(token, TokenTypeEnum.ACCESS)).resolves.toMatchObject({ id: 42 });
+        await expect(
+            service.verifyToken(token, TokenTypeEnum.ACCESS),
+        ).resolves.toMatchObject({ id: 42 });
     });
 
     it("rejects an access token issued for another audience or without one", async () => {
@@ -42,7 +54,14 @@ describe("JWT audience", () => {
                 expiresIn: 600,
                 ...(audience ? { audience } : {}),
             });
-        await expect(service.verifyToken(sign("https://other.example"), TokenTypeEnum.ACCESS)).rejects.toThrow();
-        await expect(service.verifyToken(sign(), TokenTypeEnum.ACCESS)).rejects.toThrow();
+        await expect(
+            service.verifyToken(
+                sign("https://other.example"),
+                TokenTypeEnum.ACCESS,
+            ),
+        ).rejects.toThrow();
+        await expect(
+            service.verifyToken(sign(), TokenTypeEnum.ACCESS),
+        ).rejects.toThrow();
     });
 });

@@ -77,9 +77,9 @@ describe("CommonService", () => {
             expect(() =>
                 service.checkEntityExistence(entity, "Entity"),
             ).not.toThrow();
-            expect(() =>
-                service.checkEntityExistence(null, "Entity"),
-            ).toThrow("Entity not found");
+            expect(() => service.checkEntityExistence(null, "Entity")).toThrow(
+                "Entity not found",
+            );
             expect(() =>
                 service.checkEntityExistence(undefined, "Entity"),
             ).toThrow("Entity not found");

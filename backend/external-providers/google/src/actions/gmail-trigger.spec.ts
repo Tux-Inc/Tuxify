@@ -3,7 +3,11 @@ import { of, throwError } from "rxjs";
 import { ActionsService, GMAIL_RECEIVE_ACTION } from "./actions.service";
 
 const push = (emailAddress: string, historyId = 1) => ({
-    message: { data: Buffer.from(JSON.stringify({ emailAddress, historyId })).toString("base64") },
+    message: {
+        data: Buffer.from(JSON.stringify({ emailAddress, historyId })).toString(
+            "base64",
+        ),
+    },
     subscription: "projects/x/subscriptions/gmail",
 });
 const b64 = (text: string) => Buffer.from(text).toString("base64url");
@@ -17,8 +21,14 @@ const gmailMessage = (id: string) => ({
         ],
         mimeType: "multipart/alternative",
         parts: [
-            { mimeType: "text/plain", body: { data: b64("Your invoice is ready") } },
-            { mimeType: "text/html", body: { data: b64("<p>Your invoice is ready</p>") } },
+            {
+                mimeType: "text/plain",
+                body: { data: b64("Your invoice is ready") },
+            },
+            {
+                mimeType: "text/html",
+                body: { data: b64("<p>Your invoice is ready</p>") },
+            },
         ],
     },
 });
@@ -38,12 +48,21 @@ describe("Gmail trigger", () => {
         const http = {
             get: (url: string, config: any) => {
                 gets.push({ url, config });
-                if (url.endsWith("/messages")) return of({ data: newestId ? { messages: [{ id: newestId }] } : {} });
+                if (url.endsWith("/messages"))
+                    return of({
+                        data: newestId ? { messages: [{ id: newestId }] } : {},
+                    });
                 return of({ data: gmailMessage(url.split("/").pop()!) });
             },
         };
-        const tokens = { findByAccount: async (email: string) => links[email.toLowerCase()] ?? null };
-        const nats = { emit: (pattern: string, data: any) => emitted.push({ pattern, data }) };
+        const tokens = {
+            findByAccount: async (email: string) =>
+                links[email.toLowerCase()] ?? null,
+        };
+        const nats = {
+            emit: (pattern: string, data: any) =>
+                emitted.push({ pattern, data }),
+        };
         service = new ActionsService(nats as any, http as any, tokens as any);
     });
 
@@ -55,16 +74,25 @@ describe("Gmail trigger", () => {
                 data: {
                     userId: 42,
                     actionName: GMAIL_RECEIVE_ACTION,
-                    data: { from: "Bank <bank@example.com>", subject: "Invoice", body: "Your invoice is ready" },
+                    data: {
+                        from: "Bank <bank@example.com>",
+                        subject: "Invoice",
+                        body: "Your invoice is ready",
+                    },
                 },
             },
         ]);
         expect(gets[0].config.headers.Authorization).toBe("Bearer ya29");
-        expect(gets[0].config.params).toEqual({ labelIds: ["INBOX", "UNREAD"], maxResults: 1 });
+        expect(gets[0].config.params).toEqual({
+            labelIds: ["INBOX", "UNREAD"],
+            maxResults: 1,
+        });
     });
 
     it("uses the subject of the declared action (it was flows.actions.google.gmail.receive, which nobody listens to)", () => {
-        expect(GMAIL_RECEIVE_ACTION).toBe("provider.google.action.gmail.receive");
+        expect(GMAIL_RECEIVE_ACTION).toBe(
+            "provider.google.action.gmail.receive",
+        );
     });
 
     it("does not trigger twice for the same message (label or read changes)", async () => {
@@ -86,16 +114,34 @@ describe("Gmail trigger", () => {
     });
 
     it("does not fail nor trigger when the Gmail API refuses the request", async () => {
-        const http = { get: () => throwError(() => ({ response: { status: 401 } })) };
-        const tokens = { findByAccount: async () => ({ userId: 42, accessToken: "expired" }) };
-        const nats = { emit: (pattern: string, data: any) => emitted.push({ pattern, data }) };
-        const failing = new ActionsService(nats as any, http as any, tokens as any);
-        await expect(failing.receiveEmail(push("jane@gmail.com"))).resolves.toBeUndefined();
+        const http = {
+            get: () => throwError(() => ({ response: { status: 401 } })),
+        };
+        const tokens = {
+            findByAccount: async () => ({ userId: 42, accessToken: "expired" }),
+        };
+        const nats = {
+            emit: (pattern: string, data: any) =>
+                emitted.push({ pattern, data }),
+        };
+        const failing = new ActionsService(
+            nats as any,
+            http as any,
+            tokens as any,
+        );
+        await expect(
+            failing.receiveEmail(push("jane@gmail.com")),
+        ).resolves.toBeUndefined();
         expect(emitted).toHaveLength(0);
     });
 
     it("falls back to the snippet when there is no text part", () => {
-        expect(ActionsService.toReceivedEmail({ snippet: "Hi", payload: { mimeType: "text/html", headers: [] } })).toEqual({
+        expect(
+            ActionsService.toReceivedEmail({
+                snippet: "Hi",
+                payload: { mimeType: "text/html", headers: [] },
+            }),
+        ).toEqual({
             from: "",
             subject: "",
             body: "Hi",

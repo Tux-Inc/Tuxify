@@ -5,7 +5,9 @@ import { NestExpressApplication } from "@nestjs/platform-express";
 const DEFAULT_CORS_ORIGINS = "http://localhost:8080,https://tuxify.fr";
 
 /** TRUST_PROXY: number of proxies in front of the gateway, "true", or a list of addresses. */
-function trustProxy(value: string | undefined): boolean | number | string | undefined {
+function trustProxy(
+    value: string | undefined,
+): boolean | number | string | undefined {
     if (!value) return undefined;
     if (/^\d+$/.test(value)) return Number(value);
     if (value === "true") return true;

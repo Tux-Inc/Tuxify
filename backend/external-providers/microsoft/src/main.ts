@@ -24,10 +24,10 @@
  * THE SOFTWARE.
  */
 
-import {NestFactory} from '@nestjs/core';
-import {MicrosoftModule} from './microsoft.module';
-import {MicroserviceOptions, Transport} from "@nestjs/microservices";
-import { natsConnection } from '@tuxify/common';
+import { NestFactory } from "@nestjs/core";
+import { MicrosoftModule } from "./microsoft.module";
+import { MicroserviceOptions, Transport } from "@nestjs/microservices";
+import { natsConnection } from "@tuxify/common";
 
 async function bootstrap() {
     const app = await NestFactory.createMicroservice<MicroserviceOptions>(
@@ -36,8 +36,8 @@ async function bootstrap() {
             transport: Transport.NATS,
             options: {
                 ...natsConnection(),
-            }
-        }
+            },
+        },
     );
     await app.listen();
 }

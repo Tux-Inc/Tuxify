@@ -1,5 +1,13 @@
 /** Services that answer `health.<name>` over NATS (aggregated by GET /health on the gateway). */
-export const HEALTH_SERVICES = ["auth", "flows", "providers", "mailer", "google", "github", "microsoft"] as const;
+export const HEALTH_SERVICES = [
+    "auth",
+    "flows",
+    "providers",
+    "mailer",
+    "google",
+    "github",
+    "microsoft",
+] as const;
 export type HealthServiceName = (typeof HEALTH_SERVICES)[number];
 
 export interface ServiceHealth {
@@ -8,4 +16,5 @@ export interface ServiceHealth {
     details?: Record<string, "up" | "down">;
 }
 
-export const healthSubject = (service: HealthServiceName): string => `health.${service}`;
+export const healthSubject = (service: HealthServiceName): string =>
+    `health.${service}`;

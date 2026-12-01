@@ -54,12 +54,20 @@ and emitting the processed data to a NATS client. */
 const GRAPH_SUBSCRIPTIONS = "https://graph.microsoft.com/v1.0/subscriptions";
 /** Graph allows about 3 days for mail and To Do subscriptions: renew every 12 hours. */
 const SUBSCRIPTION_TTL_MS = 2 * 24 * 60 * 60 * 1000;
-const subscriptionExpiration = (): string => new Date(Date.now() + SUBSCRIPTION_TTL_MS).toISOString();
+const subscriptionExpiration = (): string =>
+    new Date(Date.now() + SUBSCRIPTION_TTL_MS).toISOString();
 
 /** `Users/{id}/todo/lists/{listId}/tasks/{taskId}` (resource of a To Do notification). */
-export function parseTodoResource(resource: string | undefined): { listId: string; taskId: string } | null {
+export function parseTodoResource(
+    resource: string | undefined,
+): { listId: string; taskId: string } | null {
     const match = /todo\/lists\/([^/]+)\/tasks\/([^/]+)/i.exec(resource ?? "");
-    return match ? { listId: decodeURIComponent(match[1]), taskId: decodeURIComponent(match[2]) } : null;
+    return match
+        ? {
+              listId: decodeURIComponent(match[1]),
+              taskId: decodeURIComponent(match[2]),
+          }
+        : null;
 }
 
 @Injectable()
@@ -97,12 +105,18 @@ export class ActionsService {
      * another user.
      */
     private genState(userId: number): string {
-        return signUserState(userId, process.env.MICROSOFT_WEBHOOK_SECRET ?? "");
+        return signUserState(
+            userId,
+            process.env.MICROSOFT_WEBHOOK_SECRET ?? "",
+        );
     }
 
     /** Returns the user id of a signed clientState, or null when it is invalid. */
     private parseState(state: string): number | null {
-        return verifyUserState(state, process.env.MICROSOFT_WEBHOOK_SECRET ?? "");
+        return verifyUserState(
+            state,
+            process.env.MICROSOFT_WEBHOOK_SECRET ?? "",
+        );
     }
 
     /**
@@ -203,15 +217,18 @@ export class ActionsService {
         for (const notification of data?.value ?? []) {
             const userId = this.parseState(notification.clientState);
             if (userId === null) {
-                this.logger.warn("Ignoring an Outlook notification with an invalid clientState");
+                this.logger.warn(
+                    "Ignoring an Outlook notification with an invalid clientState",
+                );
                 continue;
             }
-            const actionReactionInput: CommonReactionInput<OutlookGetEmailInput> = {
-                userId,
-                input: {
-                    messageId: notification.resourceData.id,
-                },
-            };
+            const actionReactionInput: CommonReactionInput<OutlookGetEmailInput> =
+                {
+                    userId,
+                    input: {
+                        messageId: notification.resourceData.id,
+                    },
+                };
             const emailData: OutlookGetEmailOutput =
                 await lastValueFrom<OutlookGetEmailOutput>(
                     this.reactionService.getEmail(actionReactionInput),
@@ -229,24 +246,31 @@ export class ActionsService {
      * Microsoft Graph sends notifications as `{ value: [...] }`, like for
      * Outlook: each one is checked separately.
      */
-    public async receiveTodo(data: { value?: TodoNotification[] }): Promise<void> {
+    public async receiveTodo(data: {
+        value?: TodoNotification[];
+    }): Promise<void> {
         for (const notification of data?.value ?? []) {
             const userId = this.parseState(notification.clientState);
             if (userId === null) {
-                this.logger.warn("Ignoring a To Do notification with an invalid clientState");
+                this.logger.warn(
+                    "Ignoring a To Do notification with an invalid clientState",
+                );
                 continue;
             }
             const task = parseTodoResource(notification.resource);
             if (!task) {
-                this.logger.warn("Ignoring a To Do notification without a task resource");
+                this.logger.warn(
+                    "Ignoring a To Do notification without a task resource",
+                );
                 continue;
             }
-            const actionReactionInput: CommonReactionInput<TasksTodoGetInput> = {
-                userId,
-                // the list and the task come from the resource path (B5: both used
-                // to be the task id)
-                input: task,
-            };
+            const actionReactionInput: CommonReactionInput<TasksTodoGetInput> =
+                {
+                    userId,
+                    // the list and the task come from the resource path (B5: both used
+                    // to be the task id)
+                    input: task,
+                };
             const todoData: TasksTodoGetOutput =
                 await lastValueFrom<TasksTodoGetOutput>(
                     this.reactionService.getTask(actionReactionInput),
@@ -273,15 +297,24 @@ export class ActionsService {
         try {
             links = await this.tokensService.getAllTokens();
         } catch (error) {
-            this.logger.error(`Cannot list the Microsoft links: ${error?.message ?? error}`);
+            this.logger.error(
+                `Cannot list the Microsoft links: ${error?.message ?? error}`,
+            );
             return 0;
         }
         for (const { userId, accessToken } of links) {
             const headers = { Authorization: `Bearer ${accessToken}` };
             try {
-                const { data } = await lastValueFrom(this.httpService.get(GRAPH_SUBSCRIPTIONS, { headers }));
+                const { data } = await lastValueFrom(
+                    this.httpService.get(GRAPH_SUBSCRIPTIONS, { headers }),
+                );
                 for (const subscription of data?.value ?? []) {
-                    if (!String(subscription.notificationUrl ?? "").startsWith(notificationPrefix)) continue;
+                    if (
+                        !String(subscription.notificationUrl ?? "").startsWith(
+                            notificationPrefix,
+                        )
+                    )
+                        continue;
                     await lastValueFrom(
                         this.httpService.patch(
                             `${GRAPH_SUBSCRIPTIONS}/${subscription.id}`,
@@ -292,7 +325,9 @@ export class ActionsService {
                     renewed++;
                 }
             } catch (error) {
-                this.logger.warn(`Could not renew the subscriptions of user ${userId}: ${error?.message ?? error}`);
+                this.logger.warn(
+                    `Could not renew the subscriptions of user ${userId}: ${error?.message ?? error}`,
+                );
             }
         }
         this.logger.log(`Renewed ${renewed} Microsoft Graph subscription(s)`);

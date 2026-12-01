@@ -28,7 +28,12 @@ import { GoogleService } from "./google.service";
 import { GOOGLE_ACTIONS } from "./actions/actions.controller";
 import { GOOGLE_REACTIONS } from "./reactions/reactions.controller";
 import { ActionReactionService } from "@tuxify/common";
-import { Controller, Inject, Logger, OnApplicationBootstrap } from "@nestjs/common";
+import {
+    Controller,
+    Inject,
+    Logger,
+    OnApplicationBootstrap,
+} from "@nestjs/common";
 import { ClientProxy, EventPattern } from "@nestjs/microservices";
 
 /* The GoogleController class is a TypeScript controller that handles actions and
@@ -72,6 +77,9 @@ export class GoogleController implements OnApplicationBootstrap {
     /** The providers service asks for the catalogs when it starts. */
     @EventPattern("providers.catalog.request")
     publishCatalog(): void {
-        this.natsClient.emit<ActionReactionService>("heartbeat.providers.google", this.catalog);
+        this.natsClient.emit<ActionReactionService>(
+            "heartbeat.providers.google",
+            this.catalog,
+        );
     }
 }

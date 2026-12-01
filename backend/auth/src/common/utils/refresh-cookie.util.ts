@@ -32,12 +32,18 @@ export function setRefreshCookie(
     });
 }
 
-export function clearRefreshCookie(res: FastifyReply, name: string): FastifyReply {
+export function clearRefreshCookie(
+    res: FastifyReply,
+    name: string,
+): FastifyReply {
     return res.clearCookie(name, { path: REFRESH_COOKIE_PATH });
 }
 
 /** The refresh token of a validly signed cookie, or null. */
-export function readRefreshCookie(req: FastifyRequest, name: string): string | null {
+export function readRefreshCookie(
+    req: FastifyRequest,
+    name: string,
+): string | null {
     const raw = req.cookies?.[name];
     if (!raw) return null;
     const cookie = req.unsignCookie(raw);

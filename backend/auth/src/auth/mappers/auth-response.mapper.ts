@@ -46,7 +46,6 @@ export class AuthResponseMapper implements IAuthResponse {
     })
     public readonly accessToken: string;
 
-
     /**
      * The constructor function assigns the values from the IAuthResponse
      * interface to the current object.

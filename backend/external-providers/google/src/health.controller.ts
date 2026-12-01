@@ -5,7 +5,6 @@ import { healthSubject, ServiceHealth } from "@tuxify/common";
 /** Answers the gateway health check (GET /health) over NATS. */
 @Controller()
 export class HealthController {
-
     @MessagePattern(healthSubject("google"))
     async health(): Promise<ServiceHealth> {
         return { status: "up" };

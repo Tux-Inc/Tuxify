@@ -10,14 +10,21 @@ describe("Microsoft subscriptions", () => {
     });
 
     it("B5: reads the list and the task from the notification resource", () => {
-        expect(parseTodoResource("Users/abc/todo/lists/LIST%3D1/tasks/TASK2")).toEqual({ listId: "LIST=1", taskId: "TASK2" });
+        expect(
+            parseTodoResource("Users/abc/todo/lists/LIST%3D1/tasks/TASK2"),
+        ).toEqual({ listId: "LIST=1", taskId: "TASK2" });
         expect(parseTodoResource("Users/abc/messages/1")).toBeNull();
         expect(parseTodoResource(undefined)).toBeNull();
     });
 
     it("B5: asks for the task in its own list", async () => {
         const getTask = jest.fn(() => of({ title: "Task" }));
-        const service = new ActionsService({ emit: () => undefined } as any, { getTask } as any, {} as any, {} as any);
+        const service = new ActionsService(
+            { emit: () => undefined } as any,
+            { getTask } as any,
+            {} as any,
+            {} as any,
+        );
         await service.receiveTodo({
             value: [
                 {
@@ -27,14 +34,24 @@ describe("Microsoft subscriptions", () => {
                 } as any,
             ],
         });
-        expect(getTask).toHaveBeenCalledWith({ userId: 7, input: { listId: "list-1", taskId: "task-9" } });
+        expect(getTask).toHaveBeenCalledWith({
+            userId: 7,
+            input: { listId: "list-1", taskId: "task-9" },
+        });
     });
 
     describe("B2: renewal", () => {
         const subscriptions = (userId: number) => ({
             value: [
-                { id: `s${userId}-mail`, notificationUrl: "https://api.tuxify.fr/providers/microsoft/action/outlook" },
-                { id: `s${userId}-other`, notificationUrl: "https://other-app.example/hook" },
+                {
+                    id: `s${userId}-mail`,
+                    notificationUrl:
+                        "https://api.tuxify.fr/providers/microsoft/action/outlook",
+                },
+                {
+                    id: `s${userId}-other`,
+                    notificationUrl: "https://other-app.example/hook",
+                },
             ],
         });
         let patches: { url: string; body: any; token: string }[];
@@ -42,12 +59,28 @@ describe("Microsoft subscriptions", () => {
             patches = [];
             const http = {
                 get: (_url: string, config: any) => {
-                    const userId = Number(config.headers.Authorization.split("-")[1]);
-                    return userId === failingUser ? throwError(() => new Error("401")) : of({ data: subscriptions(userId) });
+                    const userId = Number(
+                        config.headers.Authorization.split("-")[1],
+                    );
+                    return userId === failingUser
+                        ? throwError(() => new Error("401"))
+                        : of({ data: subscriptions(userId) });
                 },
-                patch: (url: string, body: any, config: any) => (patches.push({ url, body, token: config.headers.Authorization }), of({ data: {} })),
+                patch: (url: string, body: any, config: any) => (
+                    patches.push({
+                        url,
+                        body,
+                        token: config.headers.Authorization,
+                    }),
+                    of({ data: {} })
+                ),
             };
-            return new ActionsService({} as any, {} as any, http as any, { getAllTokens: async () => links } as any);
+            return new ActionsService(
+                {} as any,
+                {} as any,
+                http as any,
+                { getAllTokens: async () => links } as any,
+            );
         };
 
         it("extends only the Tuxify subscriptions of every linked user", async () => {
@@ -60,7 +93,9 @@ describe("Microsoft subscriptions", () => {
                 "https://graph.microsoft.com/v1.0/subscriptions/s1-mail",
                 "https://graph.microsoft.com/v1.0/subscriptions/s2-mail",
             ]);
-            const expiresIn = new Date(patches[0].body.expirationDateTime).getTime() - Date.now();
+            const expiresIn =
+                new Date(patches[0].body.expirationDateTime).getTime() -
+                Date.now();
             expect(expiresIn).toBeGreaterThan(47 * 3600 * 1000);
             expect(expiresIn).toBeLessThanOrEqual(48 * 3600 * 1000);
         });

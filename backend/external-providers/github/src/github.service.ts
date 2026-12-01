@@ -24,24 +24,24 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-import { Inject, Injectable, Logger } from '@nestjs/common';
-import { ClientProxy } from '@nestjs/microservices';
+import { Inject, Injectable, Logger } from "@nestjs/common";
+import { ClientProxy } from "@nestjs/microservices";
 
 /* The GithubService class is a TypeScript class that is used to interact with the
 Github API and uses a logger and a NATS client. */
 @Injectable()
 export class GithubService {
-  private readonly logger: Logger = new Logger(GithubService.name);
+    private readonly logger: Logger = new Logger(GithubService.name);
 
-  /**
-   * The constructor function takes in a client proxy object for the NATS
-   * messaging system.
-   * @param {ClientProxy} natsClient - The `natsClient` parameter is of type
-   * `ClientProxy` and is being injected using the `@Inject` decorator. It is
-   * likely a client for the NATS messaging system, which allows for communication
-   * between microservices in a distributed system.
-   */
-  constructor(
-    @Inject('NATS_CLIENT') private readonly natsClient: ClientProxy,
-  ) {}
+    /**
+     * The constructor function takes in a client proxy object for the NATS
+     * messaging system.
+     * @param {ClientProxy} natsClient - The `natsClient` parameter is of type
+     * `ClientProxy` and is being injected using the `@Inject` decorator. It is
+     * likely a client for the NATS messaging system, which allows for communication
+     * between microservices in a distributed system.
+     */
+    constructor(
+        @Inject("NATS_CLIENT") private readonly natsClient: ClientProxy,
+    ) {}
 }

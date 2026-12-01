@@ -49,7 +49,8 @@ describe("AppController (e2e)", () => {
     const mailerClient = { emit: jest.fn(), send: jest.fn() };
     const natsClient = { emit: jest.fn(), send: jest.fn() };
     const emitted = (pattern: string) =>
-        mailerClient.emit.mock.calls.filter(([subject]) => subject === pattern).length;
+        mailerClient.emit.mock.calls.filter(([subject]) => subject === pattern)
+            .length;
     let app: NestFastifyApplication,
         jwtService: JwtService,
         usersService: UsersService,

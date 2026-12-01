@@ -25,28 +25,28 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-import { Module } from '@nestjs/common';
-import { HttpModule } from '@nestjs/axios';
-import { ActionsService } from './actions.service';
-import { ActionsController } from './actions.controller';
-import { ClientsModule, Transport } from '@nestjs/microservices';
-import { natsConnection } from '@tuxify/common';
+import { Module } from "@nestjs/common";
+import { HttpModule } from "@nestjs/axios";
+import { ActionsService } from "./actions.service";
+import { ActionsController } from "./actions.controller";
+import { ClientsModule, Transport } from "@nestjs/microservices";
+import { natsConnection } from "@tuxify/common";
 
 @Module({
-  imports: [
-    ClientsModule.register([
-      {
-        name: 'NATS_CLIENT',
-        transport: Transport.NATS,
-        options: {
-          ...natsConnection(),
-        },
-      },
-    ]),
-    HttpModule,
-  ],
-  providers: [ActionsService],
-  controllers: [ActionsController],
+    imports: [
+        ClientsModule.register([
+            {
+                name: "NATS_CLIENT",
+                transport: Transport.NATS,
+                options: {
+                    ...natsConnection(),
+                },
+            },
+        ]),
+        HttpModule,
+    ],
+    providers: [ActionsService],
+    controllers: [ActionsController],
 })
 /* The ActionsModule class is exported for use in TypeScript. */
 export class ActionsModule {}

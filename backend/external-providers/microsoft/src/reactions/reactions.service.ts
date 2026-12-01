@@ -92,13 +92,11 @@ export class ReactionsService {
                 );
             }),
             map((response) => response.data),
-            map(
-                (data: any): OutlookGetEmailOutput => ({
-                    from: data.from.emailAddress.address,
-                    subject: data.subject,
-                    body: data.body.content,
-                }),
-            ),
+            map((data: any): OutlookGetEmailOutput => ({
+                from: data.from.emailAddress.address,
+                subject: data.subject,
+                body: data.body.content,
+            })),
         );
     }
 
@@ -130,12 +128,10 @@ export class ReactionsService {
                 );
             }),
             map((response) => response.data),
-            map(
-                (data: any): TasksTodoGetOutput => ({
-                    title: data.title,
-                    content: data.body.content,
-                }),
-            ),
+            map((data: any): TasksTodoGetOutput => ({
+                title: data.title,
+                content: data.body.content,
+            })),
         );
     }
 
@@ -180,13 +176,11 @@ export class ReactionsService {
                 );
             }),
             map((response) => response.data),
-            map(
-                (data: any): OneNotePageOutput => ({
-                    id: data.id,
-                    oneNoteWebUrl: data.links.oneNoteWebUrl.href,
-                    oneNoteClientUrl: data.links.oneNoteClientUrl.href,
-                }),
-            ),
+            map((data: any): OneNotePageOutput => ({
+                id: data.id,
+                oneNoteWebUrl: data.links.oneNoteWebUrl.href,
+                oneNoteClientUrl: data.links.oneNoteClientUrl.href,
+            })),
         );
     }
 
@@ -280,11 +274,9 @@ export class ReactionsService {
                 }
             }),
             map((response) => response.data),
-            map(
-                (data: any): TasksListOutput => ({
-                    listId: data.id,
-                }),
-            ),
+            map((data: any): TasksListOutput => ({
+                listId: data.id,
+            })),
         );
     }
 
@@ -323,11 +315,9 @@ export class ReactionsService {
                 }
             }),
             map((response) => response.data),
-            map(
-                (data: any): TasksListOutput => ({
-                    listId: data.id,
-                }),
-            ),
+            map((data: any): TasksListOutput => ({
+                listId: data.id,
+            })),
         );
     }
 
@@ -372,11 +362,9 @@ export class ReactionsService {
                 }
             }),
             map((response) => response.data),
-            map(
-                (data: any): TasksTodoOutput => ({
-                    taskId: data.id,
-                }),
-            ),
+            map((data: any): TasksTodoOutput => ({
+                taskId: data.id,
+            })),
         );
     }
 
@@ -414,11 +402,9 @@ export class ReactionsService {
                 }
             }),
             map((response) => response.data),
-            map(
-                (data: any): TasksTodoOutput => ({
-                    taskId: data.id,
-                }),
-            ),
+            map((data: any): TasksTodoOutput => ({
+                taskId: data.id,
+            })),
         );
     }
 }

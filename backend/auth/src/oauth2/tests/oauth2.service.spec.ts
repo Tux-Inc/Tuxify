@@ -79,7 +79,10 @@ describe("Oauth2Service", () => {
                 Oauth2Service,
                 CommonModule,
                 // the service publishes oauth2.user.connected over NATS
-                { provide: "NATS_CLIENT", useValue: { emit: jest.fn(), send: jest.fn() } },
+                {
+                    provide: "NATS_CLIENT",
+                    useValue: { emit: jest.fn(), send: jest.fn() },
+                },
             ],
         }).compile();
 
@@ -154,7 +157,10 @@ describe("Oauth2Service", () => {
                 OAuthProvidersEnum.GOOGLE,
                 email,
                 name,
-                { accessToken: "provider-access", refreshToken: "provider-refresh" },
+                {
+                    accessToken: "provider-access",
+                    refreshToken: "provider-refresh",
+                },
             );
 
             expect(accessToken).toBeDefined();
@@ -178,7 +184,10 @@ describe("Oauth2Service", () => {
                 OAuthProvidersEnum.MICROSOFT,
                 email,
                 name,
-                { accessToken: "provider-access", refreshToken: "provider-refresh" },
+                {
+                    accessToken: "provider-access",
+                    refreshToken: "provider-refresh",
+                },
             );
 
             expect(accessToken).toBeDefined();

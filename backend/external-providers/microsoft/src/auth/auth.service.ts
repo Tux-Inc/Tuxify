@@ -27,7 +27,16 @@
 import { HttpService } from "@nestjs/axios";
 import { lastValueFrom } from "rxjs";
 import { Injectable, Logger } from "@nestjs/common";
-import { AddProvider, AddProviderCallback, AddedProvider, IProvider, ProviderEntity, REFRESH_REVOKED, RefreshRevoked, expiresInSeconds } from "@tuxify/common";
+import {
+    AddProvider,
+    AddProviderCallback,
+    AddedProvider,
+    IProvider,
+    ProviderEntity,
+    REFRESH_REVOKED,
+    RefreshRevoked,
+    expiresInSeconds,
+} from "@tuxify/common";
 import { RpcException } from "@nestjs/microservices";
 
 /* The AuthService class is responsible for handling authentication and
@@ -71,7 +80,6 @@ export class AuthService {
      * it is assigned.
      */
     constructor(private readonly httpService: HttpService) {}
-
 
     /** Exchanges the authorisation code for the tokens of the given user. */
     private async getTokens(
@@ -202,7 +210,8 @@ export class AuthService {
             })
             .catch((e) => {
                 // only a refresh token rejected by Microsoft removes the link
-                if (e?.response?.data?.error === "invalid_grant") return REFRESH_REVOKED;
+                if (e?.response?.data?.error === "invalid_grant")
+                    return REFRESH_REVOKED;
                 throw new RpcException(e.message);
             });
     }
@@ -218,7 +227,9 @@ export class AuthService {
             const email = data?.mail ?? data?.userPrincipalName;
             return typeof email === "string" ? email.toLowerCase() : null;
         } catch (error) {
-            this.logger.warn(`Could not read the Microsoft account email: ${error?.message ?? error}`);
+            this.logger.warn(
+                `Could not read the Microsoft account email: ${error?.message ?? error}`,
+            );
             return null;
         }
     }

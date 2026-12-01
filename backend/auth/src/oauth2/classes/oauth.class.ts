@@ -125,7 +125,6 @@ export class OAuthClass {
         this.userDataUrl = OAuthClass.userDataUrls[provider];
     }
 
-
     /**
      * The function returns the data URL of the user's data.
      * @returns The `dataUrl` property is being returned as a string.

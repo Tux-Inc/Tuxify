@@ -25,11 +25,7 @@
  */
 
 import { ActionsService } from "./actions.service";
-import {
-    ClientProxy,
-    EventPattern,
-    Payload,
-} from "@nestjs/microservices";
+import { ClientProxy, EventPattern, Payload } from "@nestjs/microservices";
 import { Controller, Inject } from "@nestjs/common";
 import { ActionReaction } from "@tuxify/common";
 import { TodoNotification } from "./dtos/todo-notification.dto";
