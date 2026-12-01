@@ -56,8 +56,9 @@ describe("ActionsService webhooks (signed clientState)", () => {
     it("handles To Do notifications sent as { value: [...] }", async () => {
         await service.receiveTodo({
             value: [
-                { clientState: "forged.3", resourceData: { id: "t0" } },
-                { clientState: signUserState(3, secret), resourceData: { id: "t1" } },
+                // Graph always sends the resource path of the task
+                { clientState: "forged.3", resource: "Users/u/todo/lists/l0/tasks/t0", resourceData: { id: "t0" } },
+                { clientState: signUserState(3, secret), resource: "Users/u/todo/lists/l1/tasks/t1", resourceData: { id: "t1" } },
             ],
         } as any);
         expect(getTask).toHaveBeenCalledTimes(1);

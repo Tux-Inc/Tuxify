@@ -25,6 +25,7 @@
  */
 
 import { HttpService } from "@nestjs/axios";
+import { Cron, CronExpression } from "@nestjs/schedule";
 import { ClientProxy } from "@nestjs/microservices";
 import { TokensService } from "../tokens/tokens.service";
 import { from, lastValueFrom, map, mergeMap } from "rxjs";
@@ -50,6 +51,17 @@ import { OutlookMessageNotification } from "./dtos/outlook-message-notification.
 /* The ActionsService class is responsible for subscribing to Microsoft Outlook
 and Microsoft Todo notifications, receiving and processing the notifications,
 and emitting the processed data to a NATS client. */
+const GRAPH_SUBSCRIPTIONS = "https://graph.microsoft.com/v1.0/subscriptions";
+/** Graph allows about 3 days for mail and To Do subscriptions: renew every 12 hours. */
+const SUBSCRIPTION_TTL_MS = 2 * 24 * 60 * 60 * 1000;
+const subscriptionExpiration = (): string => new Date(Date.now() + SUBSCRIPTION_TTL_MS).toISOString();
+
+/** `Users/{id}/todo/lists/{listId}/tasks/{taskId}` (resource of a To Do notification). */
+export function parseTodoResource(resource: string | undefined): { listId: string; taskId: string } | null {
+    const match = /todo\/lists\/([^/]+)\/tasks\/([^/]+)/i.exec(resource ?? "");
+    return match ? { listId: decodeURIComponent(match[1]), taskId: decodeURIComponent(match[2]) } : null;
+}
+
 @Injectable()
 export class ActionsService {
     private readonly logger: Logger = new Logger(ActionsService.name);
@@ -116,9 +128,7 @@ export class ActionsService {
                     changeType: "created",
                     notificationUrl: `${process.env.API_BASE_URL}/providers/microsoft/action/outlook`,
                     resource: "me/mailFolders('Inbox')/messages",
-                    expirationDateTime: new Date(
-                        Date.now() + 86400000,
-                    ).toISOString(),
+                    expirationDateTime: subscriptionExpiration(),
                     clientState: state,
                 };
                 try {
@@ -160,9 +170,7 @@ export class ActionsService {
                     changeType: "created",
                     notificationUrl: `${process.env.API_BASE_URL}/providers/microsoft/action/todo`,
                     resource: `me/todo/lists/${csi.input.todoTaskListId}/tasks`,
-                    expirationDateTime: new Date(
-                        Date.now() + 86400000,
-                    ).toISOString(),
+                    expirationDateTime: subscriptionExpiration(),
                     clientState: state,
                 };
                 try {
@@ -228,12 +236,16 @@ export class ActionsService {
                 this.logger.warn("Ignoring a To Do notification with an invalid clientState");
                 continue;
             }
+            const task = parseTodoResource(notification.resource);
+            if (!task) {
+                this.logger.warn("Ignoring a To Do notification without a task resource");
+                continue;
+            }
             const actionReactionInput: CommonReactionInput<TasksTodoGetInput> = {
                 userId,
-                input: {
-                    listId: notification.resourceData.id,
-                    taskId: notification.resourceData.id,
-                },
+                // the list and the task come from the resource path (B5: both used
+                // to be the task id)
+                input: task,
             };
             const todoData: TasksTodoGetOutput =
                 await lastValueFrom<TasksTodoGetOutput>(
@@ -246,5 +258,44 @@ export class ActionsService {
             };
             this.natsClient.emit("flows.actions", flowActionData);
         }
+    }
+
+    /**
+     * B2: Graph subscriptions expire after a few days and were never renewed, so
+     * Outlook and To Do triggers stopped working one day after the flow was saved.
+     * Every 12 hours, extend the Tuxify subscriptions of every linked user.
+     */
+    @Cron(CronExpression.EVERY_12_HOURS, { name: "renewGraphSubscriptions" })
+    public async renewSubscriptions(): Promise<number> {
+        const notificationPrefix = `${process.env.API_BASE_URL}/providers/microsoft/action/`;
+        let renewed = 0;
+        let links: { userId: number; accessToken: string }[] = [];
+        try {
+            links = await this.tokensService.getAllTokens();
+        } catch (error) {
+            this.logger.error(`Cannot list the Microsoft links: ${error?.message ?? error}`);
+            return 0;
+        }
+        for (const { userId, accessToken } of links) {
+            const headers = { Authorization: `Bearer ${accessToken}` };
+            try {
+                const { data } = await lastValueFrom(this.httpService.get(GRAPH_SUBSCRIPTIONS, { headers }));
+                for (const subscription of data?.value ?? []) {
+                    if (!String(subscription.notificationUrl ?? "").startsWith(notificationPrefix)) continue;
+                    await lastValueFrom(
+                        this.httpService.patch(
+                            `${GRAPH_SUBSCRIPTIONS}/${subscription.id}`,
+                            { expirationDateTime: subscriptionExpiration() },
+                            { headers },
+                        ),
+                    );
+                    renewed++;
+                }
+            } catch (error) {
+                this.logger.warn(`Could not renew the subscriptions of user ${userId}: ${error?.message ?? error}`);
+            }
+        }
+        this.logger.log(`Renewed ${renewed} Microsoft Graph subscription(s)`);
+        return renewed;
     }
 }

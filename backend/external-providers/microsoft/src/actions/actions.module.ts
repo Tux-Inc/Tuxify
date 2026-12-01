@@ -26,6 +26,7 @@
 
 import { Module } from "@nestjs/common";
 import { HttpModule } from "@nestjs/axios";
+import { ScheduleModule } from "@nestjs/schedule";
 import { ActionsService } from "./actions.service";
 import { TokensService } from "../tokens/tokens.service";
 import { ActionsController } from "./actions.controller";
@@ -45,6 +46,7 @@ import { natsConnection } from "@tuxify/common";
             },
         ]),
         HttpModule,
+        ScheduleModule.forRoot(),
     ],
     controllers: [ActionsController],
     providers: [ActionsService, ReactionsService, TokensService],
