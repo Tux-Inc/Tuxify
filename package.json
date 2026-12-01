@@ -12,6 +12,6 @@
     "build:frontend": "pnpm --filter @tuxify/frontend generate",
     "lint": "pnpm -r --parallel --filter \"./backend/**\" lint",
     "test": "pnpm -r --filter @tuxify/common --filter \"./backend/**\" test",
-    "test:e2e": "pnpm --filter @tuxify/gateway test:e2e"
+    "test:e2e": "pnpm --filter @tuxify/gateway --filter @tuxify/auth test:e2e"
   }
 }
