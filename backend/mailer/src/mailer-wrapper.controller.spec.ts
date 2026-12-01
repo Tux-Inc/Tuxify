@@ -24,19 +24,48 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-import { Test, TestingModule } from "@nestjs/testing";
 import { MailerWrapperController } from "./mailer-wrapper.controller";
 
-describe("AppController", () => {
-    let appController: MailerWrapperController;
+describe("MailerWrapperController", () => {
+    let sendMail: jest.Mock;
+    let controller: MailerWrapperController;
 
-    beforeEach(async () => {
-        const app: TestingModule = await Test.createTestingModule({
-            controllers: [MailerWrapperController],
-        }).compile();
+    beforeEach(() => {
+        sendMail = jest.fn().mockResolvedValue({});
+        controller = new MailerWrapperController({ sendMail } as any);
+    });
 
-        appController = app.get<MailerWrapperController>(
-            MailerWrapperController,
-        );
+    it("sends the confirmation email with its link to the new user", () => {
+        controller.handleUserCreated({
+            email: "jane@example.com",
+            confirmationLink: "https://tuxify.fr/auth/confirm-email?token=abc",
+        });
+        expect(sendMail).toHaveBeenCalledWith({
+            to: "jane@example.com",
+            subject: "Confirm your email",
+            template: "confirm-email",
+            context: { link: "https://tuxify.fr/auth/confirm-email?token=abc" },
+        });
+    });
+
+    it("sends the reset password email with its link", () => {
+        controller.handleUserResetPassword({
+            email: "jane@example.com",
+            resetLink: "https://tuxify.fr/auth/reset-password?token=xyz",
+        } as any);
+        expect(sendMail).toHaveBeenCalledWith({
+            to: "jane@example.com",
+            subject: "Reset your password",
+            template: "reset-password",
+            context: { link: "https://tuxify.fr/auth/reset-password?token=xyz" },
+        });
+    });
+
+    it("does not crash the service when the SMTP server refuses the email", async () => {
+        sendMail.mockRejectedValue(new Error("535 authentication failed"));
+        expect(() =>
+            controller.handleUserCreated({ email: "jane@example.com", confirmationLink: "x" }),
+        ).not.toThrow();
+        await new Promise((resolve) => setImmediate(resolve));
     });
 });
