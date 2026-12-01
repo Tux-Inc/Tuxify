@@ -4,9 +4,10 @@
 process.env.NODE_ENV = "production"; // no Devtools HTTP server during the tests
 process.env.GMAIL_PUSH_TOKEN = "gmail-push-token";
 process.env.PROVIDER_STATE_SECRET = "provider-state-secret";
+process.env.NATS_REQUEST_TIMEOUT_MS = "300";
 
 import * as request from "supertest";
-import { Observable, of, throwError } from "rxjs";
+import { NEVER, Observable, of, throwError } from "rxjs";
 import { Test } from "@nestjs/testing";
 import { RpcException } from "@nestjs/microservices";
 import { signExpiringUserState, verifyExpiringUserState } from "@tuxify/common";
@@ -23,6 +24,12 @@ type Message = { pattern: string; data: any };
 class FakeNatsClient {
     sent: Message[] = [];
     emitted: Message[] = [];
+    /** health.<service> answers: "down", or "silent" for no answer at all */
+    health: Record<string, "down" | "silent"> = {};
+    /** patterns that never answer */
+    silent = new Set<string>();
+    /** patterns without any service listening */
+    stopped = new Set<string>();
 
     send(pattern: string, data: any): Observable<any> {
         if (pattern === "auth.jwt.verify") {
@@ -30,7 +37,15 @@ class FakeNatsClient {
                 ? of(USER_ID)
                 : throwError(() => new RpcException("Invalid token"));
         }
+        if (pattern.startsWith("health.")) {
+            const state = this.health[pattern.slice(7)];
+            return state === "silent" ? NEVER : of({ status: state === "down" ? "down" : "up" });
+        }
         this.sent.push({ pattern, data });
+        if (this.silent.has(pattern)) return NEVER;
+        if (this.stopped.has(pattern)) {
+            return throwError(() => new Error(`Empty response. There are no subscribers listening to that message ("${pattern}")`));
+        }
         if (pattern === "providers.github.remove") {
             return throwError(() => new RpcException("No github account linked"));
         }
@@ -79,6 +94,9 @@ describe("Gateway security (e2e)", () => {
     beforeEach(() => {
         nats.sent = [];
         nats.emitted = [];
+        nats.health = {};
+        nats.silent.clear();
+        nats.stopped.clear();
     });
 
     describe("flows", () => {
@@ -331,6 +349,37 @@ describe("Gateway security (e2e)", () => {
             expect(nats.emitted).toEqual([
                 { pattern: "provider.microsoft.action.todo", data: { value: [{ clientState: "x" }] } },
             ]);
+        });
+    });
+
+    describe("health and timeouts", () => {
+        it("GET /health is 200 when every service answers up", async () => {
+            const res = await request(app.getHttpServer()).get("/health").expect(200);
+            expect(res.body.status).toBe("up");
+            expect(Object.keys(res.body.services).sort()).toEqual(
+                ["auth", "flows", "gateway", "github", "google", "mailer", "microsoft", "providers"],
+            );
+        });
+
+        it("GET /health is 503 with the details when a service is down or silent", async () => {
+            nats.health = { flows: "down", mailer: "silent" };
+            const started = Date.now();
+            const res = await request(app.getHttpServer()).get("/health").expect(503);
+            expect(res.body.status).toBe("down");
+            expect(res.body.services.flows.status).toBe("down");
+            expect(res.body.services.mailer.status).toBe("down");
+            expect(res.body.services.auth.status).toBe("up");
+            expect(Date.now() - started).toBeLessThan(4000); // services are asked in parallel
+        });
+
+        it("answers 503 when no service listens (service stopped)", async () => {
+            nats.stopped.add("flows.get");
+            await request(app.getHttpServer()).get("/flows").set(auth).expect(503);
+        });
+
+        it("answers 504 instead of hanging when a service does not answer", async () => {
+            nats.silent.add("flows.get");
+            await request(app.getHttpServer()).get("/flows").set(auth).expect(504);
         });
     });
 
