@@ -27,7 +27,7 @@
 import { HttpService } from "@nestjs/axios";
 import { lastValueFrom } from "rxjs";
 import { Injectable, Logger } from "@nestjs/common";
-import { AddProvider, AddProviderCallback, AddedProvider, IProvider, ProviderEntity, REFRESH_REVOKED, RefreshRevoked } from "@tuxify/common";
+import { AddProvider, AddProviderCallback, AddedProvider, IProvider, ProviderEntity, REFRESH_REVOKED, RefreshRevoked, expiresInSeconds } from "@tuxify/common";
 import { RpcException } from "@nestjs/microservices";
 
 /* The AuthService class is responsible for handling authentication and
@@ -106,6 +106,7 @@ export class AuthService {
                 accessToken: access_token,
                 refreshToken: refresh_token,
                 accountId: await this.getAccountEmail(access_token),
+                expiresAt: expiresInSeconds(data.expires_in),
             };
         } catch (e) {
             throw new RpcException(e.message);
@@ -196,6 +197,7 @@ export class AuthService {
                     ...providerEntity,
                     accessToken: access_token,
                     refreshToken: refresh_token,
+                    expiresAt: expiresInSeconds(data.expires_in),
                 };
             })
             .catch((e) => {

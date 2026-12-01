@@ -31,7 +31,7 @@ import { HttpService } from '@nestjs/axios';
 import { AuthorizationCode } from 'simple-oauth2';
 import { RpcException } from '@nestjs/microservices';
 import { lastValueFrom } from 'rxjs';
-import { AddedProvider, IAuthParams, IClient, IProvider, ProviderEntity, REFRESH_REVOKED, RefreshRevoked } from '@tuxify/common';
+import { AddedProvider, IAuthParams, IClient, IProvider, ProviderEntity, REFRESH_REVOKED, RefreshRevoked, expiresInSeconds } from '@tuxify/common';
 
 /* The `OAuthClass` is a TypeScript class that handles OAuth authentication with
 GitHub and provides methods for generating authorization URLs, exchanging
@@ -127,6 +127,9 @@ export class OAuthClass {
       refreshToken: result.token.refresh_token as string,
       userId,
       accountId: await this.getAccountLogin(accessToken),
+      expiresAt: result.token.expires_at
+        ? new Date(result.token.expires_at as string).toISOString()
+        : expiresInSeconds(result.token.expires_in),
     };
   }
 
@@ -186,6 +189,7 @@ export class OAuthClass {
       ...providerEntity,
       accessToken: data.access_token,
       refreshToken: data.refresh_token ?? providerEntity.refreshToken,
+      expiresAt: expiresInSeconds(data.expires_in),
     };
   }
 }

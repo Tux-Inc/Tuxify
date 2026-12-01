@@ -26,6 +26,8 @@ export class AddedProvider {
      * Null when it could not be read.
      */
     public readonly accountId?: string | null;
+    /** When the access token expires (ISO date), if the provider says so. */
+    public readonly expiresAt?: string | null;
 }
 
 /** Finds the link of a provider account (e.g. the Gmail address of a push notification). */
@@ -78,6 +80,8 @@ export class ProviderEntity {
     refreshToken: string | null;
     userId: number;
     accountId?: string | null;
+    /** When the access token expires; null when unknown (always refreshed). */
+    expiresAt?: Date | string | null;
     createdAt: Date;
     updatedAt: Date;
 }
@@ -95,4 +99,10 @@ export const REFRESH_REVOKED: RefreshRevoked = { revoked: true };
 
 export function isRefreshRevoked(value: unknown): value is RefreshRevoked {
     return typeof value === "object" && value !== null && (value as RefreshRevoked).revoked === true;
+}
+
+/** ISO date in `seconds` seconds, or null when the provider gave no lifetime. */
+export function expiresInSeconds(seconds: unknown, now: number = Date.now()): string | null {
+    const value = Number(seconds);
+    return Number.isFinite(value) && value > 0 ? new Date(now + value * 1000).toISOString() : null;
 }

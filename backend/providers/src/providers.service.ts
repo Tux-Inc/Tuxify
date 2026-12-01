@@ -31,7 +31,7 @@ import { Repository } from 'typeorm';
 import { lastValueFrom, Observable } from 'rxjs';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ActionReactionService, AddProvider, AddProviderCallback, AddedProvider, FindProviderByAccount, ProviderRequestTokens, RefreshRevoked, RemoveProvider, isRefreshRevoked } from '@tuxify/common';
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { ProviderEntity } from './entities/provider.entity';
 import { ClientProxy, RpcException } from '@nestjs/microservices';
 import { LocalUserProviderTokens } from './events/local-user-provider-tokens.event';
@@ -41,7 +41,7 @@ retrieving provider information for a user, updating or creating provider
 tokens, refreshing tokens, adding new providers, and handling provider
 callbacks. */
 @Injectable()
-export class ProvidersService {
+export class ProvidersService implements OnApplicationBootstrap {
   private readonly logger: Logger = new Logger(ProvidersService.name);
 
   /**
@@ -61,6 +61,14 @@ export class ProvidersService {
     private providersRepository: Repository<ProviderEntity>,
     @Inject('NATS_CLIENT') private readonly natsClient: ClientProxy,
   ) {}
+
+  /**
+   * The provider services publish their catalog when they start; ask for it
+   * too, in case they started before this service.
+   */
+  onApplicationBootstrap(): void {
+    this.natsClient.emit('providers.catalog.request', {});
+  }
 
   /**
    * The function retrieves the providers associated with a user and returns an
@@ -109,7 +117,7 @@ export class ProvidersService {
   async updateOrCreate(
     localUserProviderTokens: LocalUserProviderTokens,
   ): Promise<void> {
-    const { provider, userId, accessToken, refreshToken, accountId } =
+    const { provider, userId, accessToken, refreshToken, accountId, expiresAt } =
       localUserProviderTokens;
     const existingProvider: ProviderEntity =
       await this.providersRepository.findOne({
@@ -122,6 +130,7 @@ export class ProvidersService {
       existingProvider.accessToken = accessToken;
       existingProvider.refreshToken = refreshToken;
       existingProvider.accountId = accountId ?? existingProvider.accountId;
+      existingProvider.expiresAt = expiresAt ? new Date(expiresAt) : null;
       await this.providersRepository.save(existingProvider);
       this.logger.log(`Provider ${provider} updated for user ${userId}`);
       return;
@@ -132,6 +141,7 @@ export class ProvidersService {
     newProvider.accessToken = accessToken;
     newProvider.refreshToken = refreshToken;
     newProvider.accountId = accountId ?? null;
+    newProvider.expiresAt = expiresAt ? new Date(expiresAt) : null;
     await this.providersRepository.save(newProvider);
     this.logger.log(`New provider ${provider} added for user ${userId}`);
   }
@@ -194,6 +204,10 @@ export class ProvidersService {
       // e.g. GitHub tokens that do not expire: nothing to refresh
       return providerEntity;
     }
+    if (ProvidersService.isStillValid(providerEntity.expiresAt)) {
+      // the access token is still valid: no call to the provider, no write
+      return providerEntity;
+    }
     this.logger.log(`Refreshing tokens for provider ${provider} and user ${userId}`);
     const result: ProviderEntity | RefreshRevoked = await lastValueFrom(
       this.natsClient.send(`provider.${provider}.refresh`, providerEntity),
@@ -218,7 +232,16 @@ export class ProvidersService {
       accessToken: result.accessToken,
       // some providers (Google) only return a new refresh token from time to time
       refreshToken: result.refreshToken ?? providerEntity.refreshToken,
+      expiresAt: result.expiresAt ? new Date(result.expiresAt) : null,
     });
+  }
+
+  /** Margin before expiry: a token about to expire is refreshed before being used. */
+  private static readonly REFRESH_MARGIN_MS = 5 * 60 * 1000;
+
+  private static isStillValid(expiresAt: Date | string | null | undefined, now = Date.now()): boolean {
+    if (!expiresAt) return false;
+    return new Date(expiresAt).getTime() - now > ProvidersService.REFRESH_MARGIN_MS;
   }
 
   /**
@@ -265,6 +288,7 @@ export class ProvidersService {
         accessToken: addedProvider.accessToken,
         refreshToken: addedProvider.refreshToken,
         accountId: addedProvider.accountId,
+        expiresAt: addedProvider.expiresAt,
       });
       this.logger.log(`Provider ${provider} added for user ${addedProvider.userId}`);
       this.natsClient.emit(`provider.${provider}.add.callback.success`, addedProvider);

@@ -54,6 +54,10 @@ export class ProviderEntity {
   @Column({ type: 'varchar', nullable: true })
   accountId: string | null;
 
+  /** Expiry of the access token: tokens are only refreshed when it is close. */
+  @Column({ type: 'timestamptz', nullable: true })
+  expiresAt: Date | null;
+
   @Column({ type: 'timestamptz', default: () => 'CURRENT_TIMESTAMP' })
   createdAt: Date;
 
