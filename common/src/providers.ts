@@ -20,6 +20,18 @@ export class AddedProvider {
     public readonly accessToken: string;
     public readonly refreshToken: string;
     public readonly userId: number;
+    /**
+     * Identifier of the linked account on the provider side (email for Google and
+     * Microsoft, login for GitHub), used to match incoming notifications to a user.
+     * Null when it could not be read.
+     */
+    public readonly accountId?: string | null;
+}
+
+/** Request to unlink a provider account from a user. */
+export class RemoveProvider {
+    provider: string;
+    userId: number;
 }
 
 /** Request for the tokens of a user for a given provider. */
@@ -58,6 +70,7 @@ export class ProviderEntity {
     /** Null when the provider gives no refresh token (e.g. GitHub tokens that do not expire). */
     refreshToken: string | null;
     userId: number;
+    accountId?: string | null;
     createdAt: Date;
     updatedAt: Date;
 }

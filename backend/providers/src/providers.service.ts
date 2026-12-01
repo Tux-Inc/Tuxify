@@ -30,7 +30,7 @@ THE SOFTWARE.
 import { Repository } from 'typeorm';
 import { lastValueFrom, Observable } from 'rxjs';
 import { InjectRepository } from '@nestjs/typeorm';
-import { ActionReactionService, AddProvider, AddProviderCallback, AddedProvider, ProviderRequestTokens, RefreshRevoked, isRefreshRevoked } from '@tuxify/common';
+import { ActionReactionService, AddProvider, AddProviderCallback, AddedProvider, ProviderRequestTokens, RefreshRevoked, RemoveProvider, isRefreshRevoked } from '@tuxify/common';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ProviderEntity } from './entities/provider.entity';
 import { ClientProxy, RpcException } from '@nestjs/microservices';
@@ -109,7 +109,7 @@ export class ProvidersService {
   async updateOrCreate(
     localUserProviderTokens: LocalUserProviderTokens,
   ): Promise<void> {
-    const { provider, userId, accessToken, refreshToken } =
+    const { provider, userId, accessToken, refreshToken, accountId } =
       localUserProviderTokens;
     const existingProvider: ProviderEntity =
       await this.providersRepository.findOne({
@@ -121,6 +121,7 @@ export class ProvidersService {
     if (existingProvider) {
       existingProvider.accessToken = accessToken;
       existingProvider.refreshToken = refreshToken;
+      existingProvider.accountId = accountId ?? existingProvider.accountId;
       await this.providersRepository.save(existingProvider);
       this.logger.log(`Provider ${provider} updated for user ${userId}`);
       return;
@@ -130,6 +131,7 @@ export class ProvidersService {
     newProvider.userId = userId;
     newProvider.accessToken = accessToken;
     newProvider.refreshToken = refreshToken;
+    newProvider.accountId = accountId ?? null;
     await this.providersRepository.save(newProvider);
     this.logger.log(`New provider ${provider} added for user ${userId}`);
   }
@@ -244,44 +246,49 @@ export class ProvidersService {
   }
 
   /**
-   * The `addProviderCallback` function sends a request to add a provider
-   * callback, updates the user's provider tokens, and emits a success callback to
-   * the provider.
-   * @param {AddProviderCallback} addProviderCallback - The parameter
-   * `addProviderCallback` is an object that contains the following properties:
-   * @returns the value of the environment variable
-   * `NESTSV_PROVIDERS_CALLBACK_REDIRECT`.
+   * Finishes a linking: waits for the provider to exchange the code, stores the
+   * tokens, then sends the user back to the frontend with ?linked=<provider>, or
+   * ?error=<provider> when something failed (B6: the redirect used to happen
+   * before the exchange, and errors were ignored).
    */
   async addProviderCallback(
     addProviderCallback: AddProviderCallback,
   ): Promise<string> {
-    const newProviderObservable: Observable<any> = this.natsClient.send(
-      `provider.${addProviderCallback.provider}.add.callback`,
-      addProviderCallback,
-    );
-    newProviderObservable.subscribe({
-      next: async (addedProvider: AddedProvider) => {
-        const localUserProviderTokens: LocalUserProviderTokens = {
-          provider: addProviderCallback.provider,
-          userId: addedProvider.userId,
-          accessToken: addedProvider.accessToken,
-          refreshToken: addedProvider.refreshToken,
-        };
-        await this.updateOrCreate(localUserProviderTokens);
-        this.logger.log(
-          `Provider ${addProviderCallback.provider} added for user ${addedProvider.userId}`,
-        );
-        this.logger.log(
-          `Sending success callback to ${addProviderCallback.provider} provider`,
-        );
-        this.natsClient.emit(
-          `provider.${addProviderCallback.provider}.add.callback.success`,
-          addedProvider,
-        );
-      },
-      error: (err): void => {},
-      complete: (): void => {},
-    });
-    return process.env.NESTSV_PROVIDERS_CALLBACK_REDIRECT;
+    const { provider } = addProviderCallback;
+    try {
+      const addedProvider: AddedProvider = await lastValueFrom(
+        this.natsClient.send(`provider.${provider}.add.callback`, addProviderCallback),
+      );
+      await this.updateOrCreate({
+        provider,
+        userId: addedProvider.userId,
+        accessToken: addedProvider.accessToken,
+        refreshToken: addedProvider.refreshToken,
+        accountId: addedProvider.accountId,
+      });
+      this.logger.log(`Provider ${provider} added for user ${addedProvider.userId}`);
+      this.natsClient.emit(`provider.${provider}.add.callback.success`, addedProvider);
+      return ProvidersService.callbackRedirect('linked', provider);
+    } catch (error) {
+      this.logger.error(`Linking ${provider} failed: ${error?.message ?? error}`);
+      return ProvidersService.callbackRedirect('error', provider);
+    }
+  }
+
+  /** Removes the link between a user and a provider. */
+  async removeProvider(removeProvider: RemoveProvider): Promise<string> {
+    const { provider, userId } = removeProvider;
+    const result = await this.providersRepository.delete({ provider, userId });
+    if (!result.affected) {
+      throw new RpcException(`No ${provider} account linked for user ${userId}`);
+    }
+    this.logger.log(`Provider ${provider} removed for user ${userId}`);
+    return `${provider} has been disconnected`;
+  }
+
+  private static callbackRedirect(status: 'linked' | 'error', provider: string): string {
+    const url = new URL(process.env.NESTSV_PROVIDERS_CALLBACK_REDIRECT);
+    url.searchParams.set(status, provider);
+    return url.toString();
   }
 }

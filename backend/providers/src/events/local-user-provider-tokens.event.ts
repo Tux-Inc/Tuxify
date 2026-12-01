@@ -31,4 +31,5 @@ export class LocalUserProviderTokens {
   public readonly provider: string;
   public readonly accessToken: string;
   public readonly refreshToken: string;
+  public readonly accountId?: string | null;
 }
