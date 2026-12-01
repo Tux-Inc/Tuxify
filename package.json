@@ -13,8 +13,8 @@
     "lint": "eslint backend common",
     "test": "pnpm -r --filter @tuxify/common --filter \"./backend/**\" test",
     "test:e2e": "pnpm --filter @tuxify/gateway --filter @tuxify/auth test:e2e",
-    "format": "prettier --write backend common",
-    "format:check": "prettier --check backend common"
+    "format": "prettier --write \"{backend,common}/**/*.ts\"",
+    "format:check": "prettier --check \"{backend,common}/**/*.ts\""
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
