@@ -38,7 +38,6 @@ import { AuthController } from "../auth.controller";
 import { Test, TestingModule } from "@nestjs/testing";
 import { UsersModule } from "../../users/users.module";
 import { CommonModule } from "../../common/common.module";
-import { MailerService } from "../../mailer/mailer.service";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { IUser } from "../../users/interfaces/user.interface";
 import { validationSchema } from "../../config/config.schema";
@@ -52,9 +51,13 @@ import { OAuthProvidersEnum } from "../../users/enums/oauth-providers.enum";
 import { AuthResponseUserMapper } from "../mappers/auth-response-user.mapper";
 
 describe("AuthController", () => {
+    // The auth service sends emails through the mailer service over NATS.
+    const mailerClient = { emit: jest.fn() };
+    const emitted = (pattern: string) =>
+        mailerClient.emit.mock.calls.filter(([subject]) => subject === pattern).length;
+
     let module: TestingModule,
         controller: AuthController,
-        mailerService: MailerService,
         jwtService: JwtService,
         orm: MikroORM,
         origin: string,
@@ -84,7 +87,11 @@ describe("AuthController", () => {
                     useClass: ThrottlerConfig,
                 }),
             ],
-            providers: [AuthService, CommonModule],
+            providers: [
+                AuthService,
+                CommonModule,
+                { provide: "MAILER_SERVICE", useValue: mailerClient },
+            ],
             controllers: [AuthController],
         }).compile();
 
@@ -92,13 +99,6 @@ describe("AuthController", () => {
 
         orm = module.get<MikroORM>(MikroORM);
         await orm.getSchemaGenerator().createSchema();
-
-        mailerService = module.get<MailerService>(MailerService);
-        jest.spyOn(mailerService, "sendEmail").mockImplementation();
-        jest.spyOn(
-            mailerService,
-            "sendResetPasswordEmail",
-        ).mockImplementation();
 
         jwtService = module.get<JwtService>(JwtService);
 
@@ -109,7 +109,7 @@ describe("AuthController", () => {
 
     it("should be defined", () => {
         expect(controller).toBeDefined();
-        expect(mailerService).toBeDefined();
+        expect(mailerClient).toBeDefined();
         expect(jwtService).toBeDefined();
         expect(orm).toBeDefined();
         expect(origin).toBeDefined();
@@ -320,7 +320,7 @@ describe("AuthController", () => {
             });
             expect(message).toBeInstanceOf(MessageMapper);
             expect(message.message).toBe("Reset password email sent");
-            expect(mailerService.sendResetPasswordEmail).not.toHaveBeenCalled();
+            expect(emitted("user.reset_password")).toBe(0);
         });
 
         it("should send an email if user exists", async () => {
@@ -329,7 +329,7 @@ describe("AuthController", () => {
             });
             expect(message).toBeInstanceOf(MessageMapper);
             expect(message.message).toBe("Reset password email sent");
-            expect(mailerService.sendResetPasswordEmail).toHaveBeenCalled();
+            expect(emitted("user.reset_password")).toBe(1);
         });
     });
 

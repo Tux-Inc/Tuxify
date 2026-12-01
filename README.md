@@ -26,6 +26,18 @@ Useful commands from the repository root:
 | `pnpm test` | Run the backend unit tests |
 | `pnpm --filter @tuxify/auth start:dev` | Run one service in watch mode |
 
+## Tests
+
+No `.env` and no Docker needed: the auth tests use an in-memory SQLite
+database and generate their own keys (`backend/auth/test/setup-env.ts`), and
+the services talk to fake NATS clients.
+
+```bash
+pnpm build      # the services import @tuxify/common
+pnpm test       # unit tests of common and every backend service
+pnpm test:e2e   # HTTP tests of the gateway and the auth service
+```
+
 ## Usage
 
 To use the project in dev mode, you must first start the docker containers. To do this, you must run the following command in the root folder of the project:

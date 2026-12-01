@@ -38,15 +38,19 @@ import { JwtService } from "../src/jwt/jwt.service";
 import { Test, TestingModule } from "@nestjs/testing";
 import { UsersService } from "../src/users/users.service";
 import { HttpStatus, ValidationPipe } from "@nestjs/common";
-import { MailerService } from "../src/mailer/mailer.service";
+import { MikroORM } from "@mikro-orm/core";
 import { CommonService } from "../src/common/common.service";
 import { IUser } from "../src/users/interfaces/user.interface";
 import { TokenTypeEnum } from "../src/jwt/enums/token-type.enum";
 import { OAuthProvidersEnum } from "../src/users/enums/oauth-providers.enum";
 
 describe("AppController (e2e)", () => {
+    // Emails go through the mailer service over NATS: record what would be sent.
+    const mailerClient = { emit: jest.fn(), send: jest.fn() };
+    const natsClient = { emit: jest.fn(), send: jest.fn() };
+    const emitted = (pattern: string) =>
+        mailerClient.emit.mock.calls.filter(([subject]) => subject === pattern).length;
     let app: NestFastifyApplication,
-        mailerService: MailerService,
         jwtService: JwtService,
         usersService: UsersService,
         commonService: CommonService;
@@ -54,18 +58,16 @@ describe("AppController (e2e)", () => {
     beforeAll(async () => {
         const moduleFixture: TestingModule = await Test.createTestingModule({
             imports: [AppModule],
-        }).compile();
+        })
+            .overrideProvider("MAILER_SERVICE")
+            .useValue(mailerClient)
+            .overrideProvider("NATS_CLIENT")
+            .useValue(natsClient)
+            .compile();
 
         app = moduleFixture.createNestApplication<NestFastifyApplication>(
             new FastifyAdapter(),
         );
-
-        mailerService = app.get(MailerService);
-        jest.spyOn(mailerService, "sendEmail").mockImplementation();
-        jest.spyOn(
-            mailerService,
-            "sendResetPasswordEmail",
-        ).mockImplementation();
 
         jwtService = app.get(JwtService);
         usersService = app.get(UsersService);
@@ -83,6 +85,8 @@ describe("AppController (e2e)", () => {
 
         await app.init();
         await app.getHttpAdapter().getInstance().ready();
+        // in-memory SQLite database (see setup-env.ts)
+        await app.get(MikroORM).getSchemaGenerator().createSchema();
     });
 
     const name = faker.name.firstName();
@@ -414,9 +418,7 @@ describe("AppController (e2e)", () => {
                     id: expect.any(String),
                     message: "Reset password email sent",
                 });
-                expect(
-                    mailerService.sendResetPasswordEmail,
-                ).not.toHaveBeenCalled();
+                expect(emitted("user.reset_password")).toBe(0);
             });
 
             it("should send forgot password email", async () => {
@@ -430,7 +432,7 @@ describe("AppController (e2e)", () => {
                     id: expect.any(String),
                     message: "Reset password email sent",
                 });
-                expect(mailerService.sendResetPasswordEmail).toHaveBeenCalled();
+                expect(emitted("user.reset_password")).toBe(1);
             });
         });
 
