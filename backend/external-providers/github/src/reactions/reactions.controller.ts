@@ -40,6 +40,271 @@ import { ClientProxy, MessagePattern, Payload } from '@nestjs/microservices';
 import { IssueCommentReactionInput } from '../dtos/issue-comment-reaction-input.dto';
 import { IssueCommentReactionDeleteInput } from '../dtos/issue-comment-reaction-delete-input.dto';
 
+/** Reactions of the github provider, published in its catalog (see github.controller). */
+export const GITHUB_REACTIONS: ActionReaction[] = [
+  {
+    name: 'provider.github.reaction.issue.create',
+    type: 'reaction',
+    title: 'Create an issue',
+    description: 'Create a new issue on specified repository',
+    inputs: [
+      {
+        name: 'owner',
+        title: 'Owner',
+        placeholder: 'owner',
+        required: true,
+      },
+      {
+        name: 'repository',
+        title: 'Repository',
+        placeholder: 'repository',
+        required: true,
+      },
+      {
+        name: 'title',
+        title: 'Title',
+        placeholder: 'Example issue title',
+        required: true,
+      },
+      {
+        name: 'body',
+        title: 'Body',
+        placeholder: 'Example issue body...',
+        required: true,
+      },
+    ],
+    outputs: [
+      {
+        name: 'id',
+        title: 'Issue ID',
+      },
+      {
+        name: 'issue_number',
+        title: 'Issue number',
+      },
+      {
+        name: 'html_url',
+        title: 'Issue URL',
+      },
+    ],
+  },
+  {
+    name: 'provider.github.reaction.issue.comment.create',
+    type: 'reaction',
+    title: 'Create an issue comment',
+    description: 'Create a new comment on specified issue',
+    inputs: [
+      {
+        name: 'owner',
+        title: 'Owner',
+        placeholder: 'owner',
+        required: true,
+      },
+      {
+        name: 'repository',
+        title: 'Repository',
+        placeholder: 'repository',
+        required: true,
+      },
+      {
+        name: 'issue_number',
+        title: 'Issue number',
+        placeholder: '1',
+        required: true,
+      },
+      {
+        name: 'body',
+        title: 'Body',
+        placeholder: 'Example comment body...',
+        required: true,
+      },
+    ],
+    outputs: [
+      {
+        name: 'comment_id',
+        title: 'Comment ID',
+      },
+      {
+        name: 'html_url',
+        title: 'Comment URL',
+      },
+    ],
+  },
+  {
+    name: 'provider.github.reaction.issue.close',
+    type: 'reaction',
+    title: 'Close an issue',
+    description: 'Close specified issue',
+    inputs: [
+      {
+        name: 'owner',
+        title: 'Owner',
+        placeholder: 'owner',
+        required: true,
+      },
+      {
+        name: 'repo',
+        title: 'Repository',
+        placeholder: 'repository',
+        required: true,
+      },
+      {
+        name: 'issue_number',
+        title: 'Issue number',
+        placeholder: '1',
+        required: true,
+      },
+    ],
+    outputs: [],
+  },
+  {
+    name: 'provider.github.reaction.issue.open',
+    type: 'reaction',
+    title: 'Open issue',
+    description: 'Open an closed specified issue',
+    inputs: [
+      {
+        name: 'owner',
+        title: 'Owner',
+        placeholder: 'owner',
+        required: true,
+      },
+      {
+        name: 'repo',
+        title: 'Repository',
+        placeholder: 'repository',
+        required: true,
+      },
+      {
+        name: 'issue_number',
+        title: 'Issue number',
+        placeholder: '1',
+        required: true,
+      },
+    ],
+    outputs: [],
+  },
+  {
+    name: 'provider.github.reaction.issue.comment.reaction.create',
+    type: 'reaction',
+    title: 'Create an issue comment reaction',
+    description: 'Create a new reaction on specified issue comment',
+    inputs: [
+      {
+        name: 'owner',
+        title: 'Owner',
+        placeholder: 'owner',
+        required: true,
+      },
+      {
+        name: 'repo',
+        title: 'Repository',
+        placeholder: 'repository',
+        required: true,
+      },
+      {
+        name: 'comment_id',
+        title: 'Comment ID',
+        placeholder: '1',
+        required: true,
+      },
+      {
+        name: 'content',
+        title: 'Reaction',
+        placeholder: '+1/-1/laugh/confused/heart/hooray/rocket/eyes',
+        required: true,
+      },
+    ],
+    outputs: [
+      {
+        name: 'reaction_id',
+        title: 'Reaction ID',
+      },
+    ],
+  },
+  {
+    name: 'provider.github.reaction.issue.comment.reaction.delete',
+    type: 'reaction',
+    title: 'Delete an issue comment reaction',
+    description: 'Delete specified reaction on specified issue comment',
+    inputs: [
+      {
+        name: 'owner',
+        title: 'Owner',
+        placeholder: 'owner',
+        required: true,
+      },
+      {
+        name: 'repo',
+        title: 'Repository',
+        placeholder: 'repository',
+        required: true,
+      },
+      {
+        name: 'comment_id',
+        title: 'Comment ID',
+        placeholder: '1',
+        required: true,
+      },
+      {
+        name: 'reaction_id',
+        title: 'Reaction ID',
+        placeholder: '1',
+        required: true,
+      },
+    ],
+    outputs: [],
+  },
+  {
+    name: 'provider.github.reaction.branch.merge',
+    type: 'reaction',
+    title: 'Merge branch',
+    description: 'Merge specified branch into specified branch',
+    inputs: [
+      {
+        name: 'owner',
+        title: 'Owner',
+        placeholder: 'owner',
+        required: true,
+      },
+      {
+        name: 'repo',
+        title: 'Repository',
+        placeholder: 'repository',
+        required: true,
+      },
+      {
+        name: 'base',
+        title: 'Base branch',
+        placeholder: 'master',
+        required: true,
+      },
+      {
+        name: 'head',
+        title: 'Head branch',
+        placeholder: 'develop',
+        required: true,
+      },
+      {
+        name: 'commit_message',
+        title: 'Commit message',
+        placeholder: "Merge branch 'develop' into 'master'",
+        required: false,
+      },
+    ],
+    outputs: [
+      {
+        name: 'sha',
+        title: 'SHA',
+      },
+      {
+        name: 'html_url',
+        title: 'Merge URL',
+      },
+    ],
+  },
+];
+
 /* The ReactionsController class is a TypeScript controller that handles various
 reactions related to GitHub issues and comments. */
 @Controller('reactions')
@@ -57,277 +322,7 @@ export class ReactionsController {
   constructor(
     public readonly reactionsService: ReactionsService,
     @Inject('NATS_CLIENT') private readonly natsClient: ClientProxy,
-  ) {
-    setInterval(() => {
-      const availableReactions: ActionReaction[] = [
-        {
-          name: 'provider.github.reaction.issue.create',
-          type: 'reaction',
-          title: 'Create an issue',
-          description: 'Create a new issue on specified repository',
-          inputs: [
-            {
-              name: 'owner',
-              title: 'Owner',
-              placeholder: 'owner',
-              required: true,
-            },
-            {
-              name: 'repository',
-              title: 'Repository',
-              placeholder: 'repository',
-              required: true,
-            },
-            {
-              name: 'title',
-              title: 'Title',
-              placeholder: 'Example issue title',
-              required: true,
-            },
-            {
-              name: 'body',
-              title: 'Body',
-              placeholder: 'Example issue body...',
-              required: true,
-            },
-          ],
-          outputs: [
-            {
-              name: 'id',
-              title: 'Issue ID',
-            },
-            {
-              name: 'issue_number',
-              title: 'Issue number',
-            },
-            {
-              name: 'html_url',
-              title: 'Issue URL',
-            },
-          ],
-        },
-        {
-          name: 'provider.github.reaction.issue.comment.create',
-          type: 'reaction',
-          title: 'Create an issue comment',
-          description: 'Create a new comment on specified issue',
-          inputs: [
-            {
-              name: 'owner',
-              title: 'Owner',
-              placeholder: 'owner',
-              required: true,
-            },
-            {
-              name: 'repository',
-              title: 'Repository',
-              placeholder: 'repository',
-              required: true,
-            },
-            {
-              name: 'issue_number',
-              title: 'Issue number',
-              placeholder: '1',
-              required: true,
-            },
-            {
-              name: 'body',
-              title: 'Body',
-              placeholder: 'Example comment body...',
-              required: true,
-            },
-          ],
-          outputs: [
-            {
-              name: 'comment_id',
-              title: 'Comment ID',
-            },
-            {
-              name: 'html_url',
-              title: 'Comment URL',
-            },
-          ],
-        },
-        {
-          name: 'provider.github.reaction.issue.close',
-          type: 'reaction',
-          title: 'Close an issue',
-          description: 'Close specified issue',
-          inputs: [
-            {
-              name: 'owner',
-              title: 'Owner',
-              placeholder: 'owner',
-              required: true,
-            },
-            {
-              name: 'repo',
-              title: 'Repository',
-              placeholder: 'repository',
-              required: true,
-            },
-            {
-              name: 'issue_number',
-              title: 'Issue number',
-              placeholder: '1',
-              required: true,
-            },
-          ],
-          outputs: [],
-        },
-        {
-          name: 'provider.github.reaction.issue.open',
-          type: 'reaction',
-          title: 'Open issue',
-          description: 'Open an closed specified issue',
-          inputs: [
-            {
-              name: 'owner',
-              title: 'Owner',
-              placeholder: 'owner',
-              required: true,
-            },
-            {
-              name: 'repo',
-              title: 'Repository',
-              placeholder: 'repository',
-              required: true,
-            },
-            {
-              name: 'issue_number',
-              title: 'Issue number',
-              placeholder: '1',
-              required: true,
-            },
-          ],
-          outputs: [],
-        },
-        {
-          name: 'provider.github.reaction.issue.comment.reaction.create',
-          type: 'reaction',
-          title: 'Create an issue comment reaction',
-          description: 'Create a new reaction on specified issue comment',
-          inputs: [
-            {
-              name: 'owner',
-              title: 'Owner',
-              placeholder: 'owner',
-              required: true,
-            },
-            {
-              name: 'repo',
-              title: 'Repository',
-              placeholder: 'repository',
-              required: true,
-            },
-            {
-              name: 'comment_id',
-              title: 'Comment ID',
-              placeholder: '1',
-              required: true,
-            },
-            {
-              name: 'content',
-              title: 'Reaction',
-              placeholder: '+1/-1/laugh/confused/heart/hooray/rocket/eyes',
-              required: true,
-            },
-          ],
-          outputs: [
-            {
-              name: 'reaction_id',
-              title: 'Reaction ID',
-            },
-          ],
-        },
-        {
-          name: 'provider.github.reaction.issue.comment.reaction.delete',
-          type: 'reaction',
-          title: 'Delete an issue comment reaction',
-          description: 'Delete specified reaction on specified issue comment',
-          inputs: [
-            {
-              name: 'owner',
-              title: 'Owner',
-              placeholder: 'owner',
-              required: true,
-            },
-            {
-              name: 'repo',
-              title: 'Repository',
-              placeholder: 'repository',
-              required: true,
-            },
-            {
-              name: 'comment_id',
-              title: 'Comment ID',
-              placeholder: '1',
-              required: true,
-            },
-            {
-              name: 'reaction_id',
-              title: 'Reaction ID',
-              placeholder: '1',
-              required: true,
-            },
-          ],
-          outputs: [],
-        },
-        {
-          name: 'provider.github.reaction.branch.merge',
-          type: 'reaction',
-          title: 'Merge branch',
-          description: 'Merge specified branch into specified branch',
-          inputs: [
-            {
-              name: 'owner',
-              title: 'Owner',
-              placeholder: 'owner',
-              required: true,
-            },
-            {
-              name: 'repo',
-              title: 'Repository',
-              placeholder: 'repository',
-              required: true,
-            },
-            {
-              name: 'base',
-              title: 'Base branch',
-              placeholder: 'master',
-              required: true,
-            },
-            {
-              name: 'head',
-              title: 'Head branch',
-              placeholder: 'develop',
-              required: true,
-            },
-            {
-              name: 'commit_message',
-              title: 'Commit message',
-              placeholder: "Merge branch 'develop' into 'master'",
-              required: false,
-            },
-          ],
-          outputs: [
-            {
-              name: 'sha',
-              title: 'SHA',
-            },
-            {
-              name: 'html_url',
-              title: 'Merge URL',
-            },
-          ],
-        },
-      ];
-      this.natsClient.emit<ActionReaction[]>(
-        'heartbeat.providers.github.reactions',
-        availableReactions,
-      );
-    }, 5000);
-  }
+  ) {}
 
   @MessagePattern('provider.github.reaction.issue.create')
   createIssue(

@@ -39,6 +39,55 @@ import { CommonSubscribeInput } from "./dtos/common-subscribe-input.dto";
 import { SubscribeOutlookInput } from "./dtos/subscribe-outlook-input.dto";
 import { OutlookMessageNotification } from "./dtos/outlook-message-notification.dto";
 
+/** Triggers of the microsoft provider, published in its catalog (see microsoft.controller). */
+export const MICROSOFT_ACTIONS: ActionReaction[] = [
+    {
+        name: "provider.microsoft.action.outlook",
+        type: "action",
+        title: "New email",
+        description: "Trigger when a new email arrives",
+        inputs: [],
+        outputs: [
+            {
+                name: "from",
+                title: "From",
+            },
+            {
+                name: "subject",
+                title: "Subject",
+            },
+            {
+                name: "body",
+                title: "Body",
+            },
+        ],
+    },
+    {
+        name: "provider.microsoft.action.todo",
+        type: "action",
+        title: "New task",
+        description: "Trigger when a new task is created",
+        inputs: [
+            {
+                name: "taskListId",
+                title: "Task list ID",
+                placeholder: "Enter the task list ID",
+                required: true,
+            },
+        ],
+        outputs: [
+            {
+                name: "title",
+                title: "Title",
+            },
+            {
+                name: "body",
+                title: "Body",
+            },
+        ],
+    },
+];
+
 /* The ActionsController class is responsible for handling actions and
 subscriptions related to Microsoft services such as Outlook and Todo. */
 @Controller("actions")
@@ -56,61 +105,7 @@ export class ActionsController {
     constructor(
         public readonly actionsService: ActionsService,
         @Inject("NATS_CLIENT") private readonly natsClient: ClientProxy,
-    ) {
-        setInterval(() => {
-            const availableActions: ActionReaction[] = [
-                {
-                    name: "provider.microsoft.action.outlook",
-                    type: "action",
-                    title: "New email",
-                    description: "Trigger when a new email arrives",
-                    inputs: [],
-                    outputs: [
-                        {
-                            name: "from",
-                            title: "From",
-                        },
-                        {
-                            name: "subject",
-                            title: "Subject",
-                        },
-                        {
-                            name: "body",
-                            title: "Body",
-                        },
-                    ],
-                },
-                {
-                    name: "provider.microsoft.action.todo",
-                    type: "action",
-                    title: "New task",
-                    description: "Trigger when a new task is created",
-                    inputs: [
-                        {
-                            name: "taskListId",
-                            title: "Task list ID",
-                            placeholder: "Enter the task list ID",
-                            required: true,
-                        },
-                    ],
-                    outputs: [
-                        {
-                            name: "title",
-                            title: "Title",
-                        },
-                        {
-                            name: "body",
-                            title: "Body",
-                        },
-                    ],
-                },
-            ];
-            this.natsClient.emit<ActionReaction>(
-                "heartbeat.providers.microsoft.actions",
-                availableActions,
-            );
-        }, 5000);
-    }
+    ) {}
 
     @EventPattern("provider.microsoft.subscribe.outlook")
     /**
