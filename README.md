@@ -60,6 +60,18 @@ Then, you can start the docker containers by running:
 docker compose up -d
 ```
 
+Each service waits for its databases to be ready (healthchecks). The database
+schemas are created and updated by migrations when auth and providers start
+(`backend/auth/src/migrations`, `backend/providers/src/migrations`).
+
+To start only part of the stack, name the services you need: their
+dependencies start with them, for example:
+
+```bash
+docker compose up -d api_gateway api_auth api_flows   # API without the providers
+docker compose up -d frontend                          # frontend + gateway + NATS
+```
+
 All Node services share one development image (`Dockerfile.dev`) that contains
 the installed workspace; only the sources are mounted, so changes are picked up
 in watch mode. Rebuild the image after changing a `package.json` or the
