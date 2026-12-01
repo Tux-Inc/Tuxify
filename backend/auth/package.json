@@ -24,7 +24,6 @@
   "dependencies": {
     "@fastify/cookie": "9.1.0",
     "@fastify/cors": "8.4.0",
-    "@fastify/csrf-protection": "6.3.0",
     "@fastify/helmet": "11.1.1",
     "@fastify/static": "6.11.2",
     "@mikro-orm/core": "^5.8.6",
