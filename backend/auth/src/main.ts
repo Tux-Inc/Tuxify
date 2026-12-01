@@ -32,6 +32,7 @@ import {
 import * as process from "process";
 import fastifyCors from "@fastify/cors";
 import { AppModule } from "./app.module";
+import { MikroORM } from "@mikro-orm/core";
 import { NestFactory } from "@nestjs/core";
 import fastifyCookie from "@fastify/cookie";
 import fastifyHelmet from "@fastify/helmet";
@@ -96,6 +97,12 @@ async function bootstrap() {
             ...natsConnection(),
         },
     });
+
+    // Bring the database schema up to date before serving (one replica). The
+    // tests use an in-memory SQLite database whose schema they create directly.
+    if (process.env.AUTH_DB_DRIVER !== "sqlite") {
+        await app.get(MikroORM).getMigrator().up();
+    }
 
     app.startAllMicroservices();
 

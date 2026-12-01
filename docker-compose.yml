@@ -22,8 +22,6 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 
-version: "3"
-
 # Every Node service runs from the same development image (Dockerfile.dev),
 # which holds the whole pnpm workspace; only the sources are mounted.
 x-dev-build: &dev-build
@@ -48,7 +46,11 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
     volumes:
       - auth_data:/var/lib/postgresql/data
-      - ./dabatase/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     networks:
       - tuxify-network
 
@@ -65,7 +67,11 @@ services:
       - "127.0.0.1:5432:5432"
     volumes:
       - providers_data:/var/lib/postgresql/data
-      - ./dabatase/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     networks:
       - tuxify-network
 
@@ -84,6 +90,12 @@ services:
       - ./database/init.js:/docker-entrypoint-initdb.d/init.js:ro
     ports:
       - "127.0.0.1:27017:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
     networks:
       - tuxify-network
 
@@ -95,6 +107,11 @@ services:
     command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-tuxify-local-dev-redis}"]
     ports:
       - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"${REDIS_PASSWORD:-tuxify-local-dev-redis}\" --no-auth-warning ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     networks:
       - tuxify-network
 
@@ -126,6 +143,9 @@ services:
     volumes:
       - ./backend/gateway:/repo/backend/gateway
       - /repo/backend/gateway/node_modules
+    depends_on:
+      api_nats:
+        condition: service_started
     networks:
       - tuxify-network
     env_file:
@@ -143,6 +163,9 @@ services:
     volumes:
       - ./backend/mailer:/repo/backend/mailer
       - /repo/backend/mailer/node_modules
+    depends_on:
+      api_nats:
+        condition: service_started
     networks:
       - tuxify-network
     env_file:
@@ -163,8 +186,12 @@ services:
       - ./backend/auth:/repo/backend/auth
       - /repo/backend/auth/node_modules
     depends_on:
-      - api_auth_db
-      - api_auth_cache
+      api_auth_db:
+        condition: service_healthy
+      api_auth_cache:
+        condition: service_healthy
+      api_nats:
+        condition: service_started
     networks:
       - tuxify-network
     env_file:
@@ -183,7 +210,10 @@ services:
       - ./backend/flows:/repo/backend/flows
       - /repo/backend/flows/node_modules
     depends_on:
-      - api_flows_db
+      api_flows_db:
+        condition: service_healthy
+      api_nats:
+        condition: service_started
     networks:
       - tuxify-network
     env_file:
@@ -204,7 +234,10 @@ services:
       - ./backend/providers:/repo/backend/providers
       - /repo/backend/providers/node_modules
     depends_on:
-      - api_providers_db
+      api_providers_db:
+        condition: service_healthy
+      api_nats:
+        condition: service_started
     networks:
       - tuxify-network
     env_file:
@@ -225,7 +258,10 @@ services:
       - ./backend/external-providers/google:/repo/backend/external-providers/google
       - /repo/backend/external-providers/google/node_modules
     depends_on:
-      - api_providers
+      api_providers:
+        condition: service_started
+      api_nats:
+        condition: service_started
     networks:
       - tuxify-network
     env_file:
@@ -246,7 +282,10 @@ services:
       - ./backend/external-providers/github:/repo/backend/external-providers/github
       - /repo/backend/external-providers/github/node_modules
     depends_on:
-      - api_providers
+      api_providers:
+        condition: service_started
+      api_nats:
+        condition: service_started
     networks:
       - tuxify-network
     env_file:
@@ -267,7 +306,10 @@ services:
       - ./backend/external-providers/microsoft:/repo/backend/external-providers/microsoft
       - /repo/backend/external-providers/microsoft/node_modules
     depends_on:
-      - api_providers
+      api_providers:
+        condition: service_started
+      api_nats:
+        condition: service_started
     networks:
       - tuxify-network
     env_file:
@@ -290,7 +332,8 @@ services:
       - /repo/frontend/.nuxt
       - /repo/frontend/.output
     depends_on:
-      - api_gateway
+      api_gateway:
+        condition: service_started
     networks:
       - tuxify-network
     env_file:

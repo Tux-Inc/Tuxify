@@ -25,10 +25,12 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 import { encryptedToken } from './token.transformer';
 
 @Entity('flow_providers')
+@Index('UQ_flow_providers_provider_user', ['provider', 'userId'], { unique: true })
+@Index('IDX_flow_providers_provider_account', ['provider', 'accountId'])
 /* The ProviderEntity class represents a provider entity with various properties
 such as id, provider name, access token, refresh token, user id, creation
 timestamp, and update timestamp. */

@@ -44,7 +44,11 @@ import { HealthController } from './health.controller';
       password: process.env.NESTSV_PROVIDERS_POSTGRES_PASSWORD || 'postgres',
       database: process.env.NESTSV_PROVIDERS_POSTGRES_DB || 'postgres',
       entities: [__dirname + '/**/*.entity{.ts,.js}'],
-      synchronize: true,
+      // The schema comes from the migrations, applied at start (one replica);
+      // synchronize altered the tables from the entities at every start.
+      synchronize: false,
+      migrations: [__dirname + '/migrations/*{.ts,.js}'],
+      migrationsRun: true,
     }),
     TypeOrmModule.forFeature([ProviderEntity]),
     ClientsModule.register([
