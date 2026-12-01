@@ -28,6 +28,7 @@ import * as process from "process";
 import { Module } from "@nestjs/common";
 import { FlowsService } from "./flows.service";
 import { MongooseModule } from "@nestjs/mongoose";
+import { mongoUri } from "./mongo-uri";
 import { FlowsController } from "./flows.controller";
 import { Flow, FlowSchema } from "./schemas/flow.schema";
 import { ClientsModule, Transport } from "@nestjs/microservices";
@@ -45,9 +46,7 @@ import { HealthController } from "./health.controller";
                 },
             },
         ]),
-        MongooseModule.forRoot(
-            `mongodb://${process.env.NESTSV_FLOWS_MONGO_USER}:${process.env.NESTSV_FLOWS_MONGO_PASSWORD}@${process.env.NESTSV_FLOWS_MONGO_HOST}:${process.env.NESTSV_FLOWS_MONGO_PORT}`,
-        ),
+        MongooseModule.forRoot(mongoUri()),
         MongooseModule.forFeature([{ name: Flow.name, schema: FlowSchema }]),
     ],
     controllers: [HealthController, FlowsController],
