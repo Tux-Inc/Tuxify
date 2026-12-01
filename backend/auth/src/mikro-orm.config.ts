@@ -35,6 +35,15 @@ const baseOptions = {
     // The global EntityManager keeps every loaded entity forever (memory leak):
     // only the tests, which call services outside of a request, may use it.
     allowGlobalContext: process.env.NODE_ENV === "test",
+    // The schema comes from the migrations in src/migrations, applied at start.
+    migrations: {
+        path: "dist/migrations",
+        pathTs: "src/migrations",
+        glob: "!(*.d).{js,ts}",
+        transactional: true,
+        allOrNothing: true,
+        snapshot: false,
+    },
 };
 
 const config: Options = definePGConfig({
