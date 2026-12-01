@@ -5,3 +5,4 @@ export * from "./providers-registry";
 export * from "./security";
 export * from "./token-cipher";
 export * from "./nats";
+export * from "./health";
