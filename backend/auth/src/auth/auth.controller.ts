@@ -63,7 +63,11 @@ import { MessageMapper } from "../common/mappers/message.mapper";
 import { CurrentUser } from "./decorators/current-user.decorator";
 import { IMessage } from "../common/interfaces/message.interface";
 import { AuthResponseMapper } from "./mappers/auth-response.mapper";
-import { isNull, isUndefined } from "../common/utils/validation.util";
+import {
+    clearRefreshCookie,
+    readRefreshCookie,
+    setRefreshCookie,
+} from "../common/utils/refresh-cookie.util";
 // import { FastifyThrottlerGuard } from './guards/fastify-throttler.guard';
 import { AuthResponseUserMapper } from "./mappers/auth-response-user.mapper";
 import { IAuthResponseUser } from "./interfaces/auth-response-user.interface";
@@ -76,7 +80,6 @@ corresponding logic. */
 @Controller("api/auth")
 // @UseGuards(FastifyThrottlerGuard)
 export class AuthController {
-    private readonly cookiePath = "/api/auth";
     private readonly cookieName: string;
     private readonly refreshTime: number;
     private readonly testing: boolean;
@@ -182,7 +185,9 @@ export class AuthController {
         @Body() singInDto: SignInDto,
     ): Promise<void> {
         const result = await this.authService.signIn(singInDto, origin);
-        res.status(HttpStatus.OK).send(AuthResponseMapper.map(result));
+        this.saveRefreshCookie(res, result.refreshToken)
+            .status(HttpStatus.OK)
+            .send(AuthResponseMapper.map(result));
     }
 
     @Public()
@@ -221,7 +226,9 @@ export class AuthController {
             token,
             req.headers.origin,
         );
-        res.status(HttpStatus.OK).send(AuthResponseMapper.map(result));
+        this.saveRefreshCookie(res, result.refreshToken)
+            .status(HttpStatus.OK)
+            .send(AuthResponseMapper.map(result));
     }
 
     @Post("/logout")
@@ -254,7 +261,8 @@ export class AuthController {
     ): Promise<void> {
         const token = this.refreshTokenFromReq(req);
         const message = await this.authService.logout(token);
-        res.header("Content-Type", "application/json")
+        clearRefreshCookie(res, this.cookieName)
+            .header("Content-Type", "application/json")
             .status(HttpStatus.OK)
             .send(message);
     }
@@ -296,7 +304,9 @@ export class AuthController {
         @Res() res: FastifyReply,
     ): Promise<void> {
         const result = await this.authService.confirmEmail(confirmEmailDto);
-        res.status(HttpStatus.OK).send(AuthResponseMapper.map(result));
+        this.saveRefreshCookie(res, result.refreshToken)
+            .status(HttpStatus.OK)
+            .send(AuthResponseMapper.map(result));
     }
 
     @Public()
@@ -395,7 +405,9 @@ export class AuthController {
             changePasswordDto,
             origin,
         );
-        res.status(HttpStatus.OK).send(AuthResponseMapper.map(result));
+        this.saveRefreshCookie(res, result.refreshToken)
+            .status(HttpStatus.OK)
+            .send(AuthResponseMapper.map(result));
     }
 
     @Get("/me")
@@ -444,49 +456,27 @@ export class AuthController {
         return OAuthProvidersResponseMapper.map(providers);
     }
 
-    /**
-     * The function extracts and returns the token from the authorization header
-     * of a request, throwing an UnauthorizedException if the token is undefined
-     * or null.
-     * @param {FastifyRequest} req - The parameter `req` is of type
-     * `FastifyRequest`. It represents the incoming request object in a Fastify
-     * server.
-     * @returns a string value, which is the token extracted from the request
-     * headers.
-     */
+    /** The refresh token comes from the signed httpOnly cookie only. */
     private refreshTokenFromReq(req: FastifyRequest): string {
-        const token: string | undefined =
-            req.headers.authorization?.split(" ")[1];
-
-        if (isUndefined(token) || isNull(token)) {
+        const token = readRefreshCookie(req, this.cookieName);
+        if (!token) {
             throw new UnauthorizedException();
         }
-
         return token;
     }
 
-    /**
-     * The function saves a refresh token as a cookie in the response and sets
-     * additional cookie options.
-     * @param {FastifyReply} res - The `res` parameter is the response object that
-     * is returned by the Fastify server. It is used to set the response headers
-     * and cookies.
-     * @param {string} refreshToken - A string representing the refresh token that
-     * needs to be saved as a cookie.
-     * @returns a FastifyReply object.
-     */
     private saveRefreshCookie(
         res: FastifyReply,
         refreshToken: string,
     ): FastifyReply {
-        return res
-            .cookie(this.cookieName, refreshToken, {
+        return setRefreshCookie(
+            res,
+            {
+                name: this.cookieName,
+                maxAge: this.refreshTime,
                 secure: !this.testing,
-                httpOnly: true,
-                signed: true,
-                path: this.cookiePath,
-                expires: new Date(Date.now() + this.refreshTime * 1000),
-            })
-            .header("Content-Type", "application/json");
+            },
+            refreshToken,
+        ).header("Content-Type", "application/json");
     }
 }

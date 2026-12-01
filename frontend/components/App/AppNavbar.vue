@@ -29,14 +29,13 @@ THE SOFTWARE.
 import md5 from "md5";
 import { useI18n } from "vue-i18n";
 import { useColorMode } from "@vueuse/core";
-import { IUserCookie } from "~/types/IUserCookie";
 
 const i18n = useI18n();
 const localesItems: any = [];
 const { $event } = useNuxtApp();
 const colorMode = useColorMode();
 const { metaSymbol } = useShortcuts();
-const userCookie = useCookie<IUserCookie>("user");
+const { user, signOut } = useAuth();
 const sendEvent = (event: string) => $event(event);
 const availableLocales = computed(() => i18n.availableLocales);
 
@@ -59,10 +58,10 @@ for (const locale of availableLocales.value) {
     ]);
 }
 
-const items = [
+const items = computed(() => [
     [
         {
-            label: userCookie.value.user.name,
+            label: user.value?.name ?? "",
             slot: "account",
             disabled: true,
         },
@@ -98,15 +97,19 @@ const items = [
         {
             label: "Sign out",
             icon: "i-heroicons-arrow-left-on-rectangle",
-            to: "/",
+            // revoke the session on the server, not only leave the app
+            click: async () => {
+                await signOut();
+                await navigateTo("/auth/sign-in");
+            },
         },
     ],
-];
+]);
 
 function getUserImage() {
     try {
         return `https://www.gravatar.com/avatar/${md5(
-            userCookie.value.user.email.trim().toLowerCase(),
+            user.value!.email.trim().toLowerCase(),
         )}`;
     } catch (error) {
         return "https://www.gravatar.com/avatar/feur";
@@ -115,7 +118,7 @@ function getUserImage() {
 
 function getUserAlt() {
     try {
-        return userCookie.value.user.name + " avatar";
+        return user.value!.name + " avatar";
     } catch (error) {
         return "User";
     }

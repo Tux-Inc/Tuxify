@@ -25,21 +25,18 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-import { IUserCookie } from "~/types/IUserCookie";
-import { CookieRef } from "#app";
-
-export default defineNuxtRouteMiddleware(async (context) => {
-    const userCookie: CookieRef<IUserCookie> = useCookie<IUserCookie>("user");
-    const router = useRouter();
-    if (context.path.startsWith("/app")) {
-        if (!userCookie.value) {
-            await router.push("/auth/sign-in");
-        }
-        // TODO: check if the access token is expired
+/**
+ * Restores the session (access token in memory) from the refresh cookie after a
+ * reload, then protects /app and sends signed-in users away from /auth.
+ * Client only: the site is pre-rendered, sessions only exist in the browser.
+ */
+export default defineNuxtRouteMiddleware(async (to) => {
+    if (import.meta.server) return;
+    const isLoggedIn = await useAuth().restore();
+    if (to.path.startsWith("/app") && !isLoggedIn) {
+        return navigateTo("/auth/sign-in");
     }
-    if (context.path.startsWith("/auth")) {
-        if (userCookie.value) {
-            await router.push("/app");
-        }
+    if (to.path.startsWith("/auth") && isLoggedIn) {
+        return navigateTo("/app");
     }
 });

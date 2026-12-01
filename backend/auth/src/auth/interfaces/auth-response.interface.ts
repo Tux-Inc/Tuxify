@@ -33,5 +33,5 @@ It has three properties: */
 export interface IAuthResponse {
     user: IAuthResponseUser;
     accessToken: string;
-    refreshToken: string;
+    /** The refresh token is only sent as an httpOnly cookie. */
 }

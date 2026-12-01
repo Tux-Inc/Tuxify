@@ -94,7 +94,13 @@ describe("OAuth login state", () => {
     it("accepts the callback in the browser that started the login", async () => {
         const { state, cookie } = await start();
         const res = await callback(state, cookie);
-        expect(res.statusCode).toBe(308);
+        // no token in the URL any more (step 2c): the refresh token is in an httpOnly cookie
+        expect(res.statusCode).toBe(302);
+        expect(res.headers.location).toBe("http://localhost:8080/oauth");
+        const refresh = ([res.headers["set-cookie"]].flat().filter(Boolean) as string[]).find((c) => c.startsWith("rf="));
+        expect(refresh).toMatch(/HttpOnly/i);
+        expect(refresh).toMatch(/SameSite=Strict/i);
+        expect(refresh).toMatch(/^rf=refresh-token\.[^;]+;/); // value + signature
         expect(getUserData).toHaveBeenCalledTimes(1);
         const cleared = stateCookieOf(res);
         expect(cleared).toMatch(/Expires=Thu, 01 Jan 1970/);
