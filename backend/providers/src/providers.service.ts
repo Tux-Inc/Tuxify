@@ -30,7 +30,7 @@ THE SOFTWARE.
 import { Repository } from 'typeorm';
 import { lastValueFrom, Observable } from 'rxjs';
 import { InjectRepository } from '@nestjs/typeorm';
-import { ActionReactionService, AddProvider, AddProviderCallback, AddedProvider, ProviderRequestTokens } from '@tuxify/common';
+import { ActionReactionService, AddProvider, AddProviderCallback, AddedProvider, ProviderRequestTokens, RefreshRevoked, isRefreshRevoked } from '@tuxify/common';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ProviderEntity } from './entities/provider.entity';
 import { ClientProxy, RpcException } from '@nestjs/microservices';
@@ -160,65 +160,63 @@ export class ProvidersService {
   }
 
   /**
-   * The function `getAllTokens` retrieves provider entities from a repository,
-   * refreshes their tokens, and returns the refreshed entities after a delay of
-   * 10 seconds.
-   * @param {string} provider - The `provider` parameter is a string that
-   * represents the name or identifier of the provider for which you want to
-   * retrieve tokens.
-   * @returns the array `userProviderEntitiesWithRefreshedTokens`.
+   * Tokens of every user linked to this provider. A user whose tokens cannot be
+   * refreshed right now is skipped (and logged) instead of failing the whole list.
    */
   async getAllTokens(provider: string): Promise<ProviderEntity[]> {
     const userProviderEntities: ProviderEntity[] =
       await this.providersRepository.find({ where: { provider } });
-    const userProviderEntitiesWithRefreshedTokens: ProviderEntity[] = [];
+    const refreshed: ProviderEntity[] = [];
     for (const userProviderEntity of userProviderEntities) {
-      userProviderEntitiesWithRefreshedTokens.push(
-        await this.refreshTokens(userProviderEntity),
-      );
+      try {
+        refreshed.push(await this.refreshTokens(userProviderEntity));
+      } catch (error) {
+        this.logger.warn(
+          `Skipping ${provider} for user ${userProviderEntity.userId}: ${error?.message ?? error}`,
+        );
+      }
     }
-    setTimeout(() => {
-      return userProviderEntitiesWithRefreshedTokens;
-    }, 10000);
-    return userProviderEntitiesWithRefreshedTokens;
+    return refreshed;
   }
 
   /**
-   * The function `refreshTokens` refreshes access and refresh tokens for a given
-   * provider and user, and returns the updated provider entity.
-   * @param {ProviderEntity} providerEntity - The `providerEntity` parameter is an
-   * object that represents a provider entity. It contains information about the
-   * provider and the user associated with it.
-   * @returns a Promise that resolves to a ProviderEntity object.
+   * Asks the provider for new tokens. The link is only removed when the provider
+   * says that the refresh token is revoked (REFRESH_REVOKED); any other failure
+   * (network, provider down, unexpected answer) is reported and the link is kept.
    */
   private async refreshTokens(
     providerEntity: ProviderEntity,
   ): Promise<ProviderEntity> {
-    this.logger.log(
-      `Refreshing tokens for provider ${providerEntity.provider} and user ${providerEntity.userId}`,
+    const { provider, userId } = providerEntity;
+    if (!providerEntity.refreshToken) {
+      // e.g. GitHub tokens that do not expire: nothing to refresh
+      return providerEntity;
+    }
+    this.logger.log(`Refreshing tokens for provider ${provider} and user ${userId}`);
+    const result: ProviderEntity | RefreshRevoked = await lastValueFrom(
+      this.natsClient.send(`provider.${provider}.refresh`, providerEntity),
     );
-    const newEntity = await lastValueFrom(
-      this.natsClient.send(
-        `provider.${providerEntity.provider}.refresh`,
-        providerEntity,
-      ),
-    );
-    if (!newEntity || !newEntity.accessToken || !newEntity.refreshToken) {
-      this.logger.error(
-        `Error while refreshing tokens for provider ${providerEntity.provider} and user ${providerEntity.userId}`,
-      );
-      this.logger.log(
-        `Removing provider ${providerEntity.provider} for user ${providerEntity.userId}`,
+    if (isRefreshRevoked(result)) {
+      this.logger.warn(
+        `Refresh token revoked for provider ${provider} and user ${userId}: removing the link`,
       );
       await this.providersRepository.delete({ id: providerEntity.id });
       throw new RpcException(
-        `Error while refreshing tokens for provider ${providerEntity.provider} and user ${providerEntity.userId}`,
+        `The ${provider} account of user ${userId} must be linked again`,
       );
     }
-    this.logger.log(
-      `Tokens refreshed for provider ${providerEntity.provider} and user ${providerEntity.userId}`,
-    );
-    return await this.providersRepository.save(newEntity);
+    if (!result?.accessToken) {
+      throw new RpcException(
+        `Could not refresh the tokens of provider ${provider} for user ${userId}`,
+      );
+    }
+    this.logger.log(`Tokens refreshed for provider ${provider} and user ${userId}`);
+    return await this.providersRepository.save({
+      ...providerEntity,
+      accessToken: result.accessToken,
+      // some providers (Google) only return a new refresh token from time to time
+      refreshToken: result.refreshToken ?? providerEntity.refreshToken,
+    });
   }
 
   /**

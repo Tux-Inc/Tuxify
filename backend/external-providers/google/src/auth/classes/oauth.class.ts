@@ -27,7 +27,16 @@ THE SOFTWARE.
 import { Logger } from "@nestjs/common";
 import { HttpService } from "@nestjs/axios";
 import { AuthorizationCode } from "simple-oauth2";
-import { AddedProvider, IAuthParams, IClient, IProvider, ProviderEntity } from "@tuxify/common";
+import { lastValueFrom } from "rxjs";
+import {
+    AddedProvider,
+    IAuthParams,
+    IClient,
+    IProvider,
+    ProviderEntity,
+    REFRESH_REVOKED,
+    RefreshRevoked,
+} from "@tuxify/common";
 
 /* The `OAuthClass` is a TypeScript class that handles OAuth authentication and
 token management for Google APIs. */
@@ -148,19 +157,30 @@ export class OAuthClass {
      * related to the provider.
      * @returns a Promise that resolves to a ProviderEntity object.
      */
+    /**
+     * New access token from the refresh token. REFRESH_REVOKED when Google says the
+     * refresh token is no longer valid (invalid_grant); other errors are thrown.
+     */
     public async refreshTokens(
         providerEntity: ProviderEntity,
-    ): Promise<ProviderEntity> {
-        const response = await this.httpService
-            .post(this.refreshTokensPath, {
-                client_id: process.env.GOOGLE_CLIENT_ID,
-                client_secret: process.env.GOOGLE_CLIENT_SECRET,
-                refresh_token: providerEntity.refreshToken,
-                grant_type: "refresh_token",
-            })
-            .toPromise();
-
-        providerEntity.accessToken = response.data.access_token;
-        return providerEntity;
+    ): Promise<ProviderEntity | RefreshRevoked> {
+        try {
+            const response = await lastValueFrom(
+                this.httpService.post(this.refreshTokensPath, {
+                    client_id: process.env.GOOGLE_CLIENT_ID,
+                    client_secret: process.env.GOOGLE_CLIENT_SECRET,
+                    refresh_token: providerEntity.refreshToken,
+                    grant_type: "refresh_token",
+                }),
+            );
+            return {
+                ...providerEntity,
+                accessToken: response.data.access_token,
+                refreshToken: response.data.refresh_token ?? providerEntity.refreshToken,
+            };
+        } catch (error) {
+            if (error?.response?.data?.error === "invalid_grant") return REFRESH_REVOKED;
+            throw error;
+        }
     }
 }

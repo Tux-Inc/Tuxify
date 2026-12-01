@@ -27,7 +27,7 @@ THE SOFTWARE.
 import { Controller } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { MessagePattern, Payload, RpcException } from '@nestjs/microservices';
-import { AddProvider, AddProviderCallback, AddedProvider, ProviderEntity } from '@tuxify/common';
+import { AddProvider, AddProviderCallback, AddedProvider, ProviderEntity, RefreshRevoked } from '@tuxify/common';
 
 /* The AuthController class handles authentication-related requests and
 communicates with the AuthService to perform the necessary operations. */
@@ -97,7 +97,7 @@ export class AuthController {
    */
   async refreshTokens(
     @Payload() providerEntity: ProviderEntity,
-  ): Promise<ProviderEntity> {
+  ): Promise<ProviderEntity | RefreshRevoked> {
     try {
       return await this.authService.refreshTokens(providerEntity);
     } catch (e) {

@@ -27,7 +27,7 @@ THE SOFTWARE.
 import { HttpService } from '@nestjs/axios';
 import { OAuthClass } from './classes/oauth.class';
 import { Injectable, Logger } from '@nestjs/common';
-import { AddProvider, AddProviderCallback, AddedProvider, IClient, ProviderEntity } from '@tuxify/common';
+import { AddProvider, AddProviderCallback, AddedProvider, IClient, ProviderEntity, RefreshRevoked } from '@tuxify/common';
 import { RpcException } from '@nestjs/microservices';
 
 
@@ -60,7 +60,7 @@ export class AuthService {
 
   async refreshTokens(
     providerEntity: ProviderEntity,
-  ): Promise<ProviderEntity> {
+  ): Promise<ProviderEntity | RefreshRevoked> {
     return await this.oauth().refreshTokens(providerEntity);
   }
 

@@ -30,7 +30,8 @@ import { Logger } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { AuthorizationCode } from 'simple-oauth2';
 import { RpcException } from '@nestjs/microservices';
-import { AddedProvider, IAuthParams, IClient, IProvider, ProviderEntity } from '@tuxify/common';
+import { lastValueFrom } from 'rxjs';
+import { AddedProvider, IAuthParams, IClient, IProvider, ProviderEntity, REFRESH_REVOKED, RefreshRevoked } from '@tuxify/common';
 
 /* The `OAuthClass` is a TypeScript class that handles OAuth authentication with
 GitHub and provides methods for generating authorization URLs, exchanging
@@ -135,22 +136,36 @@ export class OAuthClass {
    * such as access token, refresh token, and other relevant data.
    * @returns a Promise that resolves to a ProviderEntity object.
    */
+  /**
+   * New tokens from the refresh token (GitHub apps with expiring tokens).
+   * REFRESH_REVOKED when GitHub rejects the refresh token (bad_refresh_token);
+   * other errors are thrown. The secrets are sent in the body, not in the URL.
+   */
   public async refreshTokens(
     providerEntity: ProviderEntity,
-  ): Promise<ProviderEntity> {
-    const response = await this.httpService
-      .post(
-        `${this.refreshTokensPath}?client_id=${process.env.GH_CLIENT_ID}&client_secret=${process.env.GH_CLIENT_SECRET}&refresh_token=${providerEntity.refreshToken}&grant_type=refresh_token`,
-      )
-      .toPromise();
-    if (response.data.includes('error')) {
-      return null;
+  ): Promise<ProviderEntity | RefreshRevoked> {
+    const body = new URLSearchParams({
+      client_id: process.env.GH_CLIENT_ID ?? '',
+      client_secret: process.env.GH_CLIENT_SECRET ?? '',
+      refresh_token: providerEntity.refreshToken ?? '',
+      grant_type: 'refresh_token',
+    }).toString();
+    const { data } = await lastValueFrom(
+      this.httpService.post(this.refreshTokensPath, body, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+      }),
+    );
+    if (data?.error === 'bad_refresh_token') return REFRESH_REVOKED;
+    if (data?.error || !data?.access_token) {
+      throw new Error(`GitHub refresh failed: ${data?.error ?? 'no access token'}`);
     }
-    const responseArray: string[] = response.data.split('&');
-    const accessToken: string = responseArray[0].split('=')[1];
-    const refreshToken: string = responseArray[2].split('=')[1];
-    providerEntity.accessToken = accessToken;
-    providerEntity.refreshToken = refreshToken;
-    return providerEntity;
+    return {
+      ...providerEntity,
+      accessToken: data.access_token,
+      refreshToken: data.refresh_token ?? providerEntity.refreshToken,
+    };
   }
 }

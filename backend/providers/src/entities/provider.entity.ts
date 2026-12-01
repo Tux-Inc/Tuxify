@@ -26,6 +26,7 @@ THE SOFTWARE.
 */
 
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { encryptedToken } from './token.transformer';
 
 @Entity('flow_providers')
 /* The ProviderEntity class represents a provider entity with various properties
@@ -38,11 +39,13 @@ export class ProviderEntity {
   @Column()
   provider: string;
 
-  @Column()
+  /** Encrypted at rest (see token.transformer). */
+  @Column({ transformer: encryptedToken })
   accessToken: string;
 
-  @Column()
-  refreshToken: string;
+  /** Encrypted at rest. Null when the provider gives none (e.g. GitHub tokens that do not expire). */
+  @Column({ type: 'varchar', nullable: true, transformer: encryptedToken })
+  refreshToken: string | null;
 
   @Column()
   userId: number;
