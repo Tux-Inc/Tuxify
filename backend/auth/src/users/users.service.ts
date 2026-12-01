@@ -50,6 +50,9 @@ import { CredentialsEmbeddable } from "./embeddables/credentials.embeddable";
 /* The UsersService class is responsible for handling user-related operations such
 as creating, finding, updating, and deleting users, as well as managing user
 authentication and authorization using OAuth providers. */
+/** bcrypt cost factor (12 = about 4x the work of the previous 10). */
+const BCRYPT_COST = 12;
+
 @Injectable()
 export class UsersService {
     /**
@@ -110,7 +113,7 @@ export class UsersService {
             username: await this.generateUsername(formattedName),
             password: isUndefined(password)
                 ? "UNSET"
-                : await hash(password, 10),
+                : await hash(password, BCRYPT_COST),
             confirmed: isConfirmed,
             credentials: new CredentialsEmbeddable(isConfirmed),
         });
@@ -499,7 +502,7 @@ export class UsersService {
         password: string,
     ): Promise<UserEntity> {
         user.credentials.updatePassword(user.password);
-        user.password = await hash(password, 10);
+        user.password = await hash(password, BCRYPT_COST);
         await this.commonService.saveEntity(this.usersRepository, user);
         return user;
     }

@@ -31,6 +31,7 @@ import { MongooseModule } from "@nestjs/mongoose";
 import { FlowsController } from "./flows.controller";
 import { Flow, FlowSchema } from "./schemas/flow.schema";
 import { ClientsModule, Transport } from "@nestjs/microservices";
+import { natsConnection } from "@tuxify/common";
 
 @Module({
     imports: [
@@ -39,9 +40,7 @@ import { ClientsModule, Transport } from "@nestjs/microservices";
                 name: "NATS_CLIENT",
                 transport: Transport.NATS,
                 options: {
-                    servers: [
-                        process.env.NATS_SERVER_URL || "nats://localhost:4222",
-                    ],
+                    ...natsConnection(),
                 },
             },
         ]),

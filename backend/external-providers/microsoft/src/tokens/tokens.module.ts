@@ -28,6 +28,7 @@ THE SOFTWARE.
 import { Module } from "@nestjs/common";
 import { TokensService } from "./tokens.service";
 import { ClientsModule, Transport } from "@nestjs/microservices";
+import { natsConnection } from "@tuxify/common";
 
 @Module({
     imports: [
@@ -36,9 +37,7 @@ import { ClientsModule, Transport } from "@nestjs/microservices";
                 name: "NATS_CLIENT",
                 transport: Transport.NATS,
                 options: {
-                    servers: [
-                        process.env.NATS_SERVER_URL || "nats://localhost:4222",
-                    ],
+                    ...natsConnection(),
                 },
             },
         ]),

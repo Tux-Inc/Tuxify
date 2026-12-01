@@ -28,6 +28,7 @@ import * as process from "process";
 import { NestFactory } from "@nestjs/core";
 import { MailerWrapperModule } from "./mailer-wrapper.module";
 import { MicroserviceOptions, Transport } from "@nestjs/microservices";
+import { natsConnection } from "@tuxify/common";
 
 async function bootstrap() {
     const app = await NestFactory.createMicroservice<MicroserviceOptions>(
@@ -36,9 +37,7 @@ async function bootstrap() {
             snapshot: true,
             transport: Transport.NATS,
             options: {
-                servers: [
-                    process.env.NATS_SERVER_URL || "nats://localhost:4222",
-                ],
+                ...natsConnection(),
             },
         },
     );

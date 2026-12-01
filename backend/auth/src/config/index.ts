@@ -99,7 +99,12 @@ export function config(): IConfig {
             dbName: process.env.POSTGRES_DB,
             schema: process.env.POSTGRES_DB,
         }),
-        redis: redisUrlParser(process.env.REDIS_HOST),
+        redis: {
+            ...redisUrlParser(process.env.REDIS_HOST),
+            ...(process.env.REDIS_PASSWORD
+                ? { password: process.env.REDIS_PASSWORD }
+                : {}),
+        },
         throttler: {
             ttl: parseInt(process.env.NESTSV_AUTH_THROTTLE_TTL, 10),
             limit: parseInt(process.env.NESTSV_AUTH_THROTTLE_LIMIT, 10),

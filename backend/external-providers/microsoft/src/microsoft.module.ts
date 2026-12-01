@@ -32,6 +32,7 @@ import { ActionsModule } from "./actions/actions.module";
 import { MicrosoftController } from "./microsoft.controller";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { ReactionsModule } from "./reactions/reactions.module";
+import { natsConnection } from "@tuxify/common";
 
 @Module({
     imports: [
@@ -40,9 +41,7 @@ import { ReactionsModule } from "./reactions/reactions.module";
                 name: "NATS_CLIENT",
                 transport: Transport.NATS,
                 options: {
-                    servers: [
-                        process.env.NATS_SERVER_URL || "nats://localhost:4222",
-                    ],
+                    ...natsConnection(),
                 },
             },
         ]),

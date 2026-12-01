@@ -196,7 +196,9 @@ export class JwtService {
         const jwtOptions: jwt.SignOptions = {
             issuer: this.issuer,
             subject: user.email,
-            // audience: domain ?? this.domain,
+            // Always the configured frontend domain, never the request Origin
+            // (chosen by the client): tokens are only valid for this audience.
+            audience: this.domain,
             algorithm: "HS256",
         };
 
@@ -261,7 +263,7 @@ export class JwtService {
     >(token: string, tokenType: TokenTypeEnum): Promise<T> {
         const jwtOptions: jwt.VerifyOptions = {
             issuer: this.issuer,
-            // audience: new RegExp(this.domain), // ENABLE FOR PRODUCTION
+            audience: this.domain,
         };
 
         switch (tokenType) {

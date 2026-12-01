@@ -32,6 +32,7 @@ import { Oauth2Service } from "./oauth2.service";
 import { UsersModule } from "../users/users.module";
 import { Oauth2Controller } from "./oauth2.controller";
 import { ClientsModule, Transport } from "@nestjs/microservices";
+import { natsConnection } from "@tuxify/common";
 
 @Module({
     imports: [
@@ -46,9 +47,7 @@ import { ClientsModule, Transport } from "@nestjs/microservices";
                 name: "NATS_CLIENT",
                 transport: Transport.NATS,
                 options: {
-                    servers: [
-                        process.env.NATS_SERVER_URL || "nats://localhost:4222",
-                    ],
+                    ...natsConnection(),
                 },
             },
         ]),
