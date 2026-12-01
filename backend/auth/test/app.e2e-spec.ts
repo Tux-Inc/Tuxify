@@ -90,6 +90,9 @@ describe("AppController (e2e)", () => {
         await app.get(MikroORM).getSchemaGenerator().createSchema();
     });
 
+    // Fixed seed: random data made the suite fail now and then (a first name
+    // shorter than 3 characters or a password without a lowercase letter).
+    faker.seed(2026);
     const name = faker.name.firstName();
     const email = faker.internet.email().toLowerCase();
     const password = faker.internet.password(10) + "A1!";
