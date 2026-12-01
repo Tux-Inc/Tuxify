@@ -37,6 +37,7 @@ import {
 } from "@nestjs/common";
 import { randomBytes } from "crypto";
 import { safeEqual } from "@tuxify/common";
+import { setRefreshCookie } from "../common/utils/refresh-cookie.util";
 import {
     IFacebookUser,
     IGitHubUser,
@@ -65,7 +66,6 @@ export class Oauth2Controller {
     private static readonly STATE_TTL_SECONDS = 600;
 
     private readonly url: string;
-    private readonly cookiePath = "/api/auth";
     private readonly cookieName: string;
     private readonly refreshTime: number;
     private readonly testing: boolean;
@@ -422,23 +422,24 @@ export class Oauth2Controller {
         name: string,
         tokens: IAuthResponseTokensInterface,
     ): Promise<FastifyReply> {
-        const [accessToken, refreshToken] = await this.oauth2Service.login(
+        const [, refreshToken] = await this.oauth2Service.login(
             provider,
             email,
             name,
             tokens,
         );
-        return res
-            .cookie(this.cookieName, refreshToken, {
+        // No token in the URL: the refresh token goes in the httpOnly cookie, and the
+        // frontend /oauth page gets an access token from /api/auth/refresh-access.
+        return setRefreshCookie(
+            res,
+            {
+                name: this.cookieName,
+                maxAge: this.refreshTime,
                 secure: !this.testing,
-                httpOnly: false,
-                signed: false,
-                path: this.cookiePath,
-                expires: new Date(Date.now() + this.refreshTime * 1000),
-            })
-            .status(HttpStatus.PERMANENT_REDIRECT)
-            .redirect(
-                `${this.url}/oauth/?access_token=${accessToken}&refresh_token=${refreshToken}`,
-            );
+            },
+            refreshToken,
+        )
+            .status(HttpStatus.FOUND)
+            .redirect(`${this.url}/oauth`);
     }
 }
