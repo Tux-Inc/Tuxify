@@ -59,7 +59,7 @@ export class TokensService {
         provider: 'github',
         userId,
       };
-      return lastValueFrom<UserProviderTokens>(
+      return await lastValueFrom<UserProviderTokens>(
         this.natsClient.send(
           'providers.github.getTokens',
           providerRequestTokens,
@@ -81,7 +81,7 @@ export class TokensService {
         'providers.github.getAllTokens',
         'github',
       );
-      return lastValueFrom<ProviderEntity[]>(usersProviderTokensObservable);
+      return await lastValueFrom<ProviderEntity[]>(usersProviderTokensObservable);
     } catch (err) {
       throw new RpcException(err);
     }

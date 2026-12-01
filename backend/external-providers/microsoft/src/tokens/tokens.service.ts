@@ -62,7 +62,7 @@ export class TokensService {
                 provider: "microsoft",
                 userId,
             };
-            return lastValueFrom<UserProviderTokens>(
+            return await lastValueFrom<UserProviderTokens>(
                 this.natsClient.send(
                     "providers.microsoft.getTokens",
                     providerRequestTokens,
@@ -84,7 +84,7 @@ export class TokensService {
                 "providers.microsoft.getAllTokens",
                 "microsoft",
             );
-            return lastValueFrom<ProviderEntity[]>(
+            return await lastValueFrom<ProviderEntity[]>(
                 usersProviderTokensObservable,
             );
         } catch (err) {
