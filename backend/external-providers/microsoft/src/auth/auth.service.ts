@@ -25,6 +25,7 @@
  */
 
 import { HttpService } from "@nestjs/axios";
+import { lastValueFrom } from "rxjs";
 import { Injectable, Logger } from "@nestjs/common";
 import { AddProvider, AddProviderCallback, AddedProvider, IProvider, ProviderEntity, REFRESH_REVOKED, RefreshRevoked } from "@tuxify/common";
 import { RpcException } from "@nestjs/microservices";
@@ -104,6 +105,7 @@ export class AuthService {
                 userId,
                 accessToken: access_token,
                 refreshToken: refresh_token,
+                accountId: await this.getAccountEmail(access_token),
             };
         } catch (e) {
             throw new RpcException(e.message);
@@ -201,5 +203,21 @@ export class AuthService {
                 if (e?.response?.data?.error === "invalid_grant") return REFRESH_REVOKED;
                 throw new RpcException(e.message);
             });
+    }
+
+    /** Email of the linked Microsoft account (best effort: null if it cannot be read). */
+    private async getAccountEmail(accessToken: string): Promise<string | null> {
+        try {
+            const { data } = await lastValueFrom(
+                this.httpService.get("https://graph.microsoft.com/v1.0/me", {
+                    headers: { Authorization: `Bearer ${accessToken}` },
+                }),
+            );
+            const email = data?.mail ?? data?.userPrincipalName;
+            return typeof email === "string" ? email.toLowerCase() : null;
+        } catch (error) {
+            this.logger.warn(`Could not read the Microsoft account email: ${error?.message ?? error}`);
+            return null;
+        }
     }
 }

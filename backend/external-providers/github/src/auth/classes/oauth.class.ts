@@ -121,11 +121,31 @@ export class OAuthClass {
       redirect_uri: this.authorization.redirect_uri,
       scope: this.authorization.scope,
     });
+    const accessToken = result.token.access_token as string;
     return {
-      accessToken: result.token.access_token as string,
+      accessToken,
       refreshToken: result.token.refresh_token as string,
       userId,
+      accountId: await this.getAccountLogin(accessToken),
     };
+  }
+
+  /** Login of the linked GitHub account (best effort: null if it cannot be read). */
+  private async getAccountLogin(accessToken: string): Promise<string | null> {
+    try {
+      const { data } = await lastValueFrom(
+        this.httpService.get(this.infoTokensPath, {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            Accept: 'application/vnd.github+json',
+          },
+        }),
+      );
+      return typeof data?.login === 'string' ? data.login : null;
+    } catch (error) {
+      this.logger.warn(`Could not read the GitHub account login: ${error?.message ?? error}`);
+      return null;
+    }
   }
 
   /**

@@ -34,7 +34,7 @@ describe("Microsoft provider linking (state from the gateway)", () => {
             state: "anything.42",
             userId: 7,
         });
-        expect(added).toEqual({ userId: 7, accessToken: "a", refreshToken: "r" });
+        expect(added).toMatchObject({ userId: 7, accessToken: "a", refreshToken: "r" });
         expect(posted[0]).toContain("code=the-code");
     });
 

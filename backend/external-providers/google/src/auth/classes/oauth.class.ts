@@ -141,11 +141,28 @@ export class OAuthClass {
             redirect_uri: this.authorization.redirect_uri,
             scope: this.authorization.scope,
         });
+        const accessToken = result.token.access_token as string;
         return {
-            accessToken: result.token.access_token as string,
+            accessToken,
             refreshToken: result.token.refresh_token as string,
             userId,
+            accountId: await this.getAccountEmail(accessToken),
         };
+    }
+
+    /** Email of the linked Google account (best effort: null if it cannot be read). */
+    private async getAccountEmail(accessToken: string): Promise<string | null> {
+        try {
+            const { data } = await lastValueFrom(
+                this.httpService.get(this.userDataUrl, {
+                    headers: { Authorization: `Bearer ${accessToken}` },
+                }),
+            );
+            return typeof data?.email === "string" ? data.email.toLowerCase() : null;
+        } catch (error) {
+            this.logger.warn(`Could not read the Google account email: ${error?.message ?? error}`);
+            return null;
+        }
     }
 
     /**
