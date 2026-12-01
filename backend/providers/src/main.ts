@@ -27,6 +27,7 @@ THE SOFTWARE.
 import { NestFactory } from '@nestjs/core';
 import { ProvidersModule } from './providers.module';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
+import { natsConnection } from '@tuxify/common';
 
 /**
  * The function sets up a NestJS application with a microservice using NATS as the
@@ -37,7 +38,7 @@ async function bootstrap() {
   app.connectMicroservice({
     transport: Transport.NATS,
     options: {
-      servers: [process.env.NATS_SERVER_URL || 'nats://localhost:4222'],
+      ...natsConnection(),
     },
   });
   await app.startAllMicroservices();

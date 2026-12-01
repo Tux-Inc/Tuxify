@@ -32,6 +32,7 @@ import { JwtModule } from "../jwt/jwt.module";
 import { AuthController } from "./auth.controller";
 import { UsersModule } from "../users/users.module";
 import { ClientsModule, Transport } from "@nestjs/microservices";
+import { natsConnection } from "@tuxify/common";
 
 /* The `@Module` decorator is used to define a module in NestJS. It is a
 TypeScript decorator that provides metadata about the module. */
@@ -44,9 +45,7 @@ TypeScript decorator that provides metadata about the module. */
                 name: "MAILER_SERVICE",
                 transport: Transport.NATS,
                 options: {
-                    servers: [
-                        process.env.NATS_SERVER_URL || "nats://localhost:4222",
-                    ],
+                    ...natsConnection(),
                 },
             },
         ]),

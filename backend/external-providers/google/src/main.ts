@@ -27,6 +27,7 @@ THE SOFTWARE.
 import { NestFactory } from "@nestjs/core";
 import { GoogleModule } from "./google.module";
 import { MicroserviceOptions, Transport } from "@nestjs/microservices";
+import { natsConnection } from "@tuxify/common";
 
 /**
  * The function creates a microservice using the GoogleModule and NATS transport,
@@ -38,9 +39,7 @@ async function bootstrap() {
         {
             transport: Transport.NATS,
             options: {
-                servers: [
-                    process.env.NATS_SERVER_URL || "nats://localhost:4222",
-                ],
+                ...natsConnection(),
             },
         },
     );
