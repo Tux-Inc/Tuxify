@@ -28,7 +28,6 @@ THE SOFTWARE.
 <script setup lang="ts">
 import md5 from "md5";
 import { useI18n } from "vue-i18n";
-import { IUserCookie } from "~/types/IUserCookie";
 
 const props = defineProps({
     displayTitle: {
@@ -37,14 +36,14 @@ const props = defineProps({
     },
 });
 
-const userCookie = useCookie<IUserCookie>("user");
+const { user } = useAuth();
 
 const i18n = useI18n();
 
 function getUserImage() {
     try {
         return `https://www.gravatar.com/avatar/${md5(
-            userCookie.value.user.email.trim().toLowerCase(),
+            user.value!.email.trim().toLowerCase(),
         )}`;
     } catch (error) {
         return "https://www.gravatar.com/avatar/feur";
@@ -53,7 +52,7 @@ function getUserImage() {
 
 function getUserAlt() {
     try {
-        return userCookie.value.user.name + " avatar";
+        return user.value!.name + " avatar";
     } catch (error) {
         return "User";
     }
@@ -70,7 +69,7 @@ function getUserAlt() {
     <h1
         class="flex justify-center text-center p-5 text-dark dark:text-light font-bold text-2xl"
     >
-        Welcome back {{ userCookie.user.name }} !
+        Welcome back {{ user?.name }} !
     </h1>
     <div class="justify-center items-center grid grid-cols-1 p-5">
         <div class="flex justify-center items-center">
@@ -86,10 +85,10 @@ function getUserAlt() {
             <span
                 class="flex justify-center text-dark dark:text-light font-bold text-xl"
             >
-                {{ userCookie.user.name }}
+                {{ user?.name }}
             </span>
             <span class="flex justify-center text-dark dark:text-light">
-                {{ userCookie.user.email }}
+                {{ user?.email }}
             </span>
         </div>
     </div>

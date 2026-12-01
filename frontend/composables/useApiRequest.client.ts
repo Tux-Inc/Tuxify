@@ -25,75 +25,46 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-import type { FetchRequest, FetchOptions, FetchResponse } from "ofetch";
+import type { FetchOptions, FetchRequest, FetchResponse } from "ofetch";
 import { ofetch } from "ofetch";
-import { IUserCookie } from "~/types/IUserCookie";
 
-/* Custom fetcher to handle token refresh
- * Nuxt 3 useFetch() wrapper seems to not
- * handle multiple fetch requests used for
- * token refreshing. See https://github.com/unjs/ofetch/issues/79
- * for further infos. Gwenaël HUBLER */
-
+/**
+ * Request to the Tuxify API with the access token of the current session.
+ * On 401/403 the access token is refreshed once (from the httpOnly refresh cookie)
+ * and the request is retried; if that fails, the user is sent to the sign-in page.
+ */
 export const useApiRequest = async <T>(
     request: FetchRequest,
-    options?: FetchOptions,
-) => {
-    const fetcher = ofetch.create({
-        baseURL: useRuntimeConfig().public.API_BASE_URL,
-        async onRequest({ options }) {
-            const userCookie = useCookie<IUserCookie>("user");
-            const user: IUserCookie = userCookie.value;
-            const accessToken: string = user?.accessToken;
+    options: FetchOptions<"json"> = {},
+): Promise<FetchResponse<T>> => {
+    const auth = useAuth();
+    const baseURL = useRuntimeConfig().public.API_BASE_URL;
 
-            if (accessToken) {
-                options.headers = {
-                    ...options.headers,
-                    Authorization: `Bearer ${accessToken}`,
-                };
-            }
-        },
-        async onResponse({ response }) {
-            if (
-                response.status === 403 &&
-                useCookie<IUserCookie>("user").value.refreshToken
-            ) {
-                const { accessToken } = await ofetch("/auth/refresh-access", {
-                    baseURL:
-                        useRuntimeConfig().public.API_AUTH_BASE_URL + "/api",
-                    method: "POST",
-                    headers: {
-                        Authorization: `Bearer ${
-                            useCookie<IUserCookie>("user").value.refreshToken
-                        }`,
-                    },
-                });
-                if (!accessToken) {
-                    await useRouter().push("/auth/sign-in");
-                    useToast().add({
-                        color: "red",
-                        icon: "i-heroicons-exclamation-triangle",
-                        title: "Session expired",
-                        description:
-                            "Your session has expired. Please log in again.",
-                    });
-                }
-                useCookie<IUserCookie>("user").value.accessToken = accessToken;
-            }
-        },
-    });
+    const send = () =>
+        ofetch.raw<T, "json">(request, {
+            ...options,
+            baseURL,
+            headers: {
+                ...(options.headers as Record<string, string> | undefined),
+                ...(auth.accessToken.value
+                    ? { Authorization: `Bearer ${auth.accessToken.value}` }
+                    : {}),
+            },
+        }) as Promise<FetchResponse<T>>;
 
     try {
-        const response = await fetcher.raw(request, options);
-        return response as FetchResponse<T>;
+        return await send();
     } catch (error: any) {
-        if (
-            error.response?.status === 403 &&
-            useCookie<IUserCookie>("user").value.refreshToken
-        ) {
-            const response = await fetcher.raw(request, options);
-            return response as FetchResponse<T>;
-        }
+        const status = error?.response?.status;
+        if (status !== 401 && status !== 403) throw error;
+        if (await auth.refresh()) return await send();
+        useToast().add({
+            color: "red",
+            icon: "i-heroicons-exclamation-triangle",
+            title: "Session expired",
+            description: "Your session has expired. Please log in again.",
+        });
+        await navigateTo("/auth/sign-in");
         throw error;
     }
 };

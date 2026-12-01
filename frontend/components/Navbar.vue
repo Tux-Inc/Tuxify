@@ -28,12 +28,11 @@ THE SOFTWARE.
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 import { useColorMode } from "@vueuse/core";
-import { IUserCookie } from "~/types/IUserCookie";
 import { ISelectOptionsProps } from "~/types/ISelectProps";
 
 const i18n = useI18n();
 const colorMode = useColorMode();
-const userCookie = useCookie<IUserCookie>("user");
+const { isLoggedIn } = useAuth();
 
 const isDark = computed({
     get() {
@@ -61,7 +60,7 @@ for (const locale of availableLocales.value) {
 }
 
 function isUserLoggedIn() {
-    return userCookie.value?.user !== null;
+    return isLoggedIn.value;
 }
 </script>
 

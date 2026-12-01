@@ -26,48 +26,32 @@ THE SOFTWARE.
 -->
 
 <script setup lang="ts">
-import { IUserCookie } from "~/types/IUserCookie";
-import { User } from "~/types/IUser";
-
-const runtimeConfig = useRuntimeConfig();
-const router = useRouter();
+/*
+ * Landing page after an OAuth login: the auth API has set the refresh token in an
+ * httpOnly cookie (no token in the URL any more); get an access token from it.
+ */
 const toast = useToast();
-const userCookie = useCookie("user");
-const accessToken = useRoute().query.access_token as string;
-const refreshToken = useRoute().query.refresh_token as string;
+const auth = useAuth();
 
-async function getUser() {
-    await useFetch(`${runtimeConfig.public.API_AUTH_BASE_URL}/api/auth/me`, {
-        headers: { Authorization: `Bearer ${accessToken}` },
-        server: false,
-        onResponse({ response }) {
-            if (response._data.statusCode === 401) {
-                toast.add({
-                    color: "red",
-                    title: `Error ${response._data.statusCode}`,
-                    description: response._data.message,
-                });
-                router.push("/auth/sign-in");
-            } else {
-                toast.add({
-                    color: "green",
-                    icon: "i-heroicons-check-circle",
-                    title: "Success",
-                    description: "You are now logged in",
-                });
-                const user: User = Object.assign({}, response._data) as User;
-                const userObject: IUserCookie = {
-                    user,
-                    accessToken: accessToken,
-                    refreshToken: refreshToken,
-                };
-                userCookie.value = JSON.stringify(userObject);
-                router.push("/app");
-            }
-        },
-    });
-}
-getUser();
+onMounted(async () => {
+    if (await auth.refresh()) {
+        toast.add({
+            color: "green",
+            icon: "i-heroicons-check-circle",
+            title: "Success",
+            description: "You are now logged in",
+        });
+        await navigateTo("/app");
+    } else {
+        toast.add({
+            color: "red",
+            icon: "i-heroicons-exclamation-triangle",
+            title: "Error",
+            description: "The login failed, please try again",
+        });
+        await navigateTo("/auth/sign-in");
+    }
+});
 </script>
 
 <style scoped>

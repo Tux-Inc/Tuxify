@@ -29,10 +29,9 @@ THE SOFTWARE.
 import { useI18n } from "vue-i18n";
 import { ref } from "vue";
 import type { FormError, FormSubmitEvent } from "@nuxt/ui/dist/runtime/types";
-import { IUserCookie } from "~/types/IUserCookie";
+
 const runtimeConfig = useRuntimeConfig();
-const userCookie = useCookie("user");
-const router = useRouter();
+const auth = useAuth();
 const toast = useToast();
 const i18n = useI18n();
 
@@ -53,36 +52,27 @@ const validate = (state: any): FormError[] => {
     if (!state.password) errors.push({ path: "password", message: "Required" });
     return errors;
 };
+
 async function submit(event: FormSubmitEvent<any>) {
     isLoading.value = true;
-    const { data, error } = await useFetch(
-        `${runtimeConfig.public.API_AUTH_BASE_URL}/api/auth/sign-in`,
-        { method: "POST", body: JSON.stringify(event.data), server: false },
-    );
-    if (error.value) {
-        isLoading.value = false;
-        toast.add({
-            color: "red",
-            icon: "i-heroicons-exclamation-triangle",
-            title: `Error ${error.value.statusCode}`,
-            description: error.value.data.message,
-        });
-    } else {
-        isLoading.value = false;
+    try {
+        await auth.signIn(event.data.emailOrUsername, event.data.password);
         toast.add({
             color: "green",
             icon: "i-heroicons-check-circle",
             title: "Success",
             description: "You are now logged in",
         });
-        const userAuth = Object.assign({} as any, data.value);
-        const userObject: IUserCookie = {
-            user: userAuth.user,
-            accessToken: userAuth.accessToken,
-            refreshToken: userAuth.refreshToken,
-        };
-        userCookie.value = JSON.stringify(userObject);
-        await router.push("/app");
+        await navigateTo("/app");
+    } catch (error: any) {
+        toast.add({
+            color: "red",
+            icon: "i-heroicons-exclamation-triangle",
+            title: `Error ${error?.statusCode ?? ""}`,
+            description: error?.data?.message ?? "Sign in failed",
+        });
+    } finally {
+        isLoading.value = false;
     }
 }
 

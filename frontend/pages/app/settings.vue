@@ -35,20 +35,19 @@ definePageMeta({
 const i18n = useI18n();
 const toast = useToast();
 let isLoading = ref(false);
-const router = useRouter();
-const userCookie = useCookie("user");
+const auth = useAuth();
 
-function signOut() {
+async function signOut() {
     isLoading.value = true;
-    userCookie.value = null;
+    await auth.signOut();
     toast.add({
         color: "green",
         icon: "i-heroicons-check",
         title: "Success",
         description: "You are now logged out",
     });
-    router.push("/auth/sign-in");
     isLoading.value = false;
+    await navigateTo("/auth/sign-in");
 }
 
 const { isMobile } = useDevice();
