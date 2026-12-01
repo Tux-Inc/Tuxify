@@ -39,6 +39,16 @@ import { defineConfig as definePGConfig } from "@mikro-orm/postgresql";
  * and values based on environment variables.
  * @returns The `config()` function returns an object of type `IConfig`.
  */
+/**
+ * In-memory SQLite database for the tests (AUTH_DB_DRIVER=sqlite). The driver is
+ * a dev dependency, loaded only here so that production images never need it.
+ */
+function sqliteTestConfig(options: Record<string, unknown>) {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { defineConfig } = require("@mikro-orm/sqlite");
+    return defineConfig({ ...options, dbName: ":memory:" });
+}
+
 export function config(): IConfig {
     const keysDir = join(__dirname, "..", "..", "keys");
     const publicKey = loadKey(
@@ -90,15 +100,18 @@ export function config(): IConfig {
                 pass: process.env.EMAIL_PASSWORD,
             },
         },
-        db: definePGConfig({
-            ...dbOptions,
-            password: process.env.POSTGRES_PASSWORD,
-            user: process.env.POSTGRES_USER,
-            host: process.env.POSTGRES_HOST,
-            port: parseInt(process.env.POSTGRES_PORT, 10),
-            dbName: process.env.POSTGRES_DB,
-            schema: process.env.POSTGRES_DB,
-        }),
+        db:
+            process.env.AUTH_DB_DRIVER === "sqlite"
+                ? sqliteTestConfig(dbOptions)
+                : definePGConfig({
+                      ...dbOptions,
+                      password: process.env.POSTGRES_PASSWORD,
+                      user: process.env.POSTGRES_USER,
+                      host: process.env.POSTGRES_HOST,
+                      port: parseInt(process.env.POSTGRES_PORT, 10),
+                      dbName: process.env.POSTGRES_DB,
+                      schema: process.env.POSTGRES_DB,
+                  }),
         redis: {
             ...redisUrlParser(process.env.REDIS_HOST),
             ...(process.env.REDIS_PASSWORD
