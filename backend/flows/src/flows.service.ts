@@ -34,6 +34,9 @@ import { Inject, Injectable, Logger } from "@nestjs/common";
 import { isProviderStepName } from "@tuxify/common";
 import { FlowActionData } from "./events/FlowActionData.event";
 
+/** `{{ flow.step.<uuid>.<output> }}`, the reference written by the frontend. */
+const STEP_OUTPUT_REFERENCE = /^\{\{\s*flow\.step\.([\w-]+)\.(\w+)\s*\}\}$/;
+
 /* The `FlowsService` class is responsible for managing flows, including creating,
 updating, deleting, and executing flows based on user actions. */
 @Injectable()
@@ -119,7 +122,9 @@ export class FlowsService {
                 _id: flow._id,
                 userId: flow.userId,
             },
-            flow,
+            { ...flow, updatedAt: new Date() },
+            // return the updated flow, not the previous version
+            { new: true },
         );
     }
 
@@ -232,7 +237,7 @@ export class FlowsService {
         this.logger.log(`Executing flow ${flow._id} for user ${flow.userId}`);
 
         const stepResults = {};
-        for (const step of flow.data) {
+        for (const step of flow.data ?? []) {
             if (step.type === "action") {
                 if (step.name !== flowActionData.actionName) {
                     this.logger.log(
@@ -266,51 +271,44 @@ export class FlowsService {
             }
         }
 
-        await this.updateFlow({ ...flow, lastRun: new Date() });
+        // Only record the run: going through updateFlow spread a Mongoose document
+        // (losing _id, userId and data, so nothing was saved) and re-subscribed
+        // to every action of the flow on each run.
+        await this.flowModel.updateOne(
+            { _id: flow._id, userId: flow.userId },
+            { $set: { lastRun: new Date() } },
+        );
         this.logger.log(`Flow ${flow._id} executed successfully.`);
     }
 
     /**
-     * The function `resolveStepInputs` resolves the inputs for a step by
-     * replacing any input values that are in the format `{{stepUuid.outputName}}`
-     * with the corresponding output value from a previous step.
-     * @param {any} stepResults - An object containing the results of each step.
-     * The keys are step UUIDs and the values are objects containing the outputs
-     * of each step.
-     * @param {any} inputs - The `inputs` parameter is an array of objects. Each
-     * object represents an input and has two properties: `name` and `value`. The
-     * `name` property is a string that represents the name of the input, and the
-     * `value` property can be of any type and represents the value of
-     * @returns The function `resolveStepInputs` returns an object
-     * `resolvedInputs` which contains the resolved values for each input.
+     * Resolves the inputs of a step. A value that is exactly a reference to the
+     * output of a previous step, `{{ flow.step.<uuid>.<output> }}` (as written by
+     * the frontend, spaces optional), is replaced by that output; any other value
+     * is passed as is.
      */
-    private resolveStepInputs(stepResults: any, inputs: any): any {
-        const resolvedInputs = {};
+    private resolveStepInputs(
+        stepResults: Record<string, Record<string, unknown>>,
+        inputs: { name: string; value?: unknown }[] = [],
+    ): Record<string, unknown> {
+        const resolvedInputs: Record<string, unknown> = {};
         for (const input of inputs) {
-            if (
-                input.value &&
-                typeof input.value === "string" &&
-                input.value.startsWith("{{") &&
-                input.value.endsWith("}}")
-            ) {
-                const [stepUuid, outputName] = input.value
-                    .slice(2, -3)
-                    .split(".")
-                    .slice(-2);
-                if (
-                    stepResults[stepUuid] &&
-                    stepResults[stepUuid][outputName] !== undefined
-                ) {
-                    resolvedInputs[input.name] =
-                        stepResults[stepUuid][outputName];
-                } else {
-                    throw new Error(
-                        `Missing required input ${input.name} for step ${stepUuid}`,
-                    );
-                }
-            } else {
+            const reference =
+                typeof input.value === "string"
+                    ? STEP_OUTPUT_REFERENCE.exec(input.value.trim())
+                    : null;
+            if (!reference) {
                 resolvedInputs[input.name] = input.value;
+                continue;
             }
+            const [, stepUuid, outputName] = reference;
+            const value = stepResults[stepUuid]?.[outputName];
+            if (value === undefined) {
+                throw new Error(
+                    `Missing required input ${input.name}: no output ${outputName} for step ${stepUuid}`,
+                );
+            }
+            resolvedInputs[input.name] = value;
         }
         return resolvedInputs;
     }
@@ -366,14 +364,16 @@ export class FlowsService {
         this.logger.log(
             `Finding flows for user ${userId} and action ${actionName}`,
         );
-        return this.flowModel.find({
-            userId,
-            enabled: true,
-            data: {
-                $elemMatch: {
-                    name: actionName,
+        return this.flowModel
+            .find({
+                userId,
+                enabled: true,
+                data: {
+                    $elemMatch: {
+                        name: actionName,
+                    },
                 },
-            },
-        });
+            })
+            .lean();
     }
 }
