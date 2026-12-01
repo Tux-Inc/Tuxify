@@ -26,7 +26,7 @@
 
 import { HttpService } from "@nestjs/axios";
 import { Injectable, Logger } from "@nestjs/common";
-import { AddProvider, AddProviderCallback, AddedProvider, IProvider, ProviderEntity } from "@tuxify/common";
+import { AddProvider, AddProviderCallback, AddedProvider, IProvider, ProviderEntity, REFRESH_REVOKED, RefreshRevoked } from "@tuxify/common";
 import { RpcException } from "@nestjs/microservices";
 
 /* The AuthService class is responsible for handling authentication and
@@ -170,7 +170,7 @@ export class AuthService {
      */
     async refreshTokens(
         providerEntity: ProviderEntity,
-    ): Promise<ProviderEntity> {
+    ): Promise<ProviderEntity | RefreshRevoked> {
         const params = {
             client_id: process.env.MICROSOFT_CLIENT_ID,
             client_secret: process.env.MICROSOFT_CLIENT_SECRET,
@@ -197,6 +197,8 @@ export class AuthService {
                 };
             })
             .catch((e) => {
+                // only a refresh token rejected by Microsoft removes the link
+                if (e?.response?.data?.error === "invalid_grant") return REFRESH_REVOKED;
                 throw new RpcException(e.message);
             });
     }

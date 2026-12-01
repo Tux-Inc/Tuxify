@@ -26,7 +26,7 @@
 
 import { Controller } from "@nestjs/common";
 import { AuthService } from "./auth.service";
-import { AddProvider, AddProviderCallback, AddedProvider, ProviderEntity } from "@tuxify/common";
+import { AddProvider, AddProviderCallback, AddedProvider, ProviderEntity, RefreshRevoked } from "@tuxify/common";
 import { MessagePattern, Payload, RpcException } from "@nestjs/microservices";
 
 /* The AuthController class handles authentication-related requests and
@@ -85,7 +85,7 @@ export class AuthController {
     @MessagePattern("provider.microsoft.refresh")
     async refreshTokens(
         @Payload() providerEntity: ProviderEntity,
-    ): Promise<ProviderEntity> {
+    ): Promise<ProviderEntity | RefreshRevoked> {
         try {
             return await this.authService.refreshTokens(providerEntity);
         } catch (e) {
