@@ -29,6 +29,7 @@ THE SOFTWARE.
 import { IServiceDisplay } from "~/types/IServiceDisplay";
 
 const toast = useToast();
+const emit = defineEmits<{ changed: [] }>();
 
 const props = withDefaults(defineProps<IServiceDisplay>(), {
     image: "",
@@ -58,15 +59,16 @@ async function connect() {
 
 async function disconnect() {
     try {
-        const res = await useApiRequest<string>(
-            `/providers/${props.name}/remove`,
-        );
+        const res = await useApiRequest<string>(`/providers/${props.name}`, {
+            method: "DELETE",
+        });
         toast.add({
             color: "green",
             icon: "i-heroicons-check-circle",
             title: "Success",
             description: res._data as string,
         });
+        emit("changed");
     } catch (e: any) {
         toast.add({
             color: "red",

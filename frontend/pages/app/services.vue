@@ -33,10 +33,41 @@ definePageMeta({
 });
 
 const servicesDisplay = ref<IServiceDisplay[]>([]);
+const route = useRoute();
+const router = useRouter();
+const toast = useToast();
 
-onMounted(async () => {
+async function loadServices() {
     const res = await useApiRequest<IServiceDisplay[]>("/providers");
     servicesDisplay.value = res._data as IServiceDisplay[];
+}
+
+/** Result of a provider linking, sent back by the API as ?linked= or ?error=. */
+function showLinkingResult() {
+    const { linked, error } = route.query;
+    if (typeof linked === "string") {
+        toast.add({
+            color: "green",
+            icon: "i-heroicons-check-circle",
+            title: "Success",
+            description: `${linked} is now connected`,
+        });
+    } else if (typeof error === "string") {
+        toast.add({
+            color: "red",
+            icon: "i-heroicons-exclamation-circle",
+            title: "Error",
+            description: `${error} could not be connected, please try again`,
+        });
+    } else {
+        return;
+    }
+    router.replace({ query: {} });
+}
+
+onMounted(async () => {
+    showLinkingResult();
+    await loadServices();
 });
 </script>
 
@@ -67,6 +98,7 @@ onMounted(async () => {
                 :isConnected="service.isConnected"
                 :actions="service.actions"
                 :reactions="service.reactions"
+                @changed="loadServices"
             />
         </div>
     </div>
