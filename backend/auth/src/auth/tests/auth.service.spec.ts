@@ -41,8 +41,6 @@ import { UsersModule } from "../../users/users.module";
 import { UsersService } from "../../users/users.service";
 import { CommonModule } from "../../common/common.module";
 import { CommonService } from "../../common/common.service";
-import { MailerModule } from "../../mailer/mailer.module";
-import { MailerService } from "../../mailer/mailer.service";
 import { validationSchema } from "../../config/config.schema";
 import { MikroOrmConfig } from "../../config/mikroorm.config";
 import { UserEntity } from "../../users/entities/user.entity";
@@ -53,9 +51,13 @@ import { CACHE_MANAGER, CacheModule } from "@nestjs/cache-manager";
 import { IRefreshToken } from "../../jwt/interfaces/refresh-token.interface";
 
 describe("AuthService", () => {
+    // The auth service sends emails through the mailer service over NATS.
+    const mailerClient = { emit: jest.fn() };
+    const emitted = (pattern: string) =>
+        mailerClient.emit.mock.calls.filter(([subject]) => subject === pattern).length;
+
     let module: TestingModule,
         authService: AuthService,
-        mailerService: MailerService,
         usersService: UsersService,
         jwtService: JwtService,
         commonService: CommonService,
@@ -81,25 +83,25 @@ describe("AuthService", () => {
                 CommonModule,
                 UsersModule,
                 JwtModule,
-                MailerModule,
                 ThrottlerModule.forRootAsync({
                     imports: [ConfigModule],
                     useClass: ThrottlerConfig,
                 }),
             ],
-            providers: [AuthService, CommonModule],
+            providers: [
+                AuthService,
+                CommonModule,
+                { provide: "MAILER_SERVICE", useValue: mailerClient },
+            ],
         }).compile();
 
         authService = module.get<AuthService>(AuthService);
-        mailerService = module.get<MailerService>(MailerService);
         usersService = module.get<UsersService>(UsersService);
         jwtService = module.get<JwtService>(JwtService);
         commonService = module.get<CommonService>(CommonService);
         cacheManager = module.get<Cache>(CACHE_MANAGER);
         orm = module.get<MikroORM>(MikroORM);
         await orm.getSchemaGenerator().createSchema();
-
-        jest.spyOn(mailerService, "sendEmail").mockImplementation();
     });
 
     const name = faker.name.firstName();
@@ -116,7 +118,7 @@ describe("AuthService", () => {
     it("should be defined", () => {
         expect(module).toBeDefined();
         expect(authService).toBeDefined();
-        expect(mailerService).toBeDefined();
+        expect(mailerClient).toBeDefined();
         expect(usersService).toBeDefined();
         expect(jwtService).toBeDefined();
         expect(commonService).toBeDefined();
@@ -126,10 +128,6 @@ describe("AuthService", () => {
 
     describe("sign up", () => {
         it("should create a new user", async () => {
-            jest.spyOn(
-                mailerService,
-                "sendConfirmationEmail",
-            ).mockImplementation();
 
             const message = await authService.signUp({
                 name,
@@ -139,7 +137,7 @@ describe("AuthService", () => {
             });
             expect(message.message).toStrictEqual("Registration successful");
             expect(isUUID(message.id)).toBe(true);
-            expect(mailerService.sendConfirmationEmail).toHaveBeenCalled();
+            expect(emitted("user.created")).toBe(1);
         });
 
         it("should throw an error if the passwords do not match", async () => {
@@ -355,15 +353,11 @@ describe("AuthService", () => {
 
     describe("reset password email", () => {
         it("should send the reset password email", async () => {
-            jest.spyOn(
-                mailerService,
-                "sendResetPasswordEmail",
-            ).mockImplementation();
 
             const message = await authService.resetPasswordEmail({ email });
             expect(message.message).toStrictEqual("Reset password email sent");
             expect(isUUID(message.id)).toBe(true);
-            expect(mailerService.sendResetPasswordEmail).toBeCalledTimes(1);
+            expect(emitted("user.reset_password")).toBe(1);
         });
 
         it("should not sent the reset password email", async () => {
@@ -372,7 +366,7 @@ describe("AuthService", () => {
             });
             expect(message.message).toStrictEqual("Reset password email sent");
             expect(isUUID(message.id)).toBe(true);
-            expect(mailerService.sendResetPasswordEmail).toBeCalledTimes(1);
+            expect(emitted("user.reset_password")).toBe(1);
         });
     });
 

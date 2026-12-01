@@ -32,6 +32,8 @@ TypeScript, with various methods that can be chained together for testing
 purposes. */
 class ResponseMock {
     public cookie = jest.fn().mockReturnThis();
+    /** Fastify alias of cookie(), used by the refresh cookie helpers. */
+    public setCookie = this.cookie;
     public clearCookie = jest.fn().mockReturnThis();
     public status = jest.fn().mockReturnThis();
     public header = jest.fn().mockReturnThis();

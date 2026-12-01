@@ -75,7 +75,12 @@ describe("Oauth2Service", () => {
                     maxRedirects: 5,
                 }),
             ],
-            providers: [Oauth2Service, CommonModule],
+            providers: [
+                Oauth2Service,
+                CommonModule,
+                // the service publishes oauth2.user.connected over NATS
+                { provide: "NATS_CLIENT", useValue: { emit: jest.fn(), send: jest.fn() } },
+            ],
         }).compile();
 
         oauth2Service = module.get<Oauth2Service>(Oauth2Service);
@@ -97,8 +102,11 @@ describe("Oauth2Service", () => {
         it("should return the microsoft authorization url", () => {
             const url = oauth2Service.getAuthorizationUrl(
                 OAuthProvidersEnum.MICROSOFT,
+                "state-for-this-login",
             );
             expect(url).toBeDefined();
+            // the state of this login, not a value shared by every login (2b)
+            expect(url).toContain("state=state-for-this-login");
             expect(url).toContain(
                 "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
             );
@@ -106,8 +114,11 @@ describe("Oauth2Service", () => {
         it("should return the google authorization url", () => {
             const url = oauth2Service.getAuthorizationUrl(
                 OAuthProvidersEnum.GOOGLE,
+                "state-for-this-login",
             );
             expect(url).toBeDefined();
+            // the state of this login, not a value shared by every login (2b)
+            expect(url).toContain("state=state-for-this-login");
             expect(url).toContain(
                 "https://accounts.google.com/o/oauth2/v2/auth",
             );
@@ -115,15 +126,21 @@ describe("Oauth2Service", () => {
         it("should return the facebook authorization url", () => {
             const url = oauth2Service.getAuthorizationUrl(
                 OAuthProvidersEnum.FACEBOOK,
+                "state-for-this-login",
             );
             expect(url).toBeDefined();
+            // the state of this login, not a value shared by every login (2b)
+            expect(url).toContain("state=state-for-this-login");
             expect(url).toContain("https://facebook.com/v9.0/dialog/oauth");
         });
         it("should return the github authorization url", () => {
             const url = oauth2Service.getAuthorizationUrl(
                 OAuthProvidersEnum.GITHUB,
+                "state-for-this-login",
             );
             expect(url).toBeDefined();
+            // the state of this login, not a value shared by every login (2b)
+            expect(url).toContain("state=state-for-this-login");
             expect(url).toContain("https://github.com/login/oauth/authorize");
         });
     });
@@ -137,6 +154,7 @@ describe("Oauth2Service", () => {
                 OAuthProvidersEnum.GOOGLE,
                 email,
                 name,
+                { accessToken: "provider-access", refreshToken: "provider-refresh" },
             );
 
             expect(accessToken).toBeDefined();
@@ -160,6 +178,7 @@ describe("Oauth2Service", () => {
                 OAuthProvidersEnum.MICROSOFT,
                 email,
                 name,
+                { accessToken: "provider-access", refreshToken: "provider-refresh" },
             );
 
             expect(accessToken).toBeDefined();
