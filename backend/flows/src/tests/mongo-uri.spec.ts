@@ -3,7 +3,8 @@ import { mongoUri } from "../mongo-uri";
 describe("mongoUri", () => {
     const env = {
         NESTSV_FLOWS_MONGO_USER: "tuxify",
-        NESTSV_FLOWS_MONGO_PASSWORD: "p#ss@w/rd:1",
+        // test fixture with the characters that need encoding, not a real password
+        NESTSV_FLOWS_MONGO_PASSWORD: "p#ss@w/rd:1", // ggignore
         NESTSV_FLOWS_MONGO_HOST: "tuxify-api-flows-db",
         NESTSV_FLOWS_MONGO_PORT: "27017",
         NESTSV_FLOWS_MONGO_DB: "tuxify",
