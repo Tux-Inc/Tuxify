@@ -24,7 +24,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-import * as process from "process";
 import { Module } from "@nestjs/common";
 import { FlowsService } from "./flows.service";
 import { MongooseModule } from "@nestjs/mongoose";

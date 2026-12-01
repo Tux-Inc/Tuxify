@@ -41,7 +41,6 @@ import {
 } from "./interfaces/refresh-token.interface";
 import { v4 } from "uuid";
 import * as jwt from "jsonwebtoken";
-import { logger } from "@mikro-orm/nestjs";
 import { ConfigService } from "@nestjs/config";
 import { TokenTypeEnum } from "./enums/token-type.enum";
 import { CommonService } from "../common/common.service";
@@ -203,7 +202,7 @@ export class JwtService {
         };
 
         switch (tokenType) {
-            case TokenTypeEnum.ACCESS:
+            case TokenTypeEnum.ACCESS: {
                 const { privateKey, time: accessTime } = this.jwtConfig.access;
                 return this.commonService.throwInternalError(
                     JwtService.generateTokenAsync({ id: user.id }, privateKey, {
@@ -212,7 +211,8 @@ export class JwtService {
                         algorithm: "RS256",
                     }),
                 );
-            case TokenTypeEnum.REFRESH:
+            }
+            case TokenTypeEnum.REFRESH: {
                 const { secret: refreshSecret, time: refreshTime } =
                     this.jwtConfig.refresh;
                 return this.commonService.throwInternalError(
@@ -229,8 +229,9 @@ export class JwtService {
                         },
                     ),
                 );
+            }
             case TokenTypeEnum.CONFIRMATION:
-            case TokenTypeEnum.RESET_PASSWORD:
+            case TokenTypeEnum.RESET_PASSWORD: {
                 const { secret, time } = this.jwtConfig[tokenType];
                 return this.commonService.throwInternalError(
                     JwtService.generateTokenAsync(
@@ -242,6 +243,7 @@ export class JwtService {
                         },
                     ),
                 );
+            }
         }
     }
 
@@ -267,7 +269,7 @@ export class JwtService {
         };
 
         switch (tokenType) {
-            case TokenTypeEnum.ACCESS:
+            case TokenTypeEnum.ACCESS: {
                 const { publicKey, time: accessTime } = this.jwtConfig.access;
                 return JwtService.throwBadRequest(
                     JwtService.verifyTokenAsync(token, publicKey, {
@@ -276,9 +278,10 @@ export class JwtService {
                         algorithms: ["RS256"],
                     }),
                 );
+            }
             case TokenTypeEnum.REFRESH:
             case TokenTypeEnum.CONFIRMATION:
-            case TokenTypeEnum.RESET_PASSWORD:
+            case TokenTypeEnum.RESET_PASSWORD: {
                 const { secret, time } = this.jwtConfig[tokenType];
                 return JwtService.throwBadRequest(
                     JwtService.verifyTokenAsync(token, secret, {
@@ -287,6 +290,7 @@ export class JwtService {
                         algorithms: ["HS256"],
                     }),
                 );
+            }
         }
     }
 

@@ -25,7 +25,6 @@ THE SOFTWARE.
 */
 
 import {
-    BadRequestException,
     CanActivate,
     ExecutionContext,
     ForbiddenException,
@@ -35,9 +34,8 @@ import {
     Logger,
     UnauthorizedException,
 } from "@nestjs/common";
-import { Request } from "express";
 import { firstValueFrom, Observable } from "rxjs";
-import { ClientProxy, RpcException } from "@nestjs/microservices";
+import { ClientProxy } from "@nestjs/microservices";
 import { withNatsTimeout } from "../nats-timeout";
 
 /* The AuthGuard class is a TypeScript class that implements the CanActivate
@@ -74,7 +72,7 @@ export class AuthGuard implements CanActivate {
             this.logger.error("Bearer token not found");
             throw new UnauthorizedException("Bearer token not found");
         }
-        let userId: number = null;
+        let userId: number;
         try {
             userId = await firstValueFrom(
                 this.getUserData(bearerToken).pipe(withNatsTimeout()),

@@ -25,7 +25,7 @@ THE SOFTWARE.
 */
 
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { ClientProxy, RpcException } from '@nestjs/microservices';
+import { ClientProxy } from '@nestjs/microservices';
 
 /* The GithubService class is a TypeScript class that is used to interact with the
 Github API and uses a logger and a NATS client. */

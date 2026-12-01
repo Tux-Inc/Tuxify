@@ -25,7 +25,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-import process from "process";
 import { Module } from "@nestjs/common";
 import { AuthService } from "./auth.service";
 import { JwtModule } from "../jwt/jwt.module";

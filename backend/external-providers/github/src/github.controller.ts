@@ -27,9 +27,9 @@ THE SOFTWARE.
 import { GithubService } from './github.service';
 import { GITHUB_ACTIONS } from './actions/actions.controller';
 import { GITHUB_REACTIONS } from './reactions/reactions.controller';
-import { ActionReaction, ActionReactionService } from '@tuxify/common';
+import { ActionReactionService } from '@tuxify/common';
 import { Controller, Inject, Logger, OnApplicationBootstrap } from '@nestjs/common';
-import { ClientProxy, EventPattern, Payload } from '@nestjs/microservices';
+import { ClientProxy, EventPattern } from '@nestjs/microservices';
 
 /* The GithubController class is responsible for managing available actions and
 reactions for the Github provider and sending heartbeat updates. */

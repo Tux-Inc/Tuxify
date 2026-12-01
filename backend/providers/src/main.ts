@@ -26,7 +26,7 @@ THE SOFTWARE.
 
 import { NestFactory } from '@nestjs/core';
 import { ProvidersModule } from './providers.module';
-import { MicroserviceOptions, Transport } from '@nestjs/microservices';
+import { Transport } from '@nestjs/microservices';
 import { natsConnection } from '@tuxify/common';
 
 /**

@@ -24,7 +24,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-import { lastValueFrom, toArray } from "rxjs";
+import { lastValueFrom } from "rxjs";
 import { FindProviderByAccount, ProviderEntity, ProviderRequestTokens, UserProviderTokens } from "@tuxify/common";
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { ClientProxy, RpcException } from "@nestjs/microservices";

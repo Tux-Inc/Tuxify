@@ -35,7 +35,7 @@ export function loadKey(
         try {
             return decodeKey(inline);
         } catch (error) {
-            throw new Error(`Invalid ${envName}: ${error.message}`);
+            throw new Error(`Invalid ${envName}: ${error.message}`, { cause: error });
         }
     }
 

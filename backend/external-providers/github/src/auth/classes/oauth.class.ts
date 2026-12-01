@@ -29,7 +29,6 @@ import * as process from 'process';
 import { Logger } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { AuthorizationCode } from 'simple-oauth2';
-import { RpcException } from '@nestjs/microservices';
 import { lastValueFrom } from 'rxjs';
 import { AddedProvider, IAuthParams, IClient, IProvider, ProviderEntity, REFRESH_REVOKED, RefreshRevoked, expiresInSeconds } from '@tuxify/common';
 

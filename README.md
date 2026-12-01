@@ -24,6 +24,8 @@ Useful commands from the repository root:
 | `pnpm build` | Build every backend service |
 | `pnpm build:frontend` | Generate the static frontend |
 | `pnpm test` | Run the backend unit tests |
+| `pnpm lint` | Lint the backend and `common` (one ESLint config at the root) |
+| `pnpm format` | Format the backend and `common` with Prettier |
 | `pnpm --filter @tuxify/auth start:dev` | Run one service in watch mode |
 
 ## Tests

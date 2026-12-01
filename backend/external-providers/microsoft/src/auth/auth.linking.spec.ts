@@ -1,4 +1,3 @@
-import { of } from "rxjs";
 import { AuthService } from "./auth.service";
 
 describe("Microsoft provider linking (state from the gateway)", () => {

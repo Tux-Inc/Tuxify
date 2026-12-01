@@ -25,7 +25,6 @@ THE SOFTWARE.
 */
 
 import {
-    Ctx,
     EventPattern,
     MessagePattern,
     Payload,
@@ -33,7 +32,7 @@ import {
 import { Flow } from "./schemas/flow.schema";
 import { FlowsService } from "./flows.service";
 import { GetFlow } from "./events/GetFlow.event";
-import { Controller, Logger } from "@nestjs/common";
+import { Controller } from "@nestjs/common";
 import { FlowActionData } from "./events/FlowActionData.event";
 
 /* The FlowsController class is a TypeScript controller that handles various

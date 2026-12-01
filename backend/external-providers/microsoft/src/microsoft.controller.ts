@@ -28,8 +28,8 @@ import { MicrosoftService } from "./microsoft.service";
 import { MICROSOFT_ACTIONS } from "./actions/actions.controller";
 import { MICROSOFT_REACTIONS } from "./reactions/reactions.controller";
 import { ActionReaction, ActionReactionService } from "@tuxify/common";
-import { Controller, Get, Inject, Logger, OnApplicationBootstrap } from "@nestjs/common";
-import { ClientProxy, EventPattern, Payload } from "@nestjs/microservices";
+import { Controller, Inject, Logger, OnApplicationBootstrap } from "@nestjs/common";
+import { ClientProxy, EventPattern } from "@nestjs/microservices";
 
 /* The MicrosoftController class is a TypeScript controller that handles actions
 and reactions for the Microsoft service. */

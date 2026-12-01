@@ -27,9 +27,9 @@ THE SOFTWARE.
 import { GoogleService } from "./google.service";
 import { GOOGLE_ACTIONS } from "./actions/actions.controller";
 import { GOOGLE_REACTIONS } from "./reactions/reactions.controller";
-import { ActionReaction, ActionReactionService } from "@tuxify/common";
+import { ActionReactionService } from "@tuxify/common";
 import { Controller, Inject, Logger, OnApplicationBootstrap } from "@nestjs/common";
-import { ClientProxy, EventPattern, Payload } from "@nestjs/microservices";
+import { ClientProxy, EventPattern } from "@nestjs/microservices";
 
 /* The GoogleController class is a TypeScript controller that handles actions and
 reactions for the Google service. */
