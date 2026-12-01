@@ -136,7 +136,7 @@ describe("AuthController", () => {
                     password1: password,
                     password2: faker.internet.password(10),
                 }),
-            ).rejects.toThrowError("Passwords do not match");
+            ).rejects.toThrow("Passwords do not match");
         });
 
         it("should create a user and return a message", async () => {
@@ -158,7 +158,7 @@ describe("AuthController", () => {
                     password1: password,
                     password2: password,
                 }),
-            ).rejects.toThrowError("Email already in use");
+            ).rejects.toThrow("Email already in use");
         });
     });
 
@@ -174,7 +174,7 @@ describe("AuthController", () => {
                     },
                     res,
                 ),
-            ).rejects.toThrowError("Invalid token");
+            ).rejects.toThrow("Invalid token");
         });
 
         it("should create json a response if token is valid", async () => {
@@ -203,7 +203,7 @@ describe("AuthController", () => {
                     emailOrUsername: faker.internet.email(),
                     password,
                 }),
-            ).rejects.toThrowError("Invalid credentials");
+            ).rejects.toThrow("Invalid credentials");
         });
 
         it("should throw a invalid credentials if password is wrong", async () => {
@@ -212,7 +212,7 @@ describe("AuthController", () => {
                     emailOrUsername: email,
                     password: faker.internet.password(10),
                 }),
-            ).rejects.toThrowError("Invalid credentials");
+            ).rejects.toThrow("Invalid credentials");
         });
 
         it("should throw a invalid credentials if username is wrong", async () => {
@@ -221,7 +221,7 @@ describe("AuthController", () => {
                     emailOrUsername: "wrong",
                     password,
                 }),
-            ).rejects.toThrowError("Invalid credentials");
+            ).rejects.toThrow("Invalid credentials");
         });
 
         it("should sign in user", async () => {
@@ -247,7 +247,7 @@ describe("AuthController", () => {
                     emailOrUsername: newEmail,
                     password,
                 }),
-            ).rejects.toThrowError(
+            ).rejects.toThrow(
                 "Please confirm your email, a new email has been sent",
             );
         });
@@ -260,14 +260,14 @@ describe("AuthController", () => {
         it("should throw a UnauthorizedException if there is no token", async () => {
             await expect(
                 controller.refreshAccess(req, res),
-            ).rejects.toThrowError("Unauthorized");
+            ).rejects.toThrow("Unauthorized");
         });
 
         it("should throw a UnauthorizedException if the token is invalid", async () => {
             req.setCookie(cookieName, "invalid");
             await expect(
                 controller.refreshAccess(req, res),
-            ).rejects.toThrowError("Invalid token");
+            ).rejects.toThrow("Invalid token");
         });
 
         it("should refresh token", async () => {
@@ -288,14 +288,14 @@ describe("AuthController", () => {
         const res = createResponseMock();
 
         it("should throw a UnauthorizedException if there is no token", async () => {
-            await expect(controller.logout(req, res)).rejects.toThrowError(
+            await expect(controller.logout(req, res)).rejects.toThrow(
                 "Unauthorized",
             );
         });
 
         it("should throw a UnauthorizedException if the token is invalid", async () => {
             req.setCookie(cookieName, "invalid");
-            await expect(controller.logout(req, res)).rejects.toThrowError(
+            await expect(controller.logout(req, res)).rejects.toThrow(
                 "Invalid token",
             );
         });
@@ -342,7 +342,7 @@ describe("AuthController", () => {
                     password1: password,
                     password2: password,
                 }),
-            ).rejects.toThrowError("Invalid token");
+            ).rejects.toThrow("Invalid token");
         });
 
         it("should throw a BadRequestException if the passwords do not match", async () => {
@@ -357,7 +357,7 @@ describe("AuthController", () => {
                     password1: password,
                     password2: faker.internet.password(10),
                 }),
-            ).rejects.toThrowError("Passwords do not match");
+            ).rejects.toThrow("Passwords do not match");
         });
     });
 
@@ -374,7 +374,7 @@ describe("AuthController", () => {
                     password1: faker.internet.password(10),
                     password2: faker.internet.password(10),
                 }),
-            ).rejects.toThrowError("Passwords do not match");
+            ).rejects.toThrow("Passwords do not match");
         });
 
         it("should throw a BadRequestException if the token is invalid", async () => {
@@ -384,7 +384,7 @@ describe("AuthController", () => {
                     password1: password,
                     password2: password,
                 }),
-            ).rejects.toThrowError("Invalid token");
+            ).rejects.toThrow("Invalid token");
         });
 
         it("should reset the password", async () => {
@@ -417,7 +417,7 @@ describe("AuthController", () => {
                     },
                     res,
                 ),
-            ).rejects.toThrowError("Passwords do not match");
+            ).rejects.toThrow("Passwords do not match");
         });
 
         it("should throw a BadRequestException if the old password is wrong", async () => {
@@ -432,7 +432,7 @@ describe("AuthController", () => {
                     },
                     res,
                 ),
-            ).rejects.toThrowError("Wrong password");
+            ).rejects.toThrow("Wrong password");
         });
 
         it("should throw a password if password is the same", async () => {
@@ -447,7 +447,7 @@ describe("AuthController", () => {
                     },
                     res,
                 ),
-            ).rejects.toThrowError("New password must be different");
+            ).rejects.toThrow("New password must be different");
         });
 
         it("should change the password", async () => {

@@ -1,0 +1,21 @@
+// Shared by the backend services. The emitted code stays ES2021: from ES2022 on,
+// class fields use define semantics, which changes how decorated entity and DTO
+// properties are initialised. The ES2023 library typings are fine on Node 24.
+{
+    "compilerOptions": {
+        "module": "commonjs",
+        "target": "ES2021",
+        "lib": ["ES2023"],
+        "declaration": true,
+        "removeComments": true,
+        "sourceMap": true,
+        "incremental": true,
+        "skipLibCheck": true,
+        "experimentalDecorators": true,
+        "emitDecoratorMetadata": true,
+        "allowSyntheticDefaultImports": true,
+        "strict": false,
+        "forceConsistentCasingInFileNames": true,
+        "types": ["node", "jest"]
+    }
+}

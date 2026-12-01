@@ -34,8 +34,8 @@ import { FlowActionData } from "./dtos/flow-action-data.dto";
 import { TodoNotification } from "./dtos/todo-notification.dto";
 import { ReactionsService } from "../reactions/reactions.service";
 import { SubscribeTodoInput } from "./dtos/subscribe-todo-input.dto";
-import { TasksTodoGetInput } from "src/dtos/tasks-todo-get-input.dto";
-import { TasksTodoGetOutput } from "src/dtos/tasks-todo-get-output.dto";
+import { TasksTodoGetInput } from "../dtos/tasks-todo-get-input.dto";
+import { TasksTodoGetOutput } from "../dtos/tasks-todo-get-output.dto";
 import {
     CommonReactionInput,
     signUserState,
@@ -269,7 +269,7 @@ export class ActionsService {
     public async renewSubscriptions(): Promise<number> {
         const notificationPrefix = `${process.env.API_BASE_URL}/providers/microsoft/action/`;
         let renewed = 0;
-        let links: { userId: number; accessToken: string }[] = [];
+        let links: { userId: number; accessToken: string }[];
         try {
             links = await this.tokensService.getAllTokens();
         } catch (error) {

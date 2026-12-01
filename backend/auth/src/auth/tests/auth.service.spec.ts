@@ -149,7 +149,7 @@ describe("AuthService", () => {
                     password1: password,
                     password2: password + "1",
                 }),
-            ).rejects.toThrowError("Passwords do not match");
+            ).rejects.toThrow("Passwords do not match");
         });
     });
 
@@ -182,7 +182,7 @@ describe("AuthService", () => {
                 authService.confirmEmail({
                     confirmationToken: token + "1",
                 }),
-            ).rejects.toThrowError("Invalid token");
+            ).rejects.toThrow("Invalid token");
         });
 
         it("should throw an unauthorized error if token already used", async () => {
@@ -190,7 +190,7 @@ describe("AuthService", () => {
                 authService.confirmEmail({
                     confirmationToken: token,
                 }),
-            ).rejects.toThrowError("Invalid credentials");
+            ).rejects.toThrow("Invalid credentials");
         });
 
         it("should throw a bad request error if user is already confirmed", async () => {
@@ -208,7 +208,7 @@ describe("AuthService", () => {
                 authService.confirmEmail({
                     confirmationToken: newToken,
                 }),
-            ).rejects.toThrowError("Email already confirmed");
+            ).rejects.toThrow("Email already confirmed");
         });
     });
 
@@ -243,7 +243,7 @@ describe("AuthService", () => {
                     emailOrUsername: email,
                     password: password + "1",
                 }),
-            ).rejects.toThrowError("Invalid credentials");
+            ).rejects.toThrow("Invalid credentials");
         });
 
         it("should throw an unauthorized exception if email or username is wrong", async () => {
@@ -252,7 +252,7 @@ describe("AuthService", () => {
                     emailOrUsername: faker.internet.email(),
                     password,
                 }),
-            ).rejects.toThrowError("Invalid credentials");
+            ).rejects.toThrow("Invalid credentials");
         });
 
         it("should throw a bad request exception if the email is malformed", async () => {
@@ -261,7 +261,7 @@ describe("AuthService", () => {
                     emailOrUsername: faker.internet.email() + "&",
                     password,
                 }),
-            ).rejects.toThrowError("Invalid email");
+            ).rejects.toThrow("Invalid email");
         });
 
         it("should throw a bad request exception if the username is malformed", async () => {
@@ -270,7 +270,7 @@ describe("AuthService", () => {
                     emailOrUsername: "username&",
                     password,
                 }),
-            ).rejects.toThrowError("Invalid username");
+            ).rejects.toThrow("Invalid username");
         });
 
         it("should throw an error if the user is not confirmed", async () => {
@@ -286,7 +286,7 @@ describe("AuthService", () => {
                     emailOrUsername: email2,
                     password,
                 }),
-            ).rejects.toThrowError(
+            ).rejects.toThrow(
                 "Please confirm your email, a new email has been sent",
             );
         });
@@ -321,7 +321,7 @@ describe("AuthService", () => {
         it("should throw an error if the token is invalid", async () => {
             await expect(
                 authService.refreshTokenAccess(token + "1"),
-            ).rejects.toThrowError("Invalid token");
+            ).rejects.toThrow("Invalid token");
         });
     });
 
@@ -347,7 +347,7 @@ describe("AuthService", () => {
 
             await expect(
                 authService.refreshTokenAccess(token),
-            ).rejects.toThrowError("Invalid token");
+            ).rejects.toThrow("Invalid token");
         });
     });
 
@@ -396,7 +396,7 @@ describe("AuthService", () => {
                     password1: newPassword,
                     password2: newPassword + "1",
                 }),
-            ).rejects.toThrowError("Passwords do not match");
+            ).rejects.toThrow("Passwords do not match");
         });
 
         it("should reset the password", async () => {
@@ -418,7 +418,7 @@ describe("AuthService", () => {
                     password1: newPassword,
                     password2: newPassword,
                 }),
-            ).rejects.toThrowError("Invalid token");
+            ).rejects.toThrow("Invalid token");
         });
 
         it("should throw an unauthorized exception if token has been used", async () => {
@@ -428,7 +428,7 @@ describe("AuthService", () => {
                     password1: newPassword,
                     password2: newPassword,
                 }),
-            ).rejects.toThrowError("Invalid credentials");
+            ).rejects.toThrow("Invalid credentials");
         });
 
         it("old password should not work", async () => {
@@ -437,7 +437,7 @@ describe("AuthService", () => {
                     emailOrUsername: email,
                     password,
                 }),
-            ).rejects.toThrowError("You changed your password recently");
+            ).rejects.toThrow("You changed your password recently");
         });
     });
 
@@ -450,7 +450,7 @@ describe("AuthService", () => {
                     password2: newPassword2 + "1",
                     password: newPassword,
                 }),
-            ).rejects.toThrowError("Passwords do not match");
+            ).rejects.toThrow("Passwords do not match");
         });
 
         it("should throw an error if the old password is incorrect", async () => {
@@ -460,7 +460,7 @@ describe("AuthService", () => {
                     password2: newPassword2,
                     password: newPassword + "1",
                 }),
-            ).rejects.toThrowError("Wrong password");
+            ).rejects.toThrow("Wrong password");
         });
 
         it("should throw an error if password is the same as the old password", async () => {
@@ -470,7 +470,7 @@ describe("AuthService", () => {
                     password2: newPassword,
                     password: newPassword,
                 }),
-            ).rejects.toThrowError("New password must be different");
+            ).rejects.toThrow("New password must be different");
         });
 
         it("should change the password", async () => {
@@ -492,7 +492,7 @@ describe("AuthService", () => {
                     emailOrUsername: email,
                     password: newPassword,
                 }),
-            ).rejects.toThrowError("You changed your password recently");
+            ).rejects.toThrow("You changed your password recently");
         });
     });
 
