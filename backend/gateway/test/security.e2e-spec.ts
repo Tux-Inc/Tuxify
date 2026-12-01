@@ -6,7 +6,7 @@ process.env.GMAIL_PUSH_TOKEN = "gmail-push-token";
 process.env.PROVIDER_STATE_SECRET = "provider-state-secret";
 process.env.NATS_REQUEST_TIMEOUT_MS = "300";
 
-import * as request from "supertest";
+import request = require("supertest");
 import { NEVER, Observable, of, throwError } from "rxjs";
 import { Test } from "@nestjs/testing";
 import { RpcException } from "@nestjs/microservices";
@@ -39,17 +39,30 @@ class FakeNatsClient {
         }
         if (pattern.startsWith("health.")) {
             const state = this.health[pattern.slice(7)];
-            return state === "silent" ? NEVER : of({ status: state === "down" ? "down" : "up" });
+            return state === "silent"
+                ? NEVER
+                : of({ status: state === "down" ? "down" : "up" });
         }
         this.sent.push({ pattern, data });
         if (this.silent.has(pattern)) return NEVER;
         if (this.stopped.has(pattern)) {
-            return throwError(() => new Error(`Empty response. There are no subscribers listening to that message ("${pattern}")`));
+            return throwError(
+                () =>
+                    new Error(
+                        `Empty response. There are no subscribers listening to that message ("${pattern}")`,
+                    ),
+            );
         }
         if (pattern === "providers.github.remove") {
-            return throwError(() => new RpcException("No github account linked"));
+            return throwError(
+                () => new RpcException("No github account linked"),
+            );
         }
-        return of(pattern === "providers.google.add.callback" ? "https://tuxify.fr/app/services" : { ok: true });
+        return of(
+            pattern === "providers.google.add.callback"
+                ? "https://tuxify.fr/app/services"
+                : { ok: true },
+        );
     }
 
     emit(pattern: string, data: any): Observable<any> {
@@ -78,7 +91,9 @@ describe("Gateway security (e2e)", () => {
 
     beforeAll(async () => {
         nats = new FakeNatsClient();
-        const moduleRef = await Test.createTestingModule({ imports: [GatewayModule] })
+        const moduleRef = await Test.createTestingModule({
+            imports: [GatewayModule],
+        })
             .overrideProvider("NATS_CLIENT")
             .useValue(nats)
             .compile();
@@ -110,7 +125,11 @@ describe("Gateway security (e2e)", () => {
         });
 
         it("rejects a step whose name is an internal NATS subject", async () => {
-            for (const name of ["auth.jwt.verify", "providers.google.getTokens", "provider.google.action.>"]) {
+            for (const name of [
+                "auth.jwt.verify",
+                "providers.google.getTokens",
+                "provider.google.action.>",
+            ]) {
                 await request(app.getHttpServer())
                     .post("/flows")
                     .set(auth)
@@ -124,7 +143,12 @@ describe("Gateway security (e2e)", () => {
             await request(app.getHttpServer())
                 .post("/flows")
                 .set(auth)
-                .send({ name: "f", data: [step("provider.google.reaction.gmail.send", "action")] })
+                .send({
+                    name: "f",
+                    data: [
+                        step("provider.google.reaction.gmail.send", "action"),
+                    ],
+                })
                 .expect(400);
         });
 
@@ -149,25 +173,48 @@ describe("Gateway security (e2e)", () => {
             expect(data.userId).toBe(USER_ID);
             expect(data._id).toBeUndefined();
             expect(data.lastRun).toBeUndefined();
-            expect(data.data[0].service).toEqual({ name: "google", image: "https://example.com/g.svg" });
-            expect(data.data[1].inputs[0]).toEqual({ name: "to", title: "To", value: "a@b.c" });
+            expect(data.data[0].service).toEqual({
+                name: "google",
+                image: "https://example.com/g.svg",
+            });
+            expect(data.data[1].inputs[0]).toEqual({
+                name: "to",
+                title: "To",
+                value: "a@b.c",
+            });
         });
 
         it("updates a flow with the id from the URL and the authenticated user", async () => {
             await request(app.getHttpServer())
                 .put(`/flows/${FLOW_ID}`)
                 .set(auth)
-                .send({ name: "Renamed", _id: "other", userId: 1, enabled: true })
+                .send({
+                    name: "Renamed",
+                    _id: "other",
+                    userId: 1,
+                    enabled: true,
+                })
                 .expect(200);
             expect(nats.sent[0]).toEqual({
                 pattern: "flow.update",
-                data: { name: "Renamed", enabled: true, _id: FLOW_ID, userId: USER_ID },
+                data: {
+                    name: "Renamed",
+                    enabled: true,
+                    _id: FLOW_ID,
+                    userId: USER_ID,
+                },
             });
         });
 
         it("rejects flow ids that are not UUIDs", async () => {
-            await request(app.getHttpServer()).get("/flows/not-a-uuid").set(auth).expect(400);
-            await request(app.getHttpServer()).delete("/flows/1;drop").set(auth).expect(400);
+            await request(app.getHttpServer())
+                .get("/flows/not-a-uuid")
+                .set(auth)
+                .expect(400);
+            await request(app.getHttpServer())
+                .delete("/flows/1;drop")
+                .set(auth)
+                .expect(400);
             expect(nats.sent).toHaveLength(0);
         });
 
@@ -185,7 +232,11 @@ describe("Gateway security (e2e)", () => {
             expect(nats.sent).toEqual([
                 {
                     pattern: "flows.actions",
-                    data: { userId: USER_ID, actionName: "provider.google.action.gmail.receive", data: { subject: "hi" } },
+                    data: {
+                        userId: USER_ID,
+                        actionName: "provider.google.action.gmail.receive",
+                        data: { subject: "hi" },
+                    },
                 },
             ]);
         });
@@ -194,7 +245,10 @@ describe("Gateway security (e2e)", () => {
     describe("providers", () => {
         it("only accepts registered providers in subjects", async () => {
             for (const provider of ["evil", "google.add", "*", "%3E"]) {
-                await request(app.getHttpServer()).get(`/providers/${provider}/add`).set(auth).expect(404);
+                await request(app.getHttpServer())
+                    .get(`/providers/${provider}/add`)
+                    .set(auth)
+                    .expect(404);
             }
             expect(nats.sent).toHaveLength(0);
         });
@@ -202,19 +256,33 @@ describe("Gateway security (e2e)", () => {
 
     describe("provider unlinking", () => {
         it("removes the link of the authenticated user only", async () => {
-            await request(app.getHttpServer()).delete("/providers/google").set(auth).expect(200);
+            await request(app.getHttpServer())
+                .delete("/providers/google")
+                .set(auth)
+                .expect(200);
             expect(nats.sent).toEqual([
-                { pattern: "providers.google.remove", data: { provider: "google", userId: USER_ID } },
+                {
+                    pattern: "providers.google.remove",
+                    data: { provider: "google", userId: USER_ID },
+                },
             ]);
         });
 
         it("answers 404 when no account is linked", async () => {
-            await request(app.getHttpServer()).delete("/providers/github").set(auth).expect(404);
+            await request(app.getHttpServer())
+                .delete("/providers/github")
+                .set(auth)
+                .expect(404);
         });
 
         it("requires authentication and a registered provider", async () => {
-            await request(app.getHttpServer()).delete("/providers/google").expect(401);
-            await request(app.getHttpServer()).delete("/providers/evil").set(auth).expect(404);
+            await request(app.getHttpServer())
+                .delete("/providers/google")
+                .expect(401);
+            await request(app.getHttpServer())
+                .delete("/providers/evil")
+                .set(auth)
+                .expect(404);
             expect(nats.sent).toHaveLength(0);
         });
     });
@@ -222,19 +290,33 @@ describe("Gateway security (e2e)", () => {
     describe("provider linking (OAuth state)", () => {
         const SECRET = "provider-state-secret";
         const linkCookieOf = (res: request.Response): string | undefined =>
-            ([res.headers["set-cookie"]].flat().filter(Boolean) as string[]).find((c) =>
-                c.startsWith("tuxify_link_state="),
-            );
+            (
+                [res.headers["set-cookie"]].flat().filter(Boolean) as string[]
+            ).find((c) => c.startsWith("tuxify_link_state="));
 
         /** Starts a linking as USER_ID and returns the state sent to the provider and the cookie. */
         async function startLinking(provider = "google") {
-            const res = await request(app.getHttpServer()).get(`/providers/${provider}/add`).set(auth).expect(200);
-            const message = nats.sent.find((m) => m.pattern === `providers.${provider}.add`);
+            const res = await request(app.getHttpServer())
+                .get(`/providers/${provider}/add`)
+                .set(auth)
+                .expect(200);
+            const message = nats.sent.find(
+                (m) => m.pattern === `providers.${provider}.add`,
+            );
             const setCookie = linkCookieOf(res);
-            return { state: message?.data.state as string, setCookie, cookie: setCookie?.split(";")[0], message };
+            return {
+                state: message?.data.state as string,
+                setCookie,
+                cookie: setCookie?.split(";")[0],
+                message,
+            };
         }
 
-        const callback = (state: string, cookie?: string, provider = "google") => {
+        const callback = (
+            state: string,
+            cookie?: string,
+            provider = "google",
+        ) => {
             const req = request(app.getHttpServer()).get(
                 `/providers/${provider}/callback?code=abc&state=${encodeURIComponent(state)}`,
             );
@@ -243,7 +325,11 @@ describe("Gateway security (e2e)", () => {
 
         it("creates a signed state for the authenticated user and sets it as an httpOnly cookie", async () => {
             const { state, setCookie, message } = await startLinking();
-            expect(message?.data).toEqual({ provider: "google", userId: USER_ID, state });
+            expect(message?.data).toEqual({
+                provider: "google",
+                userId: USER_ID,
+                state,
+            });
             expect(verifyExpiringUserState(state, SECRET)).toBe(USER_ID);
             expect(setCookie).toMatch(/HttpOnly/i);
             expect(setCookie).toMatch(/SameSite=Lax/i);
@@ -253,11 +339,18 @@ describe("Gateway security (e2e)", () => {
         it("links the account of the user who started it, taken from the verified state", async () => {
             const { state, cookie } = await startLinking();
             nats.sent = [];
-            await callback(state, cookie).expect(302).expect("Location", "https://tuxify.fr/app/services");
+            await callback(state, cookie)
+                .expect(302)
+                .expect("Location", "https://tuxify.fr/app/services");
             expect(nats.sent).toEqual([
                 {
                     pattern: "providers.google.add.callback",
-                    data: { provider: "google", code: "abc", state, userId: USER_ID },
+                    data: {
+                        provider: "google",
+                        code: "abc",
+                        state,
+                        userId: USER_ID,
+                    },
                 },
             ]);
         });
@@ -280,12 +373,24 @@ describe("Gateway security (e2e)", () => {
 
         it("rejects forged, tampered or expired states even with a matching cookie", async () => {
             const forged = "deadbeef-42";
-            const [, exp, nonce, signature] = signExpiringUserState(USER_ID, SECRET, 600).split(".");
+            const [, exp, nonce, signature] = signExpiringUserState(
+                USER_ID,
+                SECRET,
+                600,
+            ).split(".");
             const tampered = `666.${exp}.${nonce}.${signature}`;
-            const expired = signExpiringUserState(USER_ID, SECRET, 600, Date.now() - 3600_000);
+            const expired = signExpiringUserState(
+                USER_ID,
+                SECRET,
+                600,
+                Date.now() - 3600_000,
+            );
             const otherSecret = signExpiringUserState(USER_ID, "other", 600);
             for (const state of [forged, tampered, expired, otherSecret]) {
-                await callback(state, `tuxify_link_state=${encodeURIComponent(state)}`).expect(403);
+                await callback(
+                    state,
+                    `tuxify_link_state=${encodeURIComponent(state)}`,
+                ).expect(403);
             }
             expect(nats.sent).toHaveLength(0);
         });
@@ -293,7 +398,10 @@ describe("Gateway security (e2e)", () => {
         it("refuses to start a linking when PROVIDER_STATE_SECRET is not set", async () => {
             delete process.env.PROVIDER_STATE_SECRET;
             try {
-                await request(app.getHttpServer()).get("/providers/google/add").set(auth).expect(503);
+                await request(app.getHttpServer())
+                    .get("/providers/google/add")
+                    .set(auth)
+                    .expect(503);
                 expect(nats.sent).toHaveLength(0);
             } finally {
                 process.env.PROVIDER_STATE_SECRET = SECRET;
@@ -304,37 +412,57 @@ describe("Gateway security (e2e)", () => {
             const res = await request(app.getHttpServer())
                 .get("/providers/infos")
                 .set("Origin", "http://localhost:8080");
-            expect(res.headers["access-control-allow-credentials"]).toBe("true");
+            expect(res.headers["access-control-allow-credentials"]).toBe(
+                "true",
+            );
         });
     });
 
     describe("webhooks", () => {
         it("rejects unknown webhooks", async () => {
-            for (const path of ["github/action/issue.create", "google/action/gmail.>", "microsoft/action/outlook.x", "evil/action/x"]) {
-                await request(app.getHttpServer()).post(`/providers/${path}`).send({}).expect(404);
+            for (const path of [
+                "github/action/issue.create",
+                "google/action/gmail.>",
+                "microsoft/action/outlook.x",
+                "evil/action/x",
+            ]) {
+                await request(app.getHttpServer())
+                    .post(`/providers/${path}`)
+                    .send({})
+                    .expect(404);
             }
             expect(nats.emitted).toHaveLength(0);
         });
 
         it("authenticates Gmail push notifications with GMAIL_PUSH_TOKEN", async () => {
-            await request(app.getHttpServer()).post("/providers/google/action/gmail.receive").send({}).expect(401);
+            await request(app.getHttpServer())
+                .post("/providers/google/action/gmail.receive")
+                .send({})
+                .expect(401);
             await request(app.getHttpServer())
                 .post("/providers/google/action/gmail.receive?token=wrong")
                 .send({})
                 .expect(401);
             expect(nats.emitted).toHaveLength(0);
             await request(app.getHttpServer())
-                .post("/providers/google/action/gmail.receive?token=gmail-push-token")
+                .post(
+                    "/providers/google/action/gmail.receive?token=gmail-push-token",
+                )
                 .send({ message: { data: "e30=" } })
                 .expect(202);
             expect(nats.emitted).toEqual([
-                { pattern: "provider.google.action.gmail.receive", data: { message: { data: "e30=" } } },
+                {
+                    pattern: "provider.google.action.gmail.receive",
+                    data: { message: { data: "e30=" } },
+                },
             ]);
         });
 
         it("answers the Microsoft Graph validation handshake without forwarding it", async () => {
             const res = await request(app.getHttpServer())
-                .post("/providers/microsoft/action/outlook?validationToken=Validation%3A%20abc")
+                .post(
+                    "/providers/microsoft/action/outlook?validationToken=Validation%3A%20abc",
+                )
                 .expect(200);
             expect(res.text).toBe("Validation: abc");
             expect(res.headers["content-type"]).toMatch(/^text\/plain/);
@@ -347,24 +475,38 @@ describe("Gateway security (e2e)", () => {
                 .send({ value: [{ clientState: "x" }] })
                 .expect(202);
             expect(nats.emitted).toEqual([
-                { pattern: "provider.microsoft.action.todo", data: { value: [{ clientState: "x" }] } },
+                {
+                    pattern: "provider.microsoft.action.todo",
+                    data: { value: [{ clientState: "x" }] },
+                },
             ]);
         });
     });
 
     describe("health and timeouts", () => {
         it("GET /health is 200 when every service answers up", async () => {
-            const res = await request(app.getHttpServer()).get("/health").expect(200);
+            const res = await request(app.getHttpServer())
+                .get("/health")
+                .expect(200);
             expect(res.body.status).toBe("up");
-            expect(Object.keys(res.body.services).sort()).toEqual(
-                ["auth", "flows", "gateway", "github", "google", "mailer", "microsoft", "providers"],
-            );
+            expect(Object.keys(res.body.services).sort()).toEqual([
+                "auth",
+                "flows",
+                "gateway",
+                "github",
+                "google",
+                "mailer",
+                "microsoft",
+                "providers",
+            ]);
         });
 
         it("GET /health is 503 with the details when a service is down or silent", async () => {
             nats.health = { flows: "down", mailer: "silent" };
             const started = Date.now();
-            const res = await request(app.getHttpServer()).get("/health").expect(503);
+            const res = await request(app.getHttpServer())
+                .get("/health")
+                .expect(503);
             expect(res.body.status).toBe("down");
             expect(res.body.services.flows.status).toBe("down");
             expect(res.body.services.mailer.status).toBe("down");
@@ -374,18 +516,26 @@ describe("Gateway security (e2e)", () => {
 
         it("answers 503 when no service listens (service stopped)", async () => {
             nats.stopped.add("flows.get");
-            await request(app.getHttpServer()).get("/flows").set(auth).expect(503);
+            await request(app.getHttpServer())
+                .get("/flows")
+                .set(auth)
+                .expect(503);
         });
 
         it("answers 504 instead of hanging when a service does not answer", async () => {
             nats.silent.add("flows.get");
-            await request(app.getHttpServer()).get("/flows").set(auth).expect(504);
+            await request(app.getHttpServer())
+                .get("/flows")
+                .set(auth)
+                .expect(504);
         });
     });
 
     describe("HTTP hardening", () => {
         it("sets security headers", async () => {
-            const res = await request(app.getHttpServer()).get("/providers/infos").expect(200);
+            const res = await request(app.getHttpServer())
+                .get("/providers/infos")
+                .expect(200);
             expect(res.headers["x-content-type-options"]).toBe("nosniff");
             expect(res.headers["x-powered-by"]).toBeUndefined();
         });
@@ -394,11 +544,15 @@ describe("Gateway security (e2e)", () => {
             const allowed = await request(app.getHttpServer())
                 .get("/providers/infos")
                 .set("Origin", "http://localhost:8080");
-            expect(allowed.headers["access-control-allow-origin"]).toBe("http://localhost:8080");
+            expect(allowed.headers["access-control-allow-origin"]).toBe(
+                "http://localhost:8080",
+            );
             const denied = await request(app.getHttpServer())
                 .get("/providers/infos")
                 .set("Origin", "https://evil.example");
-            expect(denied.headers["access-control-allow-origin"]).toBeUndefined();
+            expect(
+                denied.headers["access-control-allow-origin"],
+            ).toBeUndefined();
         });
     });
 });

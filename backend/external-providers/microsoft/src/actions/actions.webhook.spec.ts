@@ -14,7 +14,10 @@ describe("ActionsService webhooks (signed clientState)", () => {
         emitted = [];
         getEmail.mockClear();
         getTask.mockClear();
-        const nats = { emit: (pattern: string, data: any) => emitted.push({ pattern, data }) };
+        const nats = {
+            emit: (pattern: string, data: any) =>
+                emitted.push({ pattern, data }),
+        };
         service = new ActionsService(
             nats as any,
             { getEmail, getTask } as any,
@@ -29,17 +32,29 @@ describe("ActionsService webhooks (signed clientState)", () => {
 
     it("triggers the flows of the user carried by a valid clientState", async () => {
         await service.receiveEmail(outlook(signUserState(7, secret)) as any);
-        expect(getEmail).toHaveBeenCalledWith({ userId: 7, input: { messageId: "msg-1" } });
+        expect(getEmail).toHaveBeenCalledWith({
+            userId: 7,
+            input: { messageId: "msg-1" },
+        });
         expect(emitted).toEqual([
             {
                 pattern: "flows.actions",
-                data: { userId: 7, actionName: "provider.microsoft.action.outlook", data: { subject: "Hello" } },
+                data: {
+                    userId: 7,
+                    actionName: "provider.microsoft.action.outlook",
+                    data: { subject: "Hello" },
+                },
             },
         ]);
     });
 
     it("ignores forged clientStates, including the old <random>.<userId> format", async () => {
-        for (const state of ["deadbeef.7", signUserState(7, "other-secret"), "", "7"]) {
+        for (const state of [
+            "deadbeef.7",
+            signUserState(7, "other-secret"),
+            "",
+            "7",
+        ]) {
             await service.receiveEmail(outlook(state) as any);
         }
         expect(getEmail).not.toHaveBeenCalled();
@@ -57,8 +72,16 @@ describe("ActionsService webhooks (signed clientState)", () => {
         await service.receiveTodo({
             value: [
                 // Graph always sends the resource path of the task
-                { clientState: "forged.3", resource: "Users/u/todo/lists/l0/tasks/t0", resourceData: { id: "t0" } },
-                { clientState: signUserState(3, secret), resource: "Users/u/todo/lists/l1/tasks/t1", resourceData: { id: "t1" } },
+                {
+                    clientState: "forged.3",
+                    resource: "Users/u/todo/lists/l0/tasks/t0",
+                    resourceData: { id: "t0" },
+                },
+                {
+                    clientState: signUserState(3, secret),
+                    resource: "Users/u/todo/lists/l1/tasks/t1",
+                    resourceData: { id: "t1" },
+                },
             ],
         } as any);
         expect(getTask).toHaveBeenCalledTimes(1);

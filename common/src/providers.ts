@@ -98,11 +98,20 @@ export interface RefreshRevoked {
 export const REFRESH_REVOKED: RefreshRevoked = { revoked: true };
 
 export function isRefreshRevoked(value: unknown): value is RefreshRevoked {
-    return typeof value === "object" && value !== null && (value as RefreshRevoked).revoked === true;
+    return (
+        typeof value === "object" &&
+        value !== null &&
+        (value as RefreshRevoked).revoked === true
+    );
 }
 
 /** ISO date in `seconds` seconds, or null when the provider gave no lifetime. */
-export function expiresInSeconds(seconds: unknown, now: number = Date.now()): string | null {
+export function expiresInSeconds(
+    seconds: unknown,
+    now: number = Date.now(),
+): string | null {
     const value = Number(seconds);
-    return Number.isFinite(value) && value > 0 ? new Date(now + value * 1000).toISOString() : null;
+    return Number.isFinite(value) && value > 0
+        ? new Date(now + value * 1000).toISOString()
+        : null;
 }

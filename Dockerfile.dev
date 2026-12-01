@@ -11,7 +11,7 @@ RUN apt-get update \
 RUN npm install -g pnpm@12.17.0
 WORKDIR /repo
 
-COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json tsconfig.base.json ./
 COPY common/package.json common/
 COPY frontend/package.json frontend/
 COPY backend/auth/package.json backend/auth/

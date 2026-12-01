@@ -88,9 +88,7 @@ export class ActionsController {
      * recipient, subject, and body.
      * @returns a Promise that resolves to void.
      */
-    async receiveEmail(
-        @Payload() data: PubsubPushBody,
-    ): Promise<void> {
+    async receiveEmail(@Payload() data: PubsubPushBody): Promise<void> {
         return await this.actionsService.receiveEmail(data);
     }
 }

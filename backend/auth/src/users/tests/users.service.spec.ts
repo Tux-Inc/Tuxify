@@ -117,7 +117,7 @@ describe("UsersService", () => {
                     faker.name.firstName(),
                     faker.internet.password(8),
                 ),
-            ).rejects.toThrowError("Email already in use");
+            ).rejects.toThrow("Email already in use");
         });
 
         it("should create a user with a different username", async () => {
@@ -159,7 +159,7 @@ describe("UsersService", () => {
             });
 
             it("should throw a not found exception", async () => {
-                await expect(service.findOneById(4)).rejects.toThrowError(
+                await expect(service.findOneById(4)).rejects.toThrow(
                     "User not found",
                 );
             });
@@ -176,13 +176,13 @@ describe("UsersService", () => {
             it("should throw a not found exception", async () => {
                 await expect(
                     service.findOneByUsername("not-found"),
-                ).rejects.toThrowError("User not found");
+                ).rejects.toThrow("User not found");
             });
 
             it("should throw an unauthorized exception", async () => {
                 await expect(
                     service.findOneByUsername("not-found", true),
-                ).rejects.toThrowError("Invalid credentials");
+                ).rejects.toThrow("Invalid credentials");
             });
         });
 
@@ -195,7 +195,7 @@ describe("UsersService", () => {
             it("should throw an unauthorized exception", async () => {
                 await expect(
                     service.findOneByEmail("not-found"),
-                ).rejects.toThrowError("Invalid credentials");
+                ).rejects.toThrow("Invalid credentials");
             });
 
             it("should return null if not found", async () => {
@@ -213,7 +213,7 @@ describe("UsersService", () => {
             it("should throw an unauthorized exception", async () => {
                 await expect(
                     service.findOneByCredentials(1, 1),
-                ).rejects.toThrowError("Invalid credentials");
+                ).rejects.toThrow("Invalid credentials");
             });
         });
     });
@@ -231,7 +231,7 @@ describe("UsersService", () => {
             it("should throw a conflict exception", async () => {
                 await expect(
                     service.update(2, { username: "new-username" }),
-                ).rejects.toThrowError("Username already in use");
+                ).rejects.toThrow("Username already in use");
             });
         });
 
@@ -242,7 +242,7 @@ describe("UsersService", () => {
                         email: faker.internet.email(),
                         password: password + "1",
                     }),
-                ).rejects.toThrowError("Wrong password");
+                ).rejects.toThrow("Wrong password");
             });
 
             it("should update a user email", async () => {
@@ -258,7 +258,7 @@ describe("UsersService", () => {
             it("should throw a conflict exception", async () => {
                 await expect(
                     service.updateEmail(1, { email: email2, password }),
-                ).rejects.toThrowError("Email already in use");
+                ).rejects.toThrow("Email already in use");
             });
         });
 
@@ -279,7 +279,7 @@ describe("UsersService", () => {
             it("should throw a bad request exception if the new password is the same", async () => {
                 await expect(
                     service.updatePassword(1, newPassword, newPassword),
-                ).rejects.toThrowError("New password must be different");
+                ).rejects.toThrow("New password must be different");
             });
 
             it("should throw a bad request exception if the password is wrong", async () => {
@@ -289,7 +289,7 @@ describe("UsersService", () => {
                         "wrong-password",
                         faker.internet.password(8),
                     ),
-                ).rejects.toThrowError("Wrong password");
+                ).rejects.toThrow("Wrong password");
             });
 
             it("should reset a user password", async () => {
@@ -302,7 +302,7 @@ describe("UsersService", () => {
             it("should throw an unauthorized exception", async () => {
                 await expect(
                     service.resetPassword(1, 0, faker.internet.password(8)),
-                ).rejects.toThrowError("Invalid credentials");
+                ).rejects.toThrow("Invalid credentials");
             });
 
             it("should add a local provider if you have an external provider", async () => {
@@ -322,12 +322,12 @@ describe("UsersService", () => {
         it("should throw an error if password is wrong", async () => {
             await expect(
                 service.delete(1, { password: password + "1" }),
-            ).rejects.toThrowError("Wrong password");
+            ).rejects.toThrow("Wrong password");
         });
 
         it("should delete a user", async () => {
             await service.delete(1, { password });
-            await expect(service.findOneById(1)).rejects.toThrowError(
+            await expect(service.findOneById(1)).rejects.toThrow(
                 "User not found",
             );
         });

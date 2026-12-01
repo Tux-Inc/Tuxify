@@ -4,14 +4,19 @@
 import fastifyCookie from "@fastify/cookie";
 import { Test } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
-import { FastifyAdapter, NestFastifyApplication } from "@nestjs/platform-fastify";
+import {
+    FastifyAdapter,
+    NestFastifyApplication,
+} from "@nestjs/platform-fastify";
 import { Oauth2Controller } from "../oauth2.controller";
 import { Oauth2Service } from "../oauth2.service";
 
 const COOKIE_SECRET = "cookie-secret-for-tests";
 
 /** The oauth_state Set-Cookie header of a response, if any. */
-const stateCookieOf = (res: { headers: Record<string, unknown> }): string | undefined =>
+const stateCookieOf = (res: {
+    headers: Record<string, unknown>;
+}): string | undefined =>
     ([res.headers["set-cookie"]].flat().filter(Boolean) as string[]).find((c) =>
         c.startsWith("oauth_state="),
     );
@@ -43,10 +48,15 @@ describe("OAuth login state", () => {
             controllers: [Oauth2Controller],
             providers: [
                 { provide: Oauth2Service, useValue: oauth2Service },
-                { provide: ConfigService, useValue: { get: (key: string) => config[key] ?? null } },
+                {
+                    provide: ConfigService,
+                    useValue: { get: (key: string) => config[key] ?? null },
+                },
             ],
         }).compile();
-        app = moduleRef.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
+        app = moduleRef.createNestApplication<NestFastifyApplication>(
+            new FastifyAdapter(),
+        );
         await app.register(fastifyCookie as any, { secret: COOKIE_SECRET });
         await app.init();
         await app.getHttpAdapter().getInstance().ready();
@@ -60,9 +70,14 @@ describe("OAuth login state", () => {
 
     /** Starts a login and returns the state sent to the provider and the cookie set. */
     async function start(provider = "google") {
-        const res = await app.inject({ method: "GET", url: `/api/auth/ext/${provider}` });
+        const res = await app.inject({
+            method: "GET",
+            url: `/api/auth/ext/${provider}`,
+        });
         expect(res.statusCode).toBe(307);
-        const state = new URL(res.headers.location as string).searchParams.get("state");
+        const state = new URL(res.headers.location as string).searchParams.get(
+            "state",
+        );
         const setCookie = stateCookieOf(res);
         return { state, setCookie, cookie: setCookie?.split(";")[0] };
     }
@@ -97,7 +112,9 @@ describe("OAuth login state", () => {
         // no token in the URL any more (step 2c): the refresh token is in an httpOnly cookie
         expect(res.statusCode).toBe(302);
         expect(res.headers.location).toBe("http://localhost:8080/oauth");
-        const refresh = ([res.headers["set-cookie"]].flat().filter(Boolean) as string[]).find((c) => c.startsWith("rf="));
+        const refresh = (
+            [res.headers["set-cookie"]].flat().filter(Boolean) as string[]
+        ).find((c) => c.startsWith("rf="));
         expect(refresh).toMatch(/HttpOnly/i);
         expect(refresh).toMatch(/SameSite=Strict/i);
         expect(refresh).toMatch(/^rf=refresh-token\.[^;]+;/); // value + signature
@@ -121,7 +138,9 @@ describe("OAuth login state", () => {
 
     it("rejects a cookie that was not signed by the server", async () => {
         const { state } = await start();
-        expect((await callback(state, `oauth_state=${state}`)).statusCode).toBe(401);
+        expect((await callback(state, `oauth_state=${state}`)).statusCode).toBe(
+            401,
+        );
         expect(getUserData).not.toHaveBeenCalled();
     });
 });

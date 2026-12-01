@@ -1,7 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes } from "crypto";
-import { decryptSecret, encryptSecret, parseEncryptionKey } from "./token-cipher";
+import {
+    decryptSecret,
+    encryptSecret,
+    parseEncryptionKey,
+} from "./token-cipher";
 
 const key = randomBytes(32);
 
@@ -23,7 +27,14 @@ test("a value encrypted with another key, altered, or in clear is rejected", () 
     const parts = encrypted.split(".");
     const flipped = Buffer.from(parts[3], "base64url");
     flipped[0] ^= 1;
-    assert.throws(() => decryptSecret([parts[0], parts[1], parts[2], flipped.toString("base64url")].join("."), key));
+    assert.throws(() =>
+        decryptSecret(
+            [parts[0], parts[1], parts[2], flipped.toString("base64url")].join(
+                ".",
+            ),
+            key,
+        ),
+    );
     assert.throws(() => decryptSecret("plain-access-token", key));
 });
 
@@ -31,5 +42,8 @@ test("the key must be 32 bytes, base64-encoded", () => {
     assert.equal(parseEncryptionKey(key.toString("base64")).length, 32);
     assert.throws(() => parseEncryptionKey(undefined), /not set/);
     assert.throws(() => parseEncryptionKey(""), /not set/);
-    assert.throws(() => parseEncryptionKey(randomBytes(16).toString("base64")), /32 bytes/);
+    assert.throws(
+        () => parseEncryptionKey(randomBytes(16).toString("base64")),
+        /32 bytes/,
+    );
 });

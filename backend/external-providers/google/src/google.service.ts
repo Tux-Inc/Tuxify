@@ -25,7 +25,7 @@ THE SOFTWARE.
 */
 
 import { Inject, Injectable, Logger } from "@nestjs/common";
-import { ClientProxy, RpcException } from "@nestjs/microservices";
+import { ClientProxy } from "@nestjs/microservices";
 
 /* The GoogleService class is a TypeScript class that is decorated with the
 @Injectable() decorator and has a constructor that injects a NATS client. */

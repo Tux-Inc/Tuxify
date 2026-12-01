@@ -14,7 +14,9 @@ function decodeKey(value: string): string {
     }
     const decoded = Buffer.from(trimmed, "base64").toString("utf-8").trim();
     if (!decoded.startsWith(PEM_HEADER)) {
-        throw new Error("value is neither a PEM key nor a base64-encoded PEM key");
+        throw new Error(
+            "value is neither a PEM key nor a base64-encoded PEM key",
+        );
     }
     return decoded;
 }
@@ -35,7 +37,9 @@ export function loadKey(
         try {
             return decodeKey(inline);
         } catch (error) {
-            throw new Error(`Invalid ${envName}: ${error.message}`);
+            throw new Error(`Invalid ${envName}: ${error.message}`, {
+                cause: error,
+            });
         }
     }
 

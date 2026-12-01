@@ -392,7 +392,9 @@ export class Oauth2Controller {
         res.clearCookie(Oauth2Controller.STATE_COOKIE, {
             path: Oauth2Controller.statePath(provider),
         });
-        const cookie = raw ? req.unsignCookie(raw) : { valid: false, value: null };
+        const cookie = raw
+            ? req.unsignCookie(raw)
+            : { valid: false, value: null };
         if (!cookie.valid || !safeEqual(cookie.value, state)) {
             throw new UnauthorizedException("Invalid OAuth state");
         }

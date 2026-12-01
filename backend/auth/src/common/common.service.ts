@@ -210,7 +210,7 @@ export class CommonService {
         return slugify(str, {
             lower: true,
             replacement: ".",
-            remove: /['_\.\-]/g,
+            remove: /['_.-]/g,
         });
     }
 

@@ -10,8 +10,19 @@
   "scripts": {
     "build": "pnpm -r --filter @tuxify/common --filter \"./backend/**\" build",
     "build:frontend": "pnpm --filter @tuxify/frontend generate",
-    "lint": "pnpm -r --parallel --filter \"./backend/**\" lint",
+    "lint": "eslint backend common",
     "test": "pnpm -r --filter @tuxify/common --filter \"./backend/**\" test",
-    "test:e2e": "pnpm --filter @tuxify/gateway --filter @tuxify/auth test:e2e"
+    "test:e2e": "pnpm --filter @tuxify/gateway --filter @tuxify/auth test:e2e",
+    "format": "prettier --write \"{backend,common}/**/*.ts\"",
+    "format:check": "prettier --check \"{backend,common}/**/*.ts\""
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.1",
+    "typescript": "catalog:",
+    "typescript-eslint": "^8.74.0"
   }
 }

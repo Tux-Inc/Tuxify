@@ -29,7 +29,7 @@ THE SOFTWARE.
 structure of an object. In this case, the `IssueOutput` interface has three
 properties: */
 export interface IssueOutput {
-  id: number;
-  issue_number: number;
-  html_url: string;
+    id: number;
+    issue_number: number;
+    html_url: string;
 }

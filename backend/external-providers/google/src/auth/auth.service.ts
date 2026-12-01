@@ -28,8 +28,14 @@ import { HttpService } from "@nestjs/axios";
 import { OAuthClass } from "./classes/oauth.class";
 import { Injectable, Logger } from "@nestjs/common";
 import { RpcException } from "@nestjs/microservices";
-import { AddProvider, AddProviderCallback, AddedProvider, IClient, ProviderEntity, RefreshRevoked } from "@tuxify/common";
-
+import {
+    AddProvider,
+    AddProviderCallback,
+    AddedProvider,
+    IClient,
+    ProviderEntity,
+    RefreshRevoked,
+} from "@tuxify/common";
 
 @Injectable()
 export class AuthService {
@@ -53,8 +59,13 @@ export class AuthService {
         if (!code || !Number.isSafeInteger(userId)) {
             throw new RpcException("Invalid Google callback");
         }
-        const tokensUser: AddedProvider = await this.oauth().getToken(code, userId);
-        this.logger.log(`Tokens received from Google for user ${tokensUser.userId}`);
+        const tokensUser: AddedProvider = await this.oauth().getToken(
+            code,
+            userId,
+        );
+        this.logger.log(
+            `Tokens received from Google for user ${tokensUser.userId}`,
+        );
         return tokensUser;
     }
 
@@ -70,6 +81,10 @@ export class AuthService {
             id: process.env.GOOGLE_CLIENT_ID,
             secret: process.env.GOOGLE_CLIENT_SECRET,
         };
-        return new OAuthClass(client, process.env.API_BASE_URL, this.httpService);
+        return new OAuthClass(
+            client,
+            process.env.API_BASE_URL,
+            this.httpService,
+        );
     }
 }

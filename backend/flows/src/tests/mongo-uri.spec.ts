@@ -17,10 +17,14 @@ describe("mongoUri", () => {
     });
 
     it("can authenticate against the admin database", () => {
-        expect(mongoUri({ ...env, NESTSV_FLOWS_MONGO_AUTH_SOURCE: "admin" })).toMatch(/\/tuxify\?authSource=admin$/);
+        expect(
+            mongoUri({ ...env, NESTSV_FLOWS_MONGO_AUTH_SOURCE: "admin" }),
+        ).toMatch(/\/tuxify\?authSource=admin$/);
     });
 
     it("works without credentials (local database)", () => {
-        expect(mongoUri({ NESTSV_FLOWS_MONGO_DB: "flows" })).toBe("mongodb://localhost:27017/flows?authSource=flows");
+        expect(mongoUri({ NESTSV_FLOWS_MONGO_DB: "flows" })).toBe(
+            "mongodb://localhost:27017/flows?authSource=flows",
+        );
     });
 });

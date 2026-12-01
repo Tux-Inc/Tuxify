@@ -27,7 +27,6 @@ THE SOFTWARE.
 
 import { join } from "path";
 import { loadKey } from "./utils/load-key.util";
-import { Injectable } from "@nestjs/common";
 import { LoadStrategy } from "@mikro-orm/core";
 import { IConfig } from "./interfaces/config.interface";
 import { isUndefined } from "../common/utils/validation.util";
@@ -44,7 +43,7 @@ import { defineConfig as definePGConfig } from "@mikro-orm/postgresql";
  * a dev dependency, loaded only here so that production images never need it.
  */
 function sqliteTestConfig(options: Record<string, unknown>) {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { defineConfig } = require("@mikro-orm/sqlite");
     return defineConfig({ ...options, dbName: ":memory:" });
 }

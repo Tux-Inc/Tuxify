@@ -1,4 +1,8 @@
-import { signExpiringUserState, safeEqual, verifyExpiringUserState } from "@tuxify/common";
+import {
+    signExpiringUserState,
+    safeEqual,
+    verifyExpiringUserState,
+} from "@tuxify/common";
 
 /**
  * OAuth `state` of provider linking.
@@ -25,7 +29,10 @@ export function callbackPath(provider: string): string {
 }
 
 /** Reads one cookie from a raw Cookie header. */
-export function readCookie(header: string | undefined, name: string): string | undefined {
+export function readCookie(
+    header: string | undefined,
+    name: string,
+): string | undefined {
     for (const part of (header ?? "").split(";")) {
         const index = part.indexOf("=");
         if (index > 0 && part.slice(0, index).trim() === name) {
@@ -40,7 +47,10 @@ export function readCookie(header: string | undefined, name: string): string | u
 }
 
 /** Returns the user id when `state` is validly signed, unexpired and equal to the cookie. */
-export function checkLinkState(state: unknown, cookie: string | undefined): number | null {
+export function checkLinkState(
+    state: unknown,
+    cookie: string | undefined,
+): number | null {
     if (typeof state !== "string" || !safeEqual(state, cookie)) return null;
     return verifyExpiringUserState(state, secret());
 }

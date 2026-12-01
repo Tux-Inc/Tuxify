@@ -1,6 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isProviderName, isProviderStepName, isWebhookScope } from "./providers-registry";
+import {
+    isProviderName,
+    isProviderStepName,
+    isWebhookScope,
+} from "./providers-registry";
 
 test("known provider step names are accepted", () => {
     for (const name of [
@@ -8,7 +12,8 @@ test("known provider step names are accepted", () => {
         "provider.github.reaction.issue.comment.reaction.create",
         "provider.microsoft.reaction.tasks.list.create",
         "provider.microsoft.action.outlook",
-    ]) assert.equal(isProviderStepName(name), true, name);
+    ])
+        assert.equal(isProviderStepName(name), true, name);
 });
 
 test("internal or malformed subjects are rejected", () => {
@@ -25,12 +30,19 @@ test("internal or malformed subjects are rejected", () => {
         "provider.google.action.gmail..receive",
         "",
         42,
-    ]) assert.equal(isProviderStepName(name), false, String(name));
+    ])
+        assert.equal(isProviderStepName(name), false, String(name));
 });
 
 test("the step type must match the subject", () => {
-    assert.equal(isProviderStepName("provider.google.reaction.gmail.send", "reaction"), true);
-    assert.equal(isProviderStepName("provider.google.reaction.gmail.send", "action"), false);
+    assert.equal(
+        isProviderStepName("provider.google.reaction.gmail.send", "reaction"),
+        true,
+    );
+    assert.equal(
+        isProviderStepName("provider.google.reaction.gmail.send", "action"),
+        false,
+    );
 });
 
 test("provider names and webhook scopes are whitelisted", () => {

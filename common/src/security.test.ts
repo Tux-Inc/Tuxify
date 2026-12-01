@@ -13,7 +13,10 @@ const secret = "test-secret";
 test("a signed state gives back its user id", () => {
     const state = signUserState(42, secret);
     assert.equal(verifyUserState(state, secret), 42);
-    assert.ok(state.length < 128, "Microsoft Graph limits clientState to 128 characters");
+    assert.ok(
+        state.length < 128,
+        "Microsoft Graph limits clientState to 128 characters",
+    );
 });
 
 test("two states for the same user differ", () => {
@@ -57,10 +60,35 @@ test("an expiring state gives back its user id until it expires", () => {
 
 test("an expiring state cannot be tampered with", () => {
     const now = 1_700_000_000_000;
-    const [id, exp, nonce, signature] = signExpiringUserState(7, secret, 600, now).split(".");
-    assert.equal(verifyExpiringUserState(`8.${exp}.${nonce}.${signature}`, secret, now), null);
-    assert.equal(verifyExpiringUserState(`${id}.${Number(exp) + 3600}.${nonce}.${signature}`, secret, now), null);
-    assert.equal(verifyExpiringUserState(signExpiringUserState(7, "other", 600, now), secret, now), null);
-    assert.equal(verifyExpiringUserState(signUserState(7, secret), secret, now), null);
+    const [id, exp, nonce, signature] = signExpiringUserState(
+        7,
+        secret,
+        600,
+        now,
+    ).split(".");
+    assert.equal(
+        verifyExpiringUserState(`8.${exp}.${nonce}.${signature}`, secret, now),
+        null,
+    );
+    assert.equal(
+        verifyExpiringUserState(
+            `${id}.${Number(exp) + 3600}.${nonce}.${signature}`,
+            secret,
+            now,
+        ),
+        null,
+    );
+    assert.equal(
+        verifyExpiringUserState(
+            signExpiringUserState(7, "other", 600, now),
+            secret,
+            now,
+        ),
+        null,
+    );
+    assert.equal(
+        verifyExpiringUserState(signUserState(7, secret), secret, now),
+        null,
+    );
     assert.equal(verifyExpiringUserState("7-abcdef", secret, now), null);
 });

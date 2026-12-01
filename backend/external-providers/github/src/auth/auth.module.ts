@@ -24,28 +24,28 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-import { Module } from '@nestjs/common';
-import { HttpModule } from '@nestjs/axios';
-import { AuthService } from './auth.service';
-import { AuthController } from './auth.controller';
-import { ClientsModule, Transport } from '@nestjs/microservices';
-import { natsConnection } from '@tuxify/common';
+import { Module } from "@nestjs/common";
+import { HttpModule } from "@nestjs/axios";
+import { AuthService } from "./auth.service";
+import { AuthController } from "./auth.controller";
+import { ClientsModule, Transport } from "@nestjs/microservices";
+import { natsConnection } from "@tuxify/common";
 
 @Module({
-  imports: [
-    ClientsModule.register([
-      {
-        name: 'NATS_CLIENT',
-        transport: Transport.NATS,
-        options: {
-          ...natsConnection(),
-        },
-      },
-    ]),
-    HttpModule,
-  ],
-  providers: [AuthService],
-  controllers: [AuthController],
+    imports: [
+        ClientsModule.register([
+            {
+                name: "NATS_CLIENT",
+                transport: Transport.NATS,
+                options: {
+                    ...natsConnection(),
+                },
+            },
+        ]),
+        HttpModule,
+    ],
+    providers: [AuthService],
+    controllers: [AuthController],
 })
 /* The AuthModule class is exported as a module in TypeScript. */
 export class AuthModule {}

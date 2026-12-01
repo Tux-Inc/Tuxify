@@ -31,8 +31,8 @@ properties: `owner`, `repository`, `title`, and `body`, all of which are of
 type `string`. This interface is exported, which means it can be imported and
 used in other files. */
 export interface IssueInput {
-  owner: string;
-  repository: string;
-  title: string;
-  body: string;
+    owner: string;
+    repository: string;
+    title: string;
+    body: string;
 }

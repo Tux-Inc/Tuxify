@@ -32,10 +32,14 @@ import { Payload } from "@nestjs/microservices";
 import { Injectable, Logger } from "@nestjs/common";
 import { Cron, CronExpression } from "@nestjs/schedule";
 import { TokensService } from "../tokens/tokens.service";
-import { CommonReactionInput, ProviderEntity, UserProviderTokens } from "@tuxify/common";
+import {
+    CommonReactionInput,
+    ProviderEntity,
+    UserProviderTokens,
+} from "@tuxify/common";
 import { SendEmailInput } from "./dtos/send-email-input.dto";
 
-const MailComposer = require("nodemailer/lib/mail-composer");
+import MailComposer = require("nodemailer/lib/mail-composer");
 
 /* The GmailService class is responsible for sending emails and managing user
 subscriptions to Gmail publishers. */

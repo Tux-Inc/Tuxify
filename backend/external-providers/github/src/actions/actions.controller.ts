@@ -25,49 +25,49 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-import { ActionsService } from './actions.service';
-import { ClientProxy } from '@nestjs/microservices';
-import { Controller, Inject } from '@nestjs/common';
-import { ActionReaction } from '@tuxify/common';
+import { ActionsService } from "./actions.service";
+import { ClientProxy } from "@nestjs/microservices";
+import { Controller, Inject } from "@nestjs/common";
+import { ActionReaction } from "@tuxify/common";
 
 /** Triggers of the github provider, published in its catalog (see github.controller). */
 export const GITHUB_ACTIONS: ActionReaction[] = [
-  {
-    name: 'provider.github.action.issue.create',
-    type: 'action',
-    title: 'Issue created',
-    description: 'Trigger when a new issue is created',
-    inputs: [
-      {
-        name: 'repository',
-        title: 'Repository',
-        placeholder: 'owner/repository',
-        required: true,
-      },
-    ],
-    outputs: [
-      {
-        name: 'issueNumber',
-        title: 'Issue number',
-      },
-      {
-        name: 'title',
-        title: 'Title',
-      },
-      {
-        name: 'body',
-        title: 'Body',
-      },
-    ],
-  },
+    {
+        name: "provider.github.action.issue.create",
+        type: "action",
+        title: "Issue created",
+        description: "Trigger when a new issue is created",
+        inputs: [
+            {
+                name: "repository",
+                title: "Repository",
+                placeholder: "owner/repository",
+                required: true,
+            },
+        ],
+        outputs: [
+            {
+                name: "issueNumber",
+                title: "Issue number",
+            },
+            {
+                name: "title",
+                title: "Title",
+            },
+            {
+                name: "body",
+                title: "Body",
+            },
+        ],
+    },
 ];
 
 /* The ActionsController class is responsible for periodically emitting available
 actions to the NATS client. */
-@Controller('actions')
+@Controller("actions")
 export class ActionsController {
-  constructor(
-    public readonly actionsService: ActionsService,
-    @Inject('NATS_CLIENT') private readonly natsClient: ClientProxy,
-  ) {}
+    constructor(
+        public readonly actionsService: ActionsService,
+        @Inject("NATS_CLIENT") private readonly natsClient: ClientProxy,
+    ) {}
 }

@@ -12,3 +12,6 @@
 node_modules/
 dist/
 .pnpm-store/
+
+# TypeScript incremental build state
+*.tsbuildinfo

@@ -29,8 +29,8 @@ called `IssueCommentInput`. This interface specifies the structure of an object
 that represents the input for adding a comment to an issue. It has four
 properties: */
 export interface IssueCommentInput {
-  owner: string;
-  repository: string;
-  issue_number: number;
-  body: string;
+    owner: string;
+    repository: string;
+    issue_number: number;
+    body: string;
 }

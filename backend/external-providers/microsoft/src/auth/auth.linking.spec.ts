@@ -1,4 +1,3 @@
-import { of } from "rxjs";
 import { AuthService } from "./auth.service";
 
 describe("Microsoft provider linking (state from the gateway)", () => {
@@ -6,7 +5,11 @@ describe("Microsoft provider linking (state from the gateway)", () => {
     const http = {
         post: (_url: string, body: string) => {
             posted.push(body);
-            return { toPromise: async () => ({ data: { access_token: "a", refresh_token: "r" } }) };
+            return {
+                toPromise: async () => ({
+                    data: { access_token: "a", refresh_token: "r" },
+                }),
+            };
         },
     };
     const service = new AuthService(http as any);
@@ -18,12 +21,20 @@ describe("Microsoft provider linking (state from the gateway)", () => {
     });
 
     it("puts the gateway state in the authorisation URL", async () => {
-        const url = new URL(await service.addProvider({ provider: "microsoft", userId: 7, state: "gateway-state" }));
+        const url = new URL(
+            await service.addProvider({
+                provider: "microsoft",
+                userId: 7,
+                state: "gateway-state",
+            }),
+        );
         expect(url.searchParams.get("state")).toBe("gateway-state");
     });
 
     it("refuses to build a URL without a state", async () => {
-        await expect(service.addProvider({ provider: "microsoft", userId: 7 } as any)).rejects.toThrow();
+        await expect(
+            service.addProvider({ provider: "microsoft", userId: 7 } as any),
+        ).rejects.toThrow();
     });
 
     it("links the tokens to the user verified by the gateway, whatever the state says", async () => {
@@ -34,13 +45,21 @@ describe("Microsoft provider linking (state from the gateway)", () => {
             state: "anything.42",
             userId: 7,
         });
-        expect(added).toMatchObject({ userId: 7, accessToken: "a", refreshToken: "r" });
+        expect(added).toMatchObject({
+            userId: 7,
+            accessToken: "a",
+            refreshToken: "r",
+        });
         expect(posted[0]).toContain("code=the-code");
     });
 
     it("rejects a callback without a verified user", async () => {
         await expect(
-            service.addProviderCallback({ provider: "microsoft", code: "c", state: "anything.42" } as any),
+            service.addProviderCallback({
+                provider: "microsoft",
+                code: "c",
+                state: "anything.42",
+            } as any),
         ).rejects.toThrow();
         expect(posted).toHaveLength(0);
     });

@@ -24,24 +24,24 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-import { Module } from '@nestjs/common';
-import { TokensService } from './tokens.service';
-import { ClientsModule, Transport } from '@nestjs/microservices';
-import { natsConnection } from '@tuxify/common';
+import { Module } from "@nestjs/common";
+import { TokensService } from "./tokens.service";
+import { ClientsModule, Transport } from "@nestjs/microservices";
+import { natsConnection } from "@tuxify/common";
 
 @Module({
-  imports: [
-    ClientsModule.register([
-      {
-        name: 'NATS_CLIENT',
-        transport: Transport.NATS,
-        options: {
-          ...natsConnection(),
-        },
-      },
-    ]),
-  ],
-  providers: [TokensService],
+    imports: [
+        ClientsModule.register([
+            {
+                name: "NATS_CLIENT",
+                transport: Transport.NATS,
+                options: {
+                    ...natsConnection(),
+                },
+            },
+        ]),
+    ],
+    providers: [TokensService],
 })
 /* The TokensModule class is exported in TypeScript. */
 export class TokensModule {}

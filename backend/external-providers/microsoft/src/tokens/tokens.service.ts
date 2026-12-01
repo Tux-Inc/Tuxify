@@ -26,7 +26,11 @@ THE SOFTWARE.
 */
 
 import { lastValueFrom } from "rxjs";
-import { ProviderEntity, ProviderRequestTokens, UserProviderTokens } from "@tuxify/common";
+import {
+    ProviderEntity,
+    ProviderRequestTokens,
+    UserProviderTokens,
+} from "@tuxify/common";
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { ClientProxy, RpcException } from "@nestjs/microservices";
 

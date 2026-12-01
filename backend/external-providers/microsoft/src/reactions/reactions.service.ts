@@ -34,8 +34,8 @@ import { TasksTodoOutput } from "../dtos/tasks-todo-output.dto";
 import { TasksListOutput } from "../dtos/tasks-list-output.dto";
 import { OneNotePageInput } from "../dtos/onenote-page-input.dto";
 import { OneNotePageOutput } from "../dtos/onenote-page-output.dto";
-import { TasksTodoGetInput } from "src/dtos/tasks-todo-get-input.dto";
-import { TasksTodoGetOutput } from "src/dtos/tasks-todo-get-output.dto";
+import { TasksTodoGetInput } from "../dtos/tasks-todo-get-input.dto";
+import { TasksTodoGetOutput } from "../dtos/tasks-todo-get-output.dto";
 import { CommonReactionInput, UserProviderTokens } from "@tuxify/common";
 import { TasksTodoDeleteInput } from "../dtos/tasks-todo-delete-input.dto";
 import { TasksListDeleteInput } from "../dtos/tasks-list-delete-input.dto";
@@ -92,13 +92,11 @@ export class ReactionsService {
                 );
             }),
             map((response) => response.data),
-            map(
-                (data: any): OutlookGetEmailOutput => ({
-                    from: data.from.emailAddress.address,
-                    subject: data.subject,
-                    body: data.body.content,
-                }),
-            ),
+            map((data: any): OutlookGetEmailOutput => ({
+                from: data.from.emailAddress.address,
+                subject: data.subject,
+                body: data.body.content,
+            })),
         );
     }
 
@@ -130,12 +128,10 @@ export class ReactionsService {
                 );
             }),
             map((response) => response.data),
-            map(
-                (data: any): TasksTodoGetOutput => ({
-                    title: data.title,
-                    content: data.body.content,
-                }),
-            ),
+            map((data: any): TasksTodoGetOutput => ({
+                title: data.title,
+                content: data.body.content,
+            })),
         );
     }
 
@@ -180,13 +176,11 @@ export class ReactionsService {
                 );
             }),
             map((response) => response.data),
-            map(
-                (data: any): OneNotePageOutput => ({
-                    id: data.id,
-                    oneNoteWebUrl: data.links.oneNoteWebUrl.href,
-                    oneNoteClientUrl: data.links.oneNoteClientUrl.href,
-                }),
-            ),
+            map((data: any): OneNotePageOutput => ({
+                id: data.id,
+                oneNoteWebUrl: data.links.oneNoteWebUrl.href,
+                oneNoteClientUrl: data.links.oneNoteClientUrl.href,
+            })),
         );
     }
 
@@ -280,11 +274,9 @@ export class ReactionsService {
                 }
             }),
             map((response) => response.data),
-            map(
-                (data: any): TasksListOutput => ({
-                    listId: data.id,
-                }),
-            ),
+            map((data: any): TasksListOutput => ({
+                listId: data.id,
+            })),
         );
     }
 
@@ -323,11 +315,9 @@ export class ReactionsService {
                 }
             }),
             map((response) => response.data),
-            map(
-                (data: any): TasksListOutput => ({
-                    listId: data.id,
-                }),
-            ),
+            map((data: any): TasksListOutput => ({
+                listId: data.id,
+            })),
         );
     }
 
@@ -372,11 +362,9 @@ export class ReactionsService {
                 }
             }),
             map((response) => response.data),
-            map(
-                (data: any): TasksTodoOutput => ({
-                    taskId: data.id,
-                }),
-            ),
+            map((data: any): TasksTodoOutput => ({
+                taskId: data.id,
+            })),
         );
     }
 
@@ -414,11 +402,9 @@ export class ReactionsService {
                 }
             }),
             map((response) => response.data),
-            map(
-                (data: any): TasksTodoOutput => ({
-                    taskId: data.id,
-                }),
-            ),
+            map((data: any): TasksTodoOutput => ({
+                taskId: data.id,
+            })),
         );
     }
 }

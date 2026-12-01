@@ -24,25 +24,25 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-import { NestFactory } from '@nestjs/core';
-import { ProvidersModule } from './providers.module';
-import { MicroserviceOptions, Transport } from '@nestjs/microservices';
-import { natsConnection } from '@tuxify/common';
+import { NestFactory } from "@nestjs/core";
+import { ProvidersModule } from "./providers.module";
+import { Transport } from "@nestjs/microservices";
+import { natsConnection } from "@tuxify/common";
 
 /**
  * The function sets up a NestJS application with a microservice using NATS as the
  * transport and listens on a specified port.
  */
 async function bootstrap() {
-  const app = await NestFactory.create(ProvidersModule);
-  app.connectMicroservice({
-    transport: Transport.NATS,
-    options: {
-      ...natsConnection(),
-    },
-  });
-  await app.startAllMicroservices();
-  await app.listen(process.env.NESTSV_PROVIDERS_PORT || 3000);
+    const app = await NestFactory.create(ProvidersModule);
+    app.connectMicroservice({
+        transport: Transport.NATS,
+        options: {
+            ...natsConnection(),
+        },
+    });
+    await app.startAllMicroservices();
+    await app.listen(process.env.NESTSV_PROVIDERS_PORT || 3000);
 }
 
 bootstrap();

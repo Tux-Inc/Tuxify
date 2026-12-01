@@ -136,7 +136,10 @@ export class OAuthClass {
     }
 
     /** Exchanges the authorisation code for the tokens of the given user. */
-    public async getToken(code: string, userId: number): Promise<AddedProvider> {
+    public async getToken(
+        code: string,
+        userId: number,
+    ): Promise<AddedProvider> {
         const result = await this.code.getToken({
             code,
             redirect_uri: this.authorization.redirect_uri,
@@ -149,8 +152,8 @@ export class OAuthClass {
             userId,
             accountId: await this.getAccountEmail(accessToken),
             expiresAt: result.token.expires_at
-            ? new Date(result.token.expires_at as string).toISOString()
-            : expiresInSeconds(result.token.expires_in),
+                ? new Date(result.token.expires_at as string).toISOString()
+                : expiresInSeconds(result.token.expires_in),
         };
     }
 
@@ -162,9 +165,13 @@ export class OAuthClass {
                     headers: { Authorization: `Bearer ${accessToken}` },
                 }),
             );
-            return typeof data?.email === "string" ? data.email.toLowerCase() : null;
+            return typeof data?.email === "string"
+                ? data.email.toLowerCase()
+                : null;
         } catch (error) {
-            this.logger.warn(`Could not read the Google account email: ${error?.message ?? error}`);
+            this.logger.warn(
+                `Could not read the Google account email: ${error?.message ?? error}`,
+            );
             return null;
         }
     }
@@ -197,11 +204,13 @@ export class OAuthClass {
             return {
                 ...providerEntity,
                 accessToken: response.data.access_token,
-                refreshToken: response.data.refresh_token ?? providerEntity.refreshToken,
+                refreshToken:
+                    response.data.refresh_token ?? providerEntity.refreshToken,
                 expiresAt: expiresInSeconds(response.data.expires_in),
             };
         } catch (error) {
-            if (error?.response?.data?.error === "invalid_grant") return REFRESH_REVOKED;
+            if (error?.response?.data?.error === "invalid_grant")
+                return REFRESH_REVOKED;
             throw error;
         }
     }

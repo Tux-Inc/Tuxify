@@ -72,7 +72,8 @@ import {
 /** Rejects any provider that is not registered, before it reaches a NATS subject. */
 class ProviderPipe implements PipeTransform<string, ProviderName> {
     transform(value: string): ProviderName {
-        if (!isProviderName(value)) throw new NotFoundException("Unknown provider");
+        if (!isProviderName(value))
+            throw new NotFoundException("Unknown provider");
         return value;
     }
 }
@@ -114,8 +115,12 @@ export class ProvidersController {
         @Res({ passthrough: true }) res: any,
     ): Promise<string> {
         if (!isLinkStateConfigured()) {
-            this.logger.warn("PROVIDER_STATE_SECRET is not set: provider linking is disabled");
-            throw new ServiceUnavailableException("Provider linking is not configured");
+            this.logger.warn(
+                "PROVIDER_STATE_SECRET is not set: provider linking is disabled",
+            );
+            throw new ServiceUnavailableException(
+                "Provider linking is not configured",
+            );
         }
         const state = createLinkState(req.user);
         res.cookie(LINK_STATE_COOKIE, state, {
@@ -147,7 +152,9 @@ export class ProvidersController {
         res.clearCookie(LINK_STATE_COOKIE, { path: callbackPath(provider) });
         const userId = checkLinkState(cbQuery.state, cookie);
         if (userId === null) {
-            throw new ForbiddenException("Invalid or expired linking request, please try again");
+            throw new ForbiddenException(
+                "Invalid or expired linking request, please try again",
+            );
         }
         const addProviderCallback: AddProviderCallback = {
             provider,
@@ -174,7 +181,10 @@ export class ProvidersController {
         const removeProvider: RemoveProvider = { provider, userId: req.user };
         try {
             return await lastValueFrom(
-                this.natsClient.send(`providers.${provider}.remove`, removeProvider),
+                this.natsClient.send(
+                    `providers.${provider}.remove`,
+                    removeProvider,
+                ),
             );
         } catch {
             throw new NotFoundException(`No ${provider} account is linked`);
@@ -204,8 +214,14 @@ export class ProvidersController {
             throw new NotFoundException("Unknown webhook");
         }
 
-        if (provider === "microsoft" && typeof query.validationToken === "string") {
-            const token = query.validationToken.slice(0, MAX_VALIDATION_TOKEN_LENGTH);
+        if (
+            provider === "microsoft" &&
+            typeof query.validationToken === "string"
+        ) {
+            const token = query.validationToken.slice(
+                0,
+                MAX_VALIDATION_TOKEN_LENGTH,
+            );
             res.status(200).type("text/plain");
             return token;
         }
@@ -213,7 +229,9 @@ export class ProvidersController {
         if (provider === "google") {
             const expected = process.env.GMAIL_PUSH_TOKEN;
             if (!expected) {
-                this.logger.warn("GMAIL_PUSH_TOKEN is not set: Gmail push notifications are rejected");
+                this.logger.warn(
+                    "GMAIL_PUSH_TOKEN is not set: Gmail push notifications are rejected",
+                );
             }
             if (!expected || !safeEqual(query.token, expected)) {
                 throw new UnauthorizedException();
