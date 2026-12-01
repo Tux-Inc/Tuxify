@@ -38,8 +38,8 @@ import fastifyHelmet from "@fastify/helmet";
 import { ConfigService } from "@nestjs/config";
 import { ValidationPipe } from "@nestjs/common";
 import { Transport } from "@nestjs/microservices";
-import fastifyCsrfProtection from "@fastify/csrf-protection";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import { natsConnection } from "@tuxify/common";
 
 /**
  * The `bootstrap` function sets up a Nest.js application with Fastify as the
@@ -55,16 +55,17 @@ async function bootstrap() {
             snapshot: true,
         },
     );
-    const whitelist = ["http://localhost:8080", "https://tuxify.fr"];
+    const whitelist = (
+        process.env.CORS_ORIGINS || "http://localhost:8080,https://tuxify.fr"
+    )
+        .split(",")
+        .map((origin) => origin.trim())
+        .filter(Boolean);
     const configService = app.get(ConfigService);
     app.register(fastifyCookie, {
         secret: configService.get<string>("COOKIE_SECRET"),
     });
     app.register(fastifyHelmet);
-    app.register(fastifyCsrfProtection, {
-        cookieOpts: { signed: true },
-        sessionPlugin: "@fastify/session",
-    });
     app.register(fastifyCors, {
         credentials: true,
         origin: whitelist,
@@ -75,20 +76,23 @@ async function bootstrap() {
         }),
     );
 
-    const swaggerConfig = new DocumentBuilder()
-        .setTitle("Tuxify Authentication API")
-        .setDescription("OAuth2.0 authentication API microservice")
-        .setVersion("1.0.0")
-        .addBearerAuth()
-        .addTag("Authentication API")
-        .build();
-    const document = SwaggerModule.createDocument(app, swaggerConfig);
-    SwaggerModule.setup("api/docs", app, document);
+    // API documentation only when asked for (local development), not in production.
+    if (process.env.SWAGGER_ENABLED === "true") {
+        const swaggerConfig = new DocumentBuilder()
+            .setTitle("Tuxify Authentication API")
+            .setDescription("OAuth2.0 authentication API microservice")
+            .setVersion("1.0.0")
+            .addBearerAuth()
+            .addTag("Authentication API")
+            .build();
+        const document = SwaggerModule.createDocument(app, swaggerConfig);
+        SwaggerModule.setup("api/docs", app, document);
+    }
 
     app.connectMicroservice({
         transport: Transport.NATS,
         options: {
-            servers: [process.env.NATS_SERVER_URL || "nats://localhost:4222"],
+            ...natsConnection(),
         },
     });
 
