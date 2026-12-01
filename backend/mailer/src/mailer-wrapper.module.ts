@@ -30,6 +30,7 @@ import { MailerModule } from "@nestjs-modules/mailer";
 import { DevtoolsModule } from "@nestjs/devtools-integration";
 import { MailerWrapperController } from "./mailer-wrapper.controller";
 import { ConfigurationMailerService } from "./config/mailer/configuration-mailer.service";
+import { HealthController } from "./health.controller";
 
 @Module({
     imports: [
@@ -43,7 +44,7 @@ import { ConfigurationMailerService } from "./config/mailer/configuration-mailer
             http: process.env.NODE_ENV !== "production",
         }),
     ],
-    controllers: [MailerWrapperController],
+    controllers: [HealthController, MailerWrapperController],
 })
 
 /* The MailerWrapperModule class is exported as a module in TypeScript. */

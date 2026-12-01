@@ -32,6 +32,7 @@ import { FlowsController } from "./flows.controller";
 import { Flow, FlowSchema } from "./schemas/flow.schema";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { natsConnection } from "@tuxify/common";
+import { HealthController } from "./health.controller";
 
 @Module({
     imports: [
@@ -49,7 +50,7 @@ import { natsConnection } from "@tuxify/common";
         ),
         MongooseModule.forFeature([{ name: Flow.name, schema: FlowSchema }]),
     ],
-    controllers: [FlowsController],
+    controllers: [HealthController, FlowsController],
     providers: [FlowsService],
 })
 

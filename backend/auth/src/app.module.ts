@@ -43,6 +43,7 @@ import { Oauth2Module } from "./oauth2/oauth2.module";
 import { validationSchema } from "./config/config.schema";
 import { MikroOrmConfig } from "./config/mikroorm.config";
 import { ThrottlerConfig } from "./config/throttler.config";
+import { HealthController } from "./health.controller";
 
 @Module({
     imports: [
@@ -70,6 +71,7 @@ import { ThrottlerConfig } from "./config/throttler.config";
         JwtModule,
         Oauth2Module,
     ],
+    controllers: [HealthController],
     providers: [
         AppService,
         {

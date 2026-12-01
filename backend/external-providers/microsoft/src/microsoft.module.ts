@@ -33,6 +33,7 @@ import { MicrosoftController } from "./microsoft.controller";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { ReactionsModule } from "./reactions/reactions.module";
 import { natsConnection } from "@tuxify/common";
+import { HealthController } from "./health.controller";
 
 @Module({
     imports: [
@@ -50,7 +51,7 @@ import { natsConnection } from "@tuxify/common";
         ActionsModule,
         TokensModule,
     ],
-    controllers: [MicrosoftController],
+    controllers: [HealthController, MicrosoftController],
     providers: [MicrosoftService],
 })
 
