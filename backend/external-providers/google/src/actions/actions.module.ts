@@ -26,6 +26,8 @@ THE SOFTWARE.
 
 import { Module } from "@nestjs/common";
 import { ActionsService } from "./actions.service";
+import { HttpModule } from "@nestjs/axios";
+import { TokensService } from "../tokens/tokens.service";
 import { ActionsController } from "./actions.controller";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { natsConnection } from "@tuxify/common";
@@ -41,9 +43,10 @@ import { natsConnection } from "@tuxify/common";
                 },
             },
         ]),
+        HttpModule,
     ],
     controllers: [ActionsController],
-    providers: [ActionsService],
+    providers: [ActionsService, TokensService],
 })
 /* The ActionsModule class is exported for use in TypeScript. */
 export class ActionsModule {}

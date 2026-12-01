@@ -41,7 +41,8 @@ const MailComposer = require("nodemailer/lib/mail-composer");
 subscriptions to Gmail publishers. */
 @Injectable()
 export class GmailService {
-    public readonly topicName: string = "projects/tuxinc-tuxify/topics/gmail";
+    public readonly topicName: string =
+        process.env.GMAIL_PUBSUB_TOPIC || "projects/tuxinc-tuxify/topics/gmail";
     public readonly watchUrl: string =
         "https://www.googleapis.com/gmail/v1/users/me/watch";
     public readonly logger: Logger = new Logger(GmailService.name);

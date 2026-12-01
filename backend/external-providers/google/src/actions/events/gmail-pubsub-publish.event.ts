@@ -24,11 +24,19 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-/* The code is defining an interface named `GmailPubsubPublishEvent`. An interface
-in TypeScript is a way to define the structure of an object. In this case, the
-interface has two properties: `emailAddress` of type `string` and `historyId`
-of type `number`. */
+/** Data of a Gmail push notification (base64 JSON in message.data). */
 export interface GmailPubsubPublishEvent {
     emailAddress: string;
     historyId: number;
+}
+
+/** Body that Google Pub/Sub pushes to the webhook. */
+export interface PubsubPushBody {
+    message?: {
+        /** base64-encoded JSON GmailPubsubPublishEvent */
+        data?: string;
+        messageId?: string;
+        publishTime?: string;
+    };
+    subscription?: string;
 }

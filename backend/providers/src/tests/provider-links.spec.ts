@@ -62,3 +62,23 @@ describe('provider links', () => {
     await expect(service.removeProvider({ provider: 'github', userId: 7 })).rejects.toThrow(/No github account/);
   });
 });
+
+describe('find a link by account', () => {
+  it('returns the link of the account with fresh tokens, or null', async () => {
+    const entity = { id: 3, provider: 'google', userId: 42, accessToken: 'old', refreshToken: 'r', accountId: 'jane@gmail.com' };
+    const wheres: any[] = [];
+    const repository = {
+      findOne: async ({ where }: any) => (wheres.push(where), where.accountId === 'jane@gmail.com' ? entity : null),
+      save: async (value: any) => value,
+    };
+    const nats = { send: () => of({ ...entity, accessToken: 'fresh' }) };
+    const service = new ProvidersService(repository as any, nats as any);
+    await expect(service.findByAccount({ provider: 'google', accountId: 'jane@gmail.com' })).resolves.toMatchObject({
+      userId: 42,
+      accessToken: 'fresh',
+    });
+    expect(wheres[0]).toEqual({ provider: 'google', accountId: 'jane@gmail.com' });
+    await expect(service.findByAccount({ provider: 'google', accountId: 'other@gmail.com' })).resolves.toBeNull();
+    await expect(service.findByAccount({ provider: 'google', accountId: '' })).resolves.toBeNull();
+  });
+});

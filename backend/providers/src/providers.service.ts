@@ -30,7 +30,7 @@ THE SOFTWARE.
 import { Repository } from 'typeorm';
 import { lastValueFrom, Observable } from 'rxjs';
 import { InjectRepository } from '@nestjs/typeorm';
-import { ActionReactionService, AddProvider, AddProviderCallback, AddedProvider, ProviderRequestTokens, RefreshRevoked, RemoveProvider, isRefreshRevoked } from '@tuxify/common';
+import { ActionReactionService, AddProvider, AddProviderCallback, AddedProvider, FindProviderByAccount, ProviderRequestTokens, RefreshRevoked, RemoveProvider, isRefreshRevoked } from '@tuxify/common';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ProviderEntity } from './entities/provider.entity';
 import { ClientProxy, RpcException } from '@nestjs/microservices';
@@ -273,6 +273,17 @@ export class ProvidersService {
       this.logger.error(`Linking ${provider} failed: ${error?.message ?? error}`);
       return ProvidersService.callbackRedirect('error', provider);
     }
+  }
+
+  /**
+   * Link (with fresh tokens) of a provider account, or null when no user linked
+   * it. Used to route incoming notifications, which only identify the account.
+   */
+  async findByAccount(request: FindProviderByAccount): Promise<ProviderEntity | null> {
+    const { provider, accountId } = request;
+    if (!accountId) return null;
+    const entity = await this.providersRepository.findOne({ where: { provider, accountId } });
+    return entity ? await this.refreshTokens(entity) : null;
   }
 
   /** Removes the link between a user and a provider. */

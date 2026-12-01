@@ -28,6 +28,13 @@ export class AddedProvider {
     public readonly accountId?: string | null;
 }
 
+/** Finds the link of a provider account (e.g. the Gmail address of a push notification). */
+export class FindProviderByAccount {
+    provider: string;
+    /** As stored in the link: lowercase email for Google and Microsoft, login for GitHub. */
+    accountId: string;
+}
+
 /** Request to unlink a provider account from a user. */
 export class RemoveProvider {
     provider: string;
