@@ -27,6 +27,7 @@ THE SOFTWARE.
 import {
     Body,
     Controller,
+    Delete,
     ForbiddenException,
     Get,
     HttpCode,
@@ -51,6 +52,7 @@ import {
     AddProvider,
     AddProviderCallback,
     isProviderName,
+    RemoveProvider,
     isWebhookScope,
     ProviderName,
     safeEqual,
@@ -160,6 +162,23 @@ export class ProvidersController {
             ),
         );
         res.redirect(redirectUrl);
+    }
+
+    /** Unlinks the provider account of the authenticated user. */
+    @UseGuards(AuthGuard)
+    @Delete(":provider")
+    async removeProvider(
+        @Param("provider", ProviderPipe) provider: ProviderName,
+        @Req() req: any,
+    ): Promise<string> {
+        const removeProvider: RemoveProvider = { provider, userId: req.user };
+        try {
+            return await lastValueFrom(
+                this.natsClient.send(`providers.${provider}.remove`, removeProvider),
+            );
+        } catch {
+            throw new NotFoundException(`No ${provider} account is linked`);
+        }
     }
 
     /**

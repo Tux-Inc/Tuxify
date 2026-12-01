@@ -31,6 +31,9 @@ class FakeNatsClient {
                 : throwError(() => new RpcException("Invalid token"));
         }
         this.sent.push({ pattern, data });
+        if (pattern === "providers.github.remove") {
+            return throwError(() => new RpcException("No github account linked"));
+        }
         return of(pattern === "providers.google.add.callback" ? "https://tuxify.fr/app/services" : { ok: true });
     }
 
@@ -175,6 +178,25 @@ describe("Gateway security (e2e)", () => {
             for (const provider of ["evil", "google.add", "*", "%3E"]) {
                 await request(app.getHttpServer()).get(`/providers/${provider}/add`).set(auth).expect(404);
             }
+            expect(nats.sent).toHaveLength(0);
+        });
+    });
+
+    describe("provider unlinking", () => {
+        it("removes the link of the authenticated user only", async () => {
+            await request(app.getHttpServer()).delete("/providers/google").set(auth).expect(200);
+            expect(nats.sent).toEqual([
+                { pattern: "providers.google.remove", data: { provider: "google", userId: USER_ID } },
+            ]);
+        });
+
+        it("answers 404 when no account is linked", async () => {
+            await request(app.getHttpServer()).delete("/providers/github").set(auth).expect(404);
+        });
+
+        it("requires authentication and a registered provider", async () => {
+            await request(app.getHttpServer()).delete("/providers/google").expect(401);
+            await request(app.getHttpServer()).delete("/providers/evil").set(auth).expect(404);
             expect(nats.sent).toHaveLength(0);
         });
     });
