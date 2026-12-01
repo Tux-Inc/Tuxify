@@ -35,6 +35,7 @@ import { CalendarModule } from "./calendar/calendar.module";
 import { ReactionsModule } from "./reactions/reactions.module";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { natsConnection } from "@tuxify/common";
+import { HealthController } from "./health.controller";
 
 @Module({
     imports: [
@@ -54,7 +55,7 @@ import { natsConnection } from "@tuxify/common";
         TokensModule,
         CalendarModule,
     ],
-    controllers: [GoogleController],
+    controllers: [HealthController, GoogleController],
     providers: [GoogleService],
 })
 /* The GoogleModule class is exported for use in TypeScript. */

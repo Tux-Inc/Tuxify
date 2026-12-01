@@ -33,6 +33,7 @@ import { ActionsModule } from './actions/actions.module';
 import { ReactionsModule } from './reactions/reactions.module';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import { natsConnection } from '@tuxify/common';
+import { HealthController } from './health.controller';
 
 @Module({
   imports: [
@@ -50,7 +51,7 @@ import { natsConnection } from '@tuxify/common';
     ReactionsModule,
     ActionsModule,
   ],
-  controllers: [GithubController],
+  controllers: [HealthController, GithubController],
   providers: [GithubService],
 })
 /* The GithubModule class is a module in TypeScript. */

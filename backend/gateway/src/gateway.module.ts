@@ -32,7 +32,9 @@ import { GatewayController } from "./gateway.controller";
 import { DevtoolsModule } from "@nestjs/devtools-integration";
 import { ProvidersModule } from "./providers/providers.module";
 import { ClientsModule, Transport } from "@nestjs/microservices";
-import { APP_GUARD } from "@nestjs/core";
+import { APP_GUARD, APP_INTERCEPTOR } from "@nestjs/core";
+import { HealthController } from "./health.controller";
+import { NatsTimeoutInterceptor } from "./nats-timeout";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { natsConnection } from "@tuxify/common";
 
@@ -56,8 +58,11 @@ import { natsConnection } from "@tuxify/common";
         FlowsModule,
         ProvidersModule,
     ],
-    controllers: [GatewayController],
-    providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+    controllers: [GatewayController, HealthController],
+    providers: [
+        { provide: APP_GUARD, useClass: ThrottlerGuard },
+        { provide: APP_INTERCEPTOR, useClass: NatsTimeoutInterceptor },
+    ],
 })
 
 /* The GatewayModule class is exported as a module in TypeScript. */

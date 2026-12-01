@@ -29,6 +29,7 @@ import {
     CanActivate,
     ExecutionContext,
     ForbiddenException,
+    GatewayTimeoutException,
     Inject,
     Injectable,
     Logger,
@@ -37,6 +38,7 @@ import {
 import { Request } from "express";
 import { firstValueFrom, Observable } from "rxjs";
 import { ClientProxy, RpcException } from "@nestjs/microservices";
+import { withNatsTimeout } from "../nats-timeout";
 
 /* The AuthGuard class is a TypeScript class that implements the CanActivate
 interface and is used to authenticate and authorize requests by extracting and
@@ -74,8 +76,12 @@ export class AuthGuard implements CanActivate {
         }
         let userId: number = null;
         try {
-            userId = await firstValueFrom(this.getUserData(bearerToken));
+            userId = await firstValueFrom(
+                this.getUserData(bearerToken).pipe(withNatsTimeout()),
+            );
         } catch (error) {
+            // the auth service did not answer: not the user's fault
+            if (error instanceof GatewayTimeoutException) throw error;
             throw new ForbiddenException(error);
         }
 

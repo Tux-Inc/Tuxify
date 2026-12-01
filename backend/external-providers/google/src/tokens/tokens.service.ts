@@ -60,7 +60,7 @@ export class TokensService {
                 provider: "google",
                 userId,
             };
-            return lastValueFrom<UserProviderTokens>(
+            return await lastValueFrom<UserProviderTokens>(
                 this.natsClient.send(
                     "providers.google.getTokens",
                     providerRequestTokens,
@@ -82,7 +82,7 @@ export class TokensService {
                 "providers.google.getAllTokens",
                 "google",
             );
-            return lastValueFrom<ProviderEntity[]>(
+            return await lastValueFrom<ProviderEntity[]>(
                 usersProviderTokensObservable,
             );
         } catch (err) {

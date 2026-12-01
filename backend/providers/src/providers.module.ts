@@ -32,6 +32,7 @@ import { ProviderEntity } from './entities/provider.entity';
 import { ProvidersController } from './providers.controller';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import { natsConnection } from '@tuxify/common';
+import { HealthController } from './health.controller';
 
 @Module({
   imports: [
@@ -56,7 +57,7 @@ import { natsConnection } from '@tuxify/common';
       },
     ]),
   ],
-  controllers: [ProvidersController],
+  controllers: [HealthController, ProvidersController],
   providers: [ProvidersService],
 })
 
