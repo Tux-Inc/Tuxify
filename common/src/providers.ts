@@ -45,7 +45,7 @@ export class ProviderUserInfos {
 export class UserProviderTokens {
     constructor(
         public readonly accessToken: string,
-        public readonly refreshToken: string,
+        public readonly refreshToken: string | null,
         public readonly userId: number,
     ) {}
 }
@@ -55,8 +55,24 @@ export class ProviderEntity {
     id: number;
     provider: string;
     accessToken: string;
-    refreshToken: string;
+    /** Null when the provider gives no refresh token (e.g. GitHub tokens that do not expire). */
+    refreshToken: string | null;
     userId: number;
     createdAt: Date;
     updatedAt: Date;
+}
+
+/**
+ * Answer of `provider.<name>.refresh` when the provider says that the refresh token
+ * is revoked or expired for good (e.g. OAuth `invalid_grant`). Only this answer
+ * removes a link; any other failure is an error and the link is kept.
+ */
+export interface RefreshRevoked {
+    readonly revoked: true;
+}
+
+export const REFRESH_REVOKED: RefreshRevoked = { revoked: true };
+
+export function isRefreshRevoked(value: unknown): value is RefreshRevoked {
+    return typeof value === "object" && value !== null && (value as RefreshRevoked).revoked === true;
 }
