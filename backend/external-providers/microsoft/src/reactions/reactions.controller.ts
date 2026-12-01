@@ -39,6 +39,157 @@ import { TasksListDeleteInput } from "../dtos/tasks-list-delete-input.dto";
 import { OutlookSendEmailInput } from "../dtos/outlook-send-email-input.dto";
 import { ClientProxy, MessagePattern, Payload } from "@nestjs/microservices";
 
+/** Reactions of the microsoft provider, published in its catalog (see microsoft.controller). */
+export const MICROSOFT_REACTIONS: ActionReaction[] = [
+    {
+        name: "provider.microsoft.reaction.onenote.create",
+        type: "reaction",
+        title: "Create a OneNote page",
+        description: "Create a new OneNote page",
+        inputs: [
+            {
+                name: "title",
+                title: "Title",
+                placeholder: "title",
+                required: true,
+            },
+            {
+                name: "content",
+                title: "Content",
+                placeholder: "content",
+                required: true,
+            },
+        ],
+        outputs: [
+            {
+                name: "pageId",
+                title: "Page ID",
+            },
+        ],
+    },
+    {
+        name: "provider.microsoft.reaction.outlook.send",
+        type: "reaction",
+        title: "Send an email",
+        description: "Send an email to a recipient",
+        inputs: [
+            {
+                name: "from",
+                title: "From",
+                placeholder: "john.doe@example.com",
+                required: true,
+            },
+            {
+                name: "to",
+                title: "To",
+                placeholder: "john.doe@example.com",
+                required: true,
+            },
+            {
+                name: "subject",
+                title: "Subject",
+                placeholder: "Example subject",
+                required: true,
+            },
+            {
+                name: "body",
+                title: "Body",
+                placeholder: "Example email body...",
+                required: true,
+            },
+        ],
+        outputs: [],
+    },
+    {
+        name: "provider.microsoft.reaction.tasks.list.create",
+        type: "reaction",
+        title: "Create a new list",
+        description: "Create a new list in Microsoft To Do",
+        inputs: [
+            {
+                name: "displayName",
+                title: "Display Name",
+                placeholder: "display name",
+                required: true,
+            },
+        ],
+        outputs: [
+            {
+                name: "listId",
+                title: "List ID",
+            },
+        ],
+    },
+    {
+        name: "provider.microsoft.reaction.tasks.list.delete",
+        type: "reaction",
+        title: "Delete a list",
+        description: "Delete a list in Microsoft To Do",
+        inputs: [
+            {
+                name: "listId",
+                title: "List ID",
+                placeholder: "list id",
+                required: true,
+            },
+        ],
+        outputs: [],
+    },
+    {
+        name: "provider.microsoft.reaction.tasks.todo.create",
+        type: "reaction",
+        title: "Create a new task",
+        description: "Create a new task in Microsoft To Do",
+        inputs: [
+            {
+                name: "listId",
+                title: "List ID",
+                placeholder: "list id",
+                required: true,
+            },
+            {
+                name: "title",
+                title: "Title",
+                placeholder: "title",
+                required: true,
+            },
+            {
+                name: "content",
+                title: "Content",
+                placeholder: "content",
+                required: true,
+            },
+        ],
+        outputs: [
+            {
+                name: "taskId",
+                title: "Task ID",
+            },
+        ],
+    },
+    {
+        name: "provider.microsoft.reaction.tasks.todo.delete",
+        type: "reaction",
+        title: "Delete a task",
+        description: "Delete a task in Microsoft To Do",
+        inputs: [
+            {
+                name: "listId",
+                title: "List ID",
+                placeholder: "list id",
+                required: true,
+            },
+            {
+                name: "taskId",
+                title: "Task ID",
+                placeholder: "task id",
+                required: true,
+            },
+        ],
+        outputs: [],
+    },
+];
+
 /* The ReactionsController class is a TypeScript controller that handles various
 reactions related to Microsoft services such as OneNote, Outlook, and Microsoft
 To Do. */
@@ -60,163 +211,7 @@ export class ReactionsController {
     constructor(
         public readonly reactionsService: ReactionsService,
         @Inject("NATS_CLIENT") private readonly natsClient: ClientProxy,
-    ) {
-        setInterval(() => {
-            const availableReactions: ActionReaction[] = [
-                {
-                    name: "provider.microsoft.reaction.onenote.create",
-                    type: "reaction",
-                    title: "Create a OneNote page",
-                    description: "Create a new OneNote page",
-                    inputs: [
-                        {
-                            name: "title",
-                            title: "Title",
-                            placeholder: "title",
-                            required: true,
-                        },
-                        {
-                            name: "content",
-                            title: "Content",
-                            placeholder: "content",
-                            required: true,
-                        },
-                    ],
-                    outputs: [
-                        {
-                            name: "pageId",
-                            title: "Page ID",
-                        },
-                    ],
-                },
-                {
-                    name: "provider.microsoft.reaction.outlook.send",
-                    type: "reaction",
-                    title: "Send an email",
-                    description: "Send an email to a recipient",
-                    inputs: [
-                        {
-                            name: "from",
-                            title: "From",
-                            placeholder: "john.doe@example.com",
-                            required: true,
-                        },
-                        {
-                            name: "to",
-                            title: "To",
-                            placeholder: "john.doe@example.com",
-                            required: true,
-                        },
-                        {
-                            name: "subject",
-                            title: "Subject",
-                            placeholder: "Example subject",
-                            required: true,
-                        },
-                        {
-                            name: "body",
-                            title: "Body",
-                            placeholder: "Example email body...",
-                            required: true,
-                        },
-                    ],
-                    outputs: [],
-                },
-                {
-                    name: "provider.microsoft.reaction.tasks.list.create",
-                    type: "reaction",
-                    title: "Create a new list",
-                    description: "Create a new list in Microsoft To Do",
-                    inputs: [
-                        {
-                            name: "displayName",
-                            title: "Display Name",
-                            placeholder: "display name",
-                            required: true,
-                        },
-                    ],
-                    outputs: [
-                        {
-                            name: "listId",
-                            title: "List ID",
-                        },
-                    ],
-                },
-                {
-                    name: "provider.microsoft.reaction.tasks.list.delete",
-                    type: "reaction",
-                    title: "Delete a list",
-                    description: "Delete a list in Microsoft To Do",
-                    inputs: [
-                        {
-                            name: "listId",
-                            title: "List ID",
-                            placeholder: "list id",
-                            required: true,
-                        },
-                    ],
-                    outputs: [],
-                },
-                {
-                    name: "provider.microsoft.reaction.tasks.todo.create",
-                    type: "reaction",
-                    title: "Create a new task",
-                    description: "Create a new task in Microsoft To Do",
-                    inputs: [
-                        {
-                            name: "listId",
-                            title: "List ID",
-                            placeholder: "list id",
-                            required: true,
-                        },
-                        {
-                            name: "title",
-                            title: "Title",
-                            placeholder: "title",
-                            required: true,
-                        },
-                        {
-                            name: "content",
-                            title: "Content",
-                            placeholder: "content",
-                            required: true,
-                        },
-                    ],
-                    outputs: [
-                        {
-                            name: "taskId",
-                            title: "Task ID",
-                        },
-                    ],
-                },
-                {
-                    name: "provider.microsoft.reaction.tasks.todo.delete",
-                    type: "reaction",
-                    title: "Delete a task",
-                    description: "Delete a task in Microsoft To Do",
-                    inputs: [
-                        {
-                            name: "listId",
-                            title: "List ID",
-                            placeholder: "list id",
-                            required: true,
-                        },
-                        {
-                            name: "taskId",
-                            title: "Task ID",
-                            placeholder: "task id",
-                            required: true,
-                        },
-                    ],
-                    outputs: [],
-                },
-            ];
-            this.natsClient.emit<ActionReaction[]>(
-                "heartbeat.providers.microsoft.reactions",
-                availableReactions,
-            );
-        }, 5000);
-    }
+    ) {}
 
     @MessagePattern("provider.microsoft.reaction.onenote.create")
     /**

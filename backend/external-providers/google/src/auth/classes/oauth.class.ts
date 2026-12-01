@@ -36,6 +36,7 @@ import {
     ProviderEntity,
     REFRESH_REVOKED,
     RefreshRevoked,
+    expiresInSeconds,
 } from "@tuxify/common";
 
 /* The `OAuthClass` is a TypeScript class that handles OAuth authentication and
@@ -147,6 +148,9 @@ export class OAuthClass {
             refreshToken: result.token.refresh_token as string,
             userId,
             accountId: await this.getAccountEmail(accessToken),
+            expiresAt: result.token.expires_at
+            ? new Date(result.token.expires_at as string).toISOString()
+            : expiresInSeconds(result.token.expires_in),
         };
     }
 
@@ -194,6 +198,7 @@ export class OAuthClass {
                 ...providerEntity,
                 accessToken: response.data.access_token,
                 refreshToken: response.data.refresh_token ?? providerEntity.refreshToken,
+                expiresAt: expiresInSeconds(response.data.expires_in),
             };
         } catch (error) {
             if (error?.response?.data?.error === "invalid_grant") return REFRESH_REVOKED;

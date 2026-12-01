@@ -25,14 +25,16 @@
  */
 
 import { MicrosoftService } from "./microsoft.service";
+import { MICROSOFT_ACTIONS } from "./actions/actions.controller";
+import { MICROSOFT_REACTIONS } from "./reactions/reactions.controller";
 import { ActionReaction, ActionReactionService } from "@tuxify/common";
-import { Controller, Get, Inject, Logger } from "@nestjs/common";
+import { Controller, Get, Inject, Logger, OnApplicationBootstrap } from "@nestjs/common";
 import { ClientProxy, EventPattern, Payload } from "@nestjs/microservices";
 
 /* The MicrosoftController class is a TypeScript controller that handles actions
 and reactions for the Microsoft service. */
 @Controller()
-export class MicrosoftController {
+export class MicrosoftController implements OnApplicationBootstrap {
     private readonly logger: Logger = new Logger(MicrosoftController.name);
     private availableActions: ActionReaction[] = [];
     private availableReactions: ActionReaction[] = [];
@@ -51,42 +53,26 @@ export class MicrosoftController {
     constructor(
         private readonly microsoftService: MicrosoftService,
         @Inject("NATS_CLIENT") private readonly natsClient: ClientProxy,
-    ) {
-        setInterval(() => {
-            const providerInfos: ActionReactionService = {
-                name: "microsoft",
-                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Microsoft_logo.svg/1024px-Microsoft_logo.svg.png",
-                title: "Microsoft",
-                description:
-                    "Microsoft is a service that provides a lot of services like Office 365, Azure, etc.",
-                actions: this.availableActions,
-                reactions: this.availableReactions,
-            };
-            this.natsClient.emit<ActionReactionService>(
-                "heartbeat.providers.microsoft",
-                providerInfos,
-            );
-        }, 5000);
+    ) {}
+
+    /** Full catalog of the provider; static, so published once instead of every 5 seconds. */
+    private readonly catalog: ActionReactionService = {
+        name: "microsoft",
+        image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Microsoft_logo.svg/1024px-Microsoft_logo.svg.png",
+        title: "Microsoft",
+        description:
+            "Microsoft is a service that provides a lot of services like Office 365, Azure, etc.",
+        actions: MICROSOFT_ACTIONS,
+        reactions: MICROSOFT_REACTIONS,
+    };
+
+    onApplicationBootstrap(): void {
+        this.publishCatalog();
     }
 
-    @EventPattern("heartbeat.providers.microsoft.actions")
-    /**
-     * The function sets the available actions information based on the provided
-     * payload data.
-     * @param {ActionReaction[]} data - An array of objects of type
-     * ActionReaction.
-     */
-    setActionsInfos(@Payload() data: ActionReaction[]): void {
-        this.availableActions = data;
-    }
-
-    @EventPattern("heartbeat.providers.microsoft.reactions")
-    /**
-     * The function sets the available reactions based on the provided data.
-     * @param {ActionReaction[]} data - An array of objects of type
-     * ActionReaction.
-     */
-    setReactionsInfos(@Payload() data: ActionReaction[]): void {
-        this.availableReactions = data;
+    /** The providers service asks for the catalogs when it starts. */
+    @EventPattern("providers.catalog.request")
+    publishCatalog(): void {
+        this.natsClient.emit<ActionReactionService>("heartbeat.providers.microsoft", this.catalog);
     }
 }

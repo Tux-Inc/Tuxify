@@ -50,9 +50,11 @@ import { natsConnection } from "@tuxify/common";
             },
         ]),
         ConfigModule.forRoot(),
-        DevtoolsModule.register({
-            http: process.env.NODE_ENV !== "production",
-        }),
+        // Devtools server (port 8000) only when NEST_DEVTOOLS=true: it used to run
+        // in production too, whose NODE_ENV was "dev".
+        ...(process.env.NEST_DEVTOOLS === "true"
+            ? [DevtoolsModule.register({ http: true })]
+            : []),
         // Per client IP: 120 requests per minute (webhooks have their own limit).
         ThrottlerModule.forRoot([{ ttl: 60000, limit: 120 }]),
         FlowsModule,

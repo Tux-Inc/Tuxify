@@ -64,3 +64,8 @@ export class Flow {
 /* `export const FlowSchema = SchemaFactory.createForClass(Flow);` is creating a
 Mongoose schema for the Flow class. */
 export const FlowSchema = SchemaFactory.createForClass(Flow);
+
+// Every trigger looks up the enabled flows of a user starting with an action, and
+// the flow list is read by user: without indexes, both scanned the collection.
+FlowSchema.index({ userId: 1 });
+FlowSchema.index({ userId: 1, enabled: 1, "data.name": 1 });

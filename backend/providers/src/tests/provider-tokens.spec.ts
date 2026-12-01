@@ -121,3 +121,53 @@ describe('provider tokens', () => {
     });
   });
 });
+
+describe('token expiry (no refresh while the access token is valid)', () => {
+  const inMinutes = (minutes: number) => new Date(Date.now() + minutes * 60_000);
+  let sent: string[];
+  let saved: any[];
+  let rows: any[];
+  let service: ProvidersService;
+
+  beforeEach(() => {
+    process.env.TOKENS_ENCRYPTION_KEY = KEY;
+    sent = [];
+    saved = [];
+    const repository = {
+      findOne: async () => rows[0],
+      save: async (value: any) => (saved.push(value), value),
+    };
+    const nats = {
+      send: (pattern: string) => (sent.push(pattern), of(entity({ accessToken: 'refreshed', expiresAt: inMinutes(60).toISOString() }))),
+      emit: (pattern: string) => (sent.push(pattern), of(undefined)),
+    };
+    service = new ProvidersService(repository as any, nats as any);
+  });
+
+  it('returns the stored token without calling the provider while it is valid', async () => {
+    rows = [entity({ expiresAt: inMinutes(30) })];
+    const tokens = await service.getTokens({ provider: 'google', userId: 7 });
+    expect(tokens.accessToken).toBe('old-access');
+    expect(sent).toHaveLength(0);
+    expect(saved).toHaveLength(0);
+  });
+
+  it('refreshes a token that expires within 5 minutes, and stores the new expiry', async () => {
+    rows = [entity({ expiresAt: inMinutes(2) })];
+    const tokens = await service.getTokens({ provider: 'google', userId: 7 });
+    expect(tokens.accessToken).toBe('refreshed');
+    expect(sent).toEqual(['provider.google.refresh']);
+    expect(saved[0].expiresAt.getTime()).toBeGreaterThan(inMinutes(55).getTime());
+  });
+
+  it('refreshes when the expiry is unknown (links created before expiry was stored)', async () => {
+    rows = [entity({ expiresAt: null })];
+    await service.getTokens({ provider: 'google', userId: 7 });
+    expect(sent).toEqual(['provider.google.refresh']);
+  });
+
+  it('asks the provider services for their catalog when it starts', () => {
+    service.onApplicationBootstrap();
+    expect(sent).toEqual(['providers.catalog.request']);
+  });
+});

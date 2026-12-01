@@ -52,7 +52,8 @@ async function bootstrap() {
         AppModule,
         new FastifyAdapter(),
         {
-            snapshot: true,
+            // dependency graph for Nest Devtools, kept in memory: only when asked for
+            snapshot: process.env.NEST_DEVTOOLS === "true",
         },
     );
     const whitelist = (

@@ -25,17 +25,17 @@ THE SOFTWARE.
 */
 
 import { GoogleService } from "./google.service";
+import { GOOGLE_ACTIONS } from "./actions/actions.controller";
+import { GOOGLE_REACTIONS } from "./reactions/reactions.controller";
 import { ActionReaction, ActionReactionService } from "@tuxify/common";
-import { Controller, Inject, Logger } from "@nestjs/common";
+import { Controller, Inject, Logger, OnApplicationBootstrap } from "@nestjs/common";
 import { ClientProxy, EventPattern, Payload } from "@nestjs/microservices";
 
 /* The GoogleController class is a TypeScript controller that handles actions and
 reactions for the Google service. */
 @Controller()
-export class GoogleController {
+export class GoogleController implements OnApplicationBootstrap {
     public readonly logger: Logger = new Logger(GoogleController.name);
-    public availableActions: ActionReaction[] = [];
-    public availableReactions: ActionReaction[] = [];
 
     /**
      * The constructor function periodically emits a heartbeat message containing
@@ -52,42 +52,26 @@ export class GoogleController {
     constructor(
         private readonly googleService: GoogleService,
         @Inject("NATS_CLIENT") private readonly natsClient: ClientProxy,
-    ) {
-        setInterval(() => {
-            const providerInfos: ActionReactionService = {
-                name: "google",
-                image: "https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg",
-                title: "Google",
-                description:
-                    "Google service including Gmail, Sheets, Docs and many more...",
-                actions: this.availableActions,
-                reactions: this.availableReactions,
-            };
-            this.natsClient.emit<ActionReactionService>(
-                "heartbeat.providers.google",
-                providerInfos,
-            );
-        }, 5000);
+    ) {}
+
+    /** Full catalog of the provider; static, so published once instead of every 5 seconds. */
+    private readonly catalog: ActionReactionService = {
+        name: "google",
+        image: "https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg",
+        title: "Google",
+        description:
+            "Google service including Gmail, Sheets, Docs and many more...",
+        actions: GOOGLE_ACTIONS,
+        reactions: GOOGLE_REACTIONS,
+    };
+
+    onApplicationBootstrap(): void {
+        this.publishCatalog();
     }
 
-    @EventPattern("heartbeat.providers.google.actions")
-    /**
-     * The function sets the available actions information based on the provided
-     * payload data.
-     * @param {ActionReaction[]} data - An array of objects of type
-     * ActionReaction.
-     */
-    setActionsInfos(@Payload() data: ActionReaction[]): void {
-        this.availableActions = data;
-    }
-
-    @EventPattern("heartbeat.providers.google.reactions")
-    /**
-     * The function sets the available reactions based on the provided data.
-     * @param {ActionReaction[]} data - An array of objects of type
-     * ActionReaction.
-     */
-    setReactionsInfos(@Payload() data: ActionReaction[]): void {
-        this.availableReactions = data;
+    /** The providers service asks for the catalogs when it starts. */
+    @EventPattern("providers.catalog.request")
+    publishCatalog(): void {
+        this.natsClient.emit<ActionReactionService>("heartbeat.providers.google", this.catalog);
     }
 }

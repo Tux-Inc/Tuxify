@@ -30,6 +30,32 @@ import { ActionReaction } from "@tuxify/common";
 import { ClientProxy, MessagePattern, Payload } from "@nestjs/microservices";
 import { PubsubPushBody } from "./events/gmail-pubsub-publish.event";
 
+/** Triggers of the google provider, published in its catalog (see google.controller). */
+export const GOOGLE_ACTIONS: ActionReaction[] = [
+    {
+        name: "provider.google.action.gmail.receive",
+        type: "action",
+        title: "Receive an email",
+        description:
+            "Triggered when a new email is received on your Gmail account",
+        inputs: [],
+        outputs: [
+            {
+                name: "from",
+                title: "From",
+            },
+            {
+                name: "subject",
+                title: "Subject",
+            },
+            {
+                name: "body",
+                title: "Body",
+            },
+        ],
+    },
+];
+
 /* The ActionsController class is responsible for handling actions related to
 receiving emails from a Gmail account and emitting available actions to a NATS
 client. */
@@ -49,38 +75,7 @@ export class ActionsController {
     constructor(
         public readonly actionsService: ActionsService,
         @Inject("NATS_CLIENT") private readonly natsClient: ClientProxy,
-    ) {
-        setInterval(() => {
-            const availableActions: ActionReaction[] = [
-                {
-                    name: "provider.google.action.gmail.receive",
-                    type: "action",
-                    title: "Receive an email",
-                    description:
-                        "Triggered when a new email is received on your Gmail account",
-                    inputs: [],
-                    outputs: [
-                        {
-                            name: "from",
-                            title: "From",
-                        },
-                        {
-                            name: "subject",
-                            title: "Subject",
-                        },
-                        {
-                            name: "body",
-                            title: "Body",
-                        },
-                    ],
-                },
-            ];
-            this.natsClient.emit<ActionReaction[]>(
-                "heartbeat.providers.google.actions",
-                availableActions,
-            );
-        }, 5000);
-    }
+    ) {}
 
     @MessagePattern("provider.google.action.gmail.receive")
     /**

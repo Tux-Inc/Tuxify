@@ -25,17 +25,17 @@ THE SOFTWARE.
 */
 
 import { GithubService } from './github.service';
+import { GITHUB_ACTIONS } from './actions/actions.controller';
+import { GITHUB_REACTIONS } from './reactions/reactions.controller';
 import { ActionReaction, ActionReactionService } from '@tuxify/common';
-import { Controller, Inject, Logger } from '@nestjs/common';
+import { Controller, Inject, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { ClientProxy, EventPattern, Payload } from '@nestjs/microservices';
 
 /* The GithubController class is responsible for managing available actions and
 reactions for the Github provider and sending heartbeat updates. */
 @Controller()
-export class GithubController {
+export class GithubController implements OnApplicationBootstrap {
   public readonly logger: Logger = new Logger(GithubController.name);
-  public availableActions: ActionReaction[] = [];
-  public availableReactions: ActionReaction[] = [];
 
   /**
    * The constructor function periodically emits a heartbeat message containing
@@ -50,32 +50,27 @@ export class GithubController {
   constructor(
     private readonly githubService: GithubService,
     @Inject('NATS_CLIENT') private readonly natsClient: ClientProxy,
-  ) {
-    setInterval(() => {
-      const providerInfos: ActionReactionService = {
-        name: 'github',
-        image:
-          'https://upload.wikimedia.org/wikipedia/commons/9/91/Octicons-mark-github.svg',
-        title: 'Github',
-        description:
-          'Github is a place for developer to share and discover code',
-        actions: this.availableActions,
-        reactions: this.availableReactions,
-      };
-      this.natsClient.emit<ActionReactionService>(
-        'heartbeat.providers.github',
-        providerInfos,
-      );
-    }, 5000);
-  }
+  ) {}
 
-  @EventPattern('heartbeat.providers.github.actions')
-  setActionsInfos(@Payload() data: ActionReaction[]): void {
-    this.availableActions = data;
-  }
+    /** Full catalog of the provider; static, so published once instead of every 5 seconds. */
+    private readonly catalog: ActionReactionService = {
+      name: 'github',
+      image:
+        'https://upload.wikimedia.org/wikipedia/commons/9/91/Octicons-mark-github.svg',
+      title: 'Github',
+      description:
+        'Github is a place for developer to share and discover code',
+      actions: GITHUB_ACTIONS,
+      reactions: GITHUB_REACTIONS,
+    };
 
-  @EventPattern('heartbeat.providers.github.reactions')
-  setReactionsInfos(@Payload() data: ActionReaction[]): void {
-    this.availableReactions = data;
-  }
+    onApplicationBootstrap(): void {
+        this.publishCatalog();
+    }
+
+    /** The providers service asks for the catalogs when it starts. */
+    @EventPattern('providers.catalog.request')
+    publishCatalog(): void {
+        this.natsClient.emit<ActionReactionService>('heartbeat.providers.github', this.catalog);
+    }
 }
