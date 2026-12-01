@@ -32,7 +32,7 @@ import {
   RpcException,
 } from '@nestjs/microservices';
 import { Controller } from '@nestjs/common';
-import { ActionReactionService, AddProvider, AddProviderCallback, ProviderRequestTokens, UserProviderTokens } from '@tuxify/common';
+import { ActionReactionService, AddProvider, AddProviderCallback, ProviderRequestTokens, RemoveProvider, UserProviderTokens } from '@tuxify/common';
 import { ProviderEntity } from './entities/provider.entity';
 // import { LocalUserProviderTokens } from "./events/local-user-provider-tokens.event";
 
@@ -189,5 +189,10 @@ export class ProvidersController {
     } catch (e) {
       throw new RpcException(e);
     }
+  }
+
+  @MessagePattern('providers.*.remove')
+  async removeProvider(@Payload() removeProvider: RemoveProvider): Promise<string> {
+    return await this.providersService.removeProvider(removeProvider);
   }
 }

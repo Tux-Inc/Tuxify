@@ -50,6 +50,10 @@ export class ProviderEntity {
   @Column()
   userId: number;
 
+  /** Account on the provider side (email or login), to match incoming notifications. */
+  @Column({ type: 'varchar', nullable: true })
+  accountId: string | null;
+
   @Column({ type: 'timestamptz', default: () => 'CURRENT_TIMESTAMP' })
   createdAt: Date;
 
