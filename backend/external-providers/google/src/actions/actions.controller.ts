@@ -28,7 +28,7 @@ import { ActionsService } from "./actions.service";
 import { Controller, Inject } from "@nestjs/common";
 import { ActionReaction } from "@tuxify/common";
 import { ClientProxy, MessagePattern, Payload } from "@nestjs/microservices";
-import { GmailPubsubPublishEvent } from "./events/gmail-pubsub-publish.event";
+import { PubsubPushBody } from "./events/gmail-pubsub-publish.event";
 
 /* The ActionsController class is responsible for handling actions related to
 receiving emails from a Gmail account and emitting available actions to a NATS
@@ -94,7 +94,7 @@ export class ActionsController {
      * @returns a Promise that resolves to void.
      */
     async receiveEmail(
-        @Payload() data: GmailPubsubPublishEvent,
+        @Payload() data: PubsubPushBody,
     ): Promise<void> {
         return await this.actionsService.receiveEmail(data);
     }
