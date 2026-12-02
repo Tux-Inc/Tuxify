@@ -24,12 +24,11 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-import { google } from "googleapis";
+import { auth, calendar } from "@googleapis/calendar";
 import { Event } from "./dtos/event.dto";
 import { Injectable, Logger } from "@nestjs/common";
 import { TokensService } from "../tokens/tokens.service";
 import { AddEventInput } from "./dtos/add-event-input.dto";
-import { calendar } from "googleapis/build/src/apis/calendar";
 import { CommonReactionInput, UserProviderTokens } from "@tuxify/common";
 
 /* The CalendarService class is responsible for adding events to a calendar using
@@ -65,7 +64,7 @@ export class CalendarService {
             await this.tokensService.getTokens(commonReactionInput.userId);
         const { accessToken, refreshToken } = userProviderTokens;
         const { calendarId } = commonReactionInput.input;
-        const oauth2Client = new google.auth.OAuth2();
+        const oauth2Client = new auth.OAuth2();
         oauth2Client.setCredentials({
             access_token: accessToken,
             refresh_token: refreshToken,
