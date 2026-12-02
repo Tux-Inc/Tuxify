@@ -47,7 +47,7 @@ export class MicrosoftController implements OnApplicationBootstrap {
     /** Full catalog of the provider; static, so published once instead of every 5 seconds. */
     private readonly catalog: ActionReactionService = {
         name: "microsoft",
-        image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Microsoft_logo.svg/1024px-Microsoft_logo.svg.png",
+        image: "https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg",
         title: "Microsoft",
         description:
             "Microsoft is a service that provides a lot of services like Office 365, Azure, etc.",

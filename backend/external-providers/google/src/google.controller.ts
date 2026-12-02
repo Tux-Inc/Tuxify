@@ -45,7 +45,7 @@ export class GoogleController implements OnApplicationBootstrap {
     /** Full catalog of the provider; static, so published once instead of every 5 seconds. */
     private readonly catalog: ActionReactionService = {
         name: "google",
-        image: "https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg",
+        image: "https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg",
         title: "Google",
         description:
             "Google service including Gmail, Sheets, Docs and many more...",

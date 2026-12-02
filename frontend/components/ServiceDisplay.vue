@@ -94,16 +94,16 @@ async function disconnect() {
                 <div class="flex flex-col gap-2 mt-2">
                     <div class="flex flex-col">
                         <span class="text-sm font-bold uppercase">Actions</span>
-                        <span v-for="action in actions">
-                            {{ action.name }}
+                        <span v-for="action in actions" :key="action.name" :title="action.name">
+                            {{ action.title || action.name }}
                         </span>
                     </div>
                     <div class="flex flex-col">
                         <span class="text-sm font-bold uppercase">
                             Reactions
                         </span>
-                        <span v-for="reaction in reactions">
-                            {{ reaction.name }}
+                        <span v-for="reaction in reactions" :key="reaction.name" :title="reaction.name">
+                            {{ reaction.title || reaction.name }}
                         </span>
                     </div>
                 </div>
