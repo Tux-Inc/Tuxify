@@ -14,29 +14,36 @@ import {
     ThrottlerOptions,
     ThrottlerOptionsFactory,
 } from "@nestjs/throttler";
-import { RedisOptions } from "ioredis";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { ThrottlerStorageRedisService } from "@nest-lab/throttler-storage-redis";
+import { openKvBucket } from "@tuxify/common";
+import { NatsKvThrottlerStorage } from "../kv/nats-kv-throttler.storage.js";
 
-/* Rate limit of the HTTP routes: counters in Redis, shared by every replica,
-except in development and tests (in memory). */
+/** NATS KV bucket of the rate limit counters. */
+export const RATE_LIMIT_BUCKET = "auth-rate-limit";
+
+/* Rate limit of the HTTP routes: counters in NATS KV, shared by every
+replica, except in the unit tests (in memory). */
 @Injectable()
 export class ThrottlerConfig implements ThrottlerOptionsFactory {
     constructor(private readonly configService: ConfigService) {}
 
     createThrottlerOptions(): ThrottlerModuleOptions {
-        const throttlers = [
-            this.configService.get<ThrottlerOptions>("throttler"),
-        ];
+        const throttler = this.configService.get<ThrottlerOptions>("throttler");
+        const throttlers = [throttler];
 
-        return this.configService.get<boolean>("testing")
-            ? { throttlers }
-            : {
-                  throttlers,
-                  storage: new ThrottlerStorageRedisService(
-                      this.configService.get<RedisOptions>("redis"),
-                  ),
-              };
+        if (!this.configService.get<boolean>("natsKv")) {
+            return { throttlers };
+        }
+
+        // a counter is useless once its window and its block are over
+        const ttl = Number(throttler.ttl);
+        const maxAgeMs = Math.max(ttl, Number(throttler.blockDuration ?? ttl));
+        return {
+            throttlers,
+            storage: new NatsKvThrottlerStorage(() =>
+                openKvBucket(RATE_LIMIT_BUCKET, { maxAgeMs }),
+            ),
+        };
     }
 }

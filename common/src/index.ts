@@ -8,6 +8,7 @@ export * from "./providers-registry.js";
 export * from "./security.js";
 export * from "./token-cipher.js";
 export * from "./nats.js";
+export * from "./kv.js";
 export * from "./health.js";
 export * from "./correlation.js";
 export * from "./logger.js";

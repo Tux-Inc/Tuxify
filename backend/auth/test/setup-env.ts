@@ -25,7 +25,6 @@ const defaults: Record<string, string> = {
     POSTGRES_USER: "unused",
     POSTGRES_PASSWORD: "unused",
     POSTGRES_DB: "tuxify",
-    REDIS_HOST: "redis://unused:6379",
     JWT_ACCESS_TIME: "600",
     JWT_CONFIRMATION_SECRET: "test-confirmation-secret",
     JWT_CONFIRMATION_TIME: "3600",

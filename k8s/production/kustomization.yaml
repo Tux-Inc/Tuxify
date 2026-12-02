@@ -18,8 +18,7 @@ resources:
   - mongo/pvc.yaml
   - mongo/deployment.yaml
   - mongo/service.yaml
-  - redis/deployment.yaml
-  - redis/service.yaml
+  - nats/pvc.yaml
   - nats/deployment.yaml
   - nats/service.yaml
   # services

@@ -20,7 +20,6 @@ import { ReflectMetadataProvider } from "@mikro-orm/decorators/legacy";
 import { Migrator } from "@mikro-orm/migrations";
 import { IConfig } from "./interfaces/config.interface.js";
 import { isUndefined } from "../common/utils/validation.util.js";
-import { redisUrlParser } from "./utils/redis-url-parser.util.js";
 import { defineConfig as definePGConfig } from "@mikro-orm/postgresql";
 
 /**
@@ -116,12 +115,9 @@ export function config(): IConfig {
                       dbName: process.env.POSTGRES_DB,
                       schema: process.env.POSTGRES_DB,
                   }),
-        redis: {
-            ...redisUrlParser(process.env.REDIS_HOST),
-            ...(process.env.REDIS_PASSWORD
-                ? { password: process.env.REDIS_PASSWORD }
-                : {}),
-        },
+        // revoked tokens and rate limit counters in NATS KV, shared by the
+        // replicas; in memory for the unit tests (no NATS server)
+        natsKv: process.env.NODE_ENV !== "test",
         throttler: {
             // NESTSV_AUTH_THROTTLE_TTL is in seconds, the throttler counts in ms
             ttl: parseInt(process.env.NESTSV_AUTH_THROTTLE_TTL, 10) * 1000,
