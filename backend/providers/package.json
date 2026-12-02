@@ -22,7 +22,7 @@
     "@nestjs/platform-express": "catalog:",
     "@nestjs/typeorm": "catalog:",
     "@tuxify/common": "workspace:*",
-    "nats": "^2.17.0",
+    "nats": "catalog:",
     "pg": "^8.23.1",
     "reflect-metadata": "catalog:",
     "rxjs": "catalog:",
