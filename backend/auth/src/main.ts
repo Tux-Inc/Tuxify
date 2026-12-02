@@ -90,7 +90,7 @@ async function bootstrap() {
     // Bring the database schema up to date before serving (one replica). The
     // tests use an in-memory SQLite database whose schema they create directly.
     if (process.env.AUTH_DB_DRIVER !== "sqlite") {
-        await app.get(MikroORM).getMigrator().up();
+        await app.get(MikroORM).migrator.up();
     }
 
     app.startAllMicroservices();

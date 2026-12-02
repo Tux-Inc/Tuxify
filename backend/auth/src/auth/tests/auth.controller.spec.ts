@@ -83,7 +83,7 @@ describe("AuthController", () => {
         controller = module.get<AuthController>(AuthController);
 
         orm = module.get<MikroORM>(MikroORM);
-        await orm.getSchemaGenerator().createSchema();
+        await orm.schema.create();
 
         jwtService = module.get<JwtService>(JwtService);
 
@@ -469,7 +469,7 @@ describe("AuthController", () => {
     });
 
     afterAll(async () => {
-        await orm.getSchemaGenerator().dropSchema();
+        await orm.schema.drop();
         await orm.close(true);
         await module.close();
     });

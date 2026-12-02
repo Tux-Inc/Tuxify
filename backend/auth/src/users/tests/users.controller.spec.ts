@@ -71,7 +71,7 @@ describe("UsersController", () => {
         service = module.get<UsersService>(UsersService);
         controller = module.get<UsersController>(UsersController);
         orm = module.get<MikroORM>(MikroORM);
-        await orm.getSchemaGenerator().createSchema();
+        await orm.schema.create();
 
         user = await service.create(
             OAuthProvidersEnum.LOCAL,
@@ -231,7 +231,7 @@ describe("UsersController", () => {
     });
 
     afterAll(async () => {
-        await orm.getSchemaGenerator().dropSchema();
+        await orm.schema.drop();
         await orm.close(true);
         await module.close();
     });

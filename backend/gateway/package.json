@@ -28,7 +28,7 @@
         "class-transformer": "catalog:",
         "class-validator": "catalog:",
         "helmet": "^8.3.0",
-        "nats": "catalog:",
+        "@nats-io/transport-node": "catalog:",
         "reflect-metadata": "catalog:",
         "rxjs": "catalog:"
     },

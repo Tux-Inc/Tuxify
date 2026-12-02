@@ -63,7 +63,7 @@ describe("UsersService", () => {
         service = module.get<UsersService>(UsersService);
         commonService = module.get<CommonService>(CommonService);
         orm = module.get<MikroORM>(MikroORM);
-        await orm.getSchemaGenerator().createSchema();
+        await orm.schema.create();
     });
 
     const email = faker.internet.email();
@@ -361,7 +361,7 @@ describe("UsersService", () => {
     });
 
     afterAll(async () => {
-        await orm.getSchemaGenerator().dropSchema();
+        await orm.schema.drop();
         await orm.close(true);
         await module.close();
     });

@@ -9,14 +9,14 @@ Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
 */
 
+import { Collection } from "@mikro-orm/core";
 import {
-    Collection,
     Embedded,
     Entity,
     OneToMany,
     PrimaryKey,
     Property,
-} from "@mikro-orm/core";
+} from "@mikro-orm/decorators/legacy";
 import {
     BCRYPT_HASH_OR_UNSET,
     NAME_REGEX,

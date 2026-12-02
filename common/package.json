@@ -19,15 +19,15 @@
         "@nestjs/core": "catalog:",
         "@nestjs/microservices": "catalog:",
         "@types/node": "catalog:",
-        "nats": "catalog:",
+        "@nats-io/transport-node": "catalog:",
         "reflect-metadata": "catalog:",
         "rxjs": "catalog:",
         "typescript": "catalog:"
     },
     "peerDependencies": {
-        "@nestjs/common": "^11.0.0",
-        "@nestjs/microservices": "^11.0.0",
-        "nats": "^2.0.0",
+        "@nestjs/common": "^12.0.0",
+        "@nestjs/microservices": "^12.0.0",
+        "@nats-io/transport-node": "^3.0.0",
         "rxjs": "^7.0.0"
     }
 }

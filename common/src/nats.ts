@@ -7,8 +7,8 @@ import {
     type NestMicroservice,
     Transport,
 } from "@nestjs/microservices";
-import { NatsRecordSerializer } from "@nestjs/microservices/serializers";
-import { headers as natsHeaders } from "nats";
+import { NatsRecordSerializer } from "@nestjs/microservices/serializers/index.js";
+import { headers as natsHeaders } from "@nats-io/transport-node";
 import {
     REQUEST_ID_HEADER,
     RequestIdInterceptor,

@@ -74,7 +74,7 @@ describe("AppController (e2e)", () => {
         await app.init();
         await app.getHttpAdapter().getInstance().ready();
         // in-memory SQLite database (see setup-env.ts)
-        await app.get(MikroORM).getSchemaGenerator().createSchema();
+        await app.get(MikroORM).schema.create();
     });
 
     // Fixed seed: random data made the suite fail now and then (a first name

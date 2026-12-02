@@ -74,7 +74,7 @@ describe("Oauth2Service", () => {
         usersService = module.get<UsersService>(UsersService);
         commonService = module.get<CommonService>(CommonService);
         orm = module.get<MikroORM>(MikroORM);
-        await orm.getSchemaGenerator().createSchema();
+        await orm.schema.create();
     });
 
     it("should be defined", () => {
@@ -192,7 +192,7 @@ describe("Oauth2Service", () => {
     });
 
     afterAll(async () => {
-        await orm.getSchemaGenerator().dropSchema();
+        await orm.schema.drop();
         await orm.close(true);
         await module.close();
     });

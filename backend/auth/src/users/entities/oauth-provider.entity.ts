@@ -9,14 +9,14 @@ Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
 */
 
+import { PrimaryKeyProp } from "@mikro-orm/core";
 import {
     Entity,
     Enum,
     ManyToOne,
-    PrimaryKeyProp,
     Property,
     Unique,
-} from "@mikro-orm/core";
+} from "@mikro-orm/decorators/legacy";
 import { IsEnum } from "class-validator";
 import { UserEntity } from "./user.entity";
 import { OAuthProvidersEnum } from "../enums/oauth-providers.enum";

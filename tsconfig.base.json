@@ -1,9 +1,12 @@
 // Shared by the backend services. The emitted code stays ES2021: from ES2022 on,
 // class fields use define semantics, which changes how decorated entity and DTO
 // properties are initialised. The ES2023 library typings are fine on Node 24.
+// module nodenext: the services stay CommonJS (no "type": "module"), but
+// TypeScript follows the "exports" of the ES-module-only packages (NestJS 12,
+// MikroORM 7), which Node 24 loads with require().
 {
     "compilerOptions": {
-        "module": "commonjs",
+        "module": "nodenext",
         "target": "ES2021",
         "lib": ["ES2023"],
         "declaration": true,
