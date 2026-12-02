@@ -27,7 +27,7 @@ THE SOFTWARE.
 
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
-import { FormError, FormSubmitEvent } from "@nuxt/ui/dist/runtime/types";
+import type { FormError, FormSubmitEvent } from "#ui/types";
 
 const i18n = useI18n();
 

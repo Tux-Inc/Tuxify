@@ -26,10 +26,10 @@ THE SOFTWARE.
 -->
 
 <script setup lang="ts">
-import { PropType } from "@vue/runtime-core";
-import { IActionReactionInput } from "~/types/IActionReactionInput";
-import { IBlockFullProps } from "~/types/IBlockFullProps";
-import { IBlockInput } from "~/types/IBlockInput";
+import type { PropType } from "vue";
+import type { IActionReactionInput } from "~/types/IActionReactionInput";
+import type { IBlockFullProps } from "~/types/IBlockFullProps";
+import type { IBlockInput } from "~/types/IBlockInput";
 
 const props = defineProps({
     currentBlock: {

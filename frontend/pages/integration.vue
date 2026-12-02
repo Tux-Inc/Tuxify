@@ -27,7 +27,7 @@ THE SOFTWARE.
 
 <script lang="ts" setup>
 import { useI18n } from "vue-i18n";
-import { IServiceDisplay } from "~/types/IServiceDisplay";
+import type { IServiceDisplay } from "~/types/IServiceDisplay";
 
 definePageMeta({
     layout: "navigation",

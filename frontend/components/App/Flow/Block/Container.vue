@@ -27,7 +27,7 @@ THE SOFTWARE.
 
 <script setup lang="ts">
 import { randomUUID } from "uncrypto";
-import { IBlockFullProps } from "~/types/IBlockFullProps";
+import type { IBlockFullProps } from "~/types/IBlockFullProps";
 
 const props = defineProps<{
     flowData: IBlockFullProps[];

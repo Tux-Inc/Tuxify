@@ -28,7 +28,7 @@ THE SOFTWARE.
 <script setup lang="ts">
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
-import type { FormError, FormSubmitEvent } from "@nuxt/ui/dist/runtime/types";
+import type { FormError, FormSubmitEvent } from "#ui/types";
 
 definePageMeta({
     layout: "navigation",

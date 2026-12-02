@@ -25,8 +25,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-import { IBlockInput } from "~/types/IBlockInput";
-import { IBlockFullProps } from "~/types/IBlockFullProps";
+import type { IBlockInput } from "~/types/IBlockInput";
+import type { IBlockFullProps } from "~/types/IBlockFullProps";
 
 /* The `export interface IBlockInputAutocompleteProps` is defining an interface in
 TypeScript. This interface is used to define the props (properties) that can be

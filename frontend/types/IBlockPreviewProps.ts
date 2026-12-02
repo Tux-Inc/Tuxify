@@ -25,7 +25,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-import { IServiceDisplay } from "~/types/IServiceDisplay";
+import type { IServiceDisplay } from "~/types/IServiceDisplay";
 
 /* The `export interface IBlockPreviewProps` is defining an interface named
 `IBlockPreviewProps`. This interface specifies the structure and types of the

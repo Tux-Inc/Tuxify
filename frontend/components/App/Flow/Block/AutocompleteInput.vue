@@ -26,7 +26,7 @@ THE SOFTWARE.
 -->
 
 <script setup lang="ts">
-import { IBlockInputAutocompleteProps } from "~/types/IBlockInputAutocompleteProps";
+import type { IBlockInputAutocompleteProps } from "~/types/IBlockInputAutocompleteProps";
 
 const props: IBlockInputAutocompleteProps =
     defineProps<IBlockInputAutocompleteProps>();

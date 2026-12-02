@@ -27,7 +27,7 @@ THE SOFTWARE.
 
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
-import { IFounderCardProps } from "~/types/IFounderCardProps";
+import type { IFounderCardProps } from "~/types/IFounderCardProps";
 
 definePageMeta({
     layout: "navigation",

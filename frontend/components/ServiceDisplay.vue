@@ -26,7 +26,7 @@ THE SOFTWARE.
 -->
 
 <script lang="ts" setup>
-import { IServiceDisplay } from "~/types/IServiceDisplay";
+import type { IServiceDisplay } from "~/types/IServiceDisplay";
 
 const toast = useToast();
 const emit = defineEmits<{ changed: [] }>();

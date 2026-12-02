@@ -35,7 +35,7 @@ definePageMeta({
 const i18n = useI18n();
 
 import { ref } from "vue";
-import type { FormError, FormSubmitEvent } from "@nuxt/ui/dist/runtime/types";
+import type { FormError, FormSubmitEvent } from "#ui/types";
 
 const state = ref({
     email: undefined,

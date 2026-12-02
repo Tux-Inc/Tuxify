@@ -25,9 +25,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-import { IBlockPreviewProps } from "~/types/IBlockPreviewProps";
-import { IActionReactionInput } from "~/types/IActionReactionInput";
-import { IActionReactionOutput } from "~/types/IActionReactionOutput";
+import type { IBlockPreviewProps } from "~/types/IBlockPreviewProps";
+import type { IActionReactionInput } from "~/types/IActionReactionInput";
+import type { IActionReactionOutput } from "~/types/IActionReactionOutput";
 
 /* The `export interface IBlockFullProps` is defining an interface in TypeScript.
 This interface extends another interface called `IBlockPreviewProps`. */
