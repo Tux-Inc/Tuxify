@@ -122,9 +122,24 @@ pnpm --filter @tuxify/frontend exec cap open android   # Android Studio (Java 21
 pnpm --filter @tuxify/frontend exec cap open ios       # Xcode
 ```
 
-By default the app shows the production site (`server.url`). With
-`CAPACITOR_SERVER_URL=` (empty) at `cap sync`, it embeds the generated site
-instead; this choice is still open.
+The app **embeds the generated site** (built with `NUXT_IS_CAPACITOR=true`):
+it opens on the app, works offline (font and icons are bundled, nothing is
+loaded from a CDN) and calls the API at `API_BASE_URL` / `API_AUTH_BASE_URL`.
+API requests go through Capacitor's native HTTP stack (`CapacitorHttp`,
+`CapacitorCookies`): for the web view the API is another site, so the
+`SameSite=Strict` refresh cookie would otherwise never be sent.
+`CAPACITOR_SERVER_URL` (at `cap sync`) makes the app show a remote site
+instead, e.g. `nuxt dev` for live reload.
+
+Against the local stack (Docker Compose), Android debug builds may use plain
+HTTP to `localhost` and `10.0.2.2` (`android/app/src/debug`, never in
+release builds):
+
+```bash
+API_BASE_URL=http://localhost:3000 API_AUTH_BASE_URL=http://localhost:3010 \
+  pnpm --filter @tuxify/frontend build:mobile
+adb reverse tcp:3000 tcp:3000 && adb reverse tcp:3010 tcp:3010
+```
 
 Release builds take their version from the pipeline:
 `./gradlew bundleRelease -PversionCode=42 -PversionName=1.2.0` (signed with the

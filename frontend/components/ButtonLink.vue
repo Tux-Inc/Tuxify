@@ -36,11 +36,11 @@ let isHovering = ref(false);
         @pointerleave="isHovering = false"
     >
         <div v-if="props.iconPosition === 'left'">
-            <i :class="props.icon"></i>
+            <UIcon v-if="props.icon" :name="props.icon" />
         </div>
         {{ props.text }}
         <div v-if="props.iconPosition === 'right'">
-            <i :class="props.icon"></i>
+            <UIcon v-if="props.icon" :name="props.icon" />
         </div>
         <Tooltip :text="props.tooltip" :isVisible="isHovering" />
     </button>
