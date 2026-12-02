@@ -25,7 +25,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-import { IBlockFullProps } from "~/types/IBlockFullProps";
+import type { IBlockFullProps } from "~/types/IBlockFullProps";
 
 /* The `export interface IFlow` is defining an interface in TypeScript called
 `IFlow`. */

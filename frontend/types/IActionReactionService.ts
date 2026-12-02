@@ -25,7 +25,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-import { IActionReaction } from "~/types/IActionReaction";
+import type { IActionReaction } from "~/types/IActionReaction";
 
 /* The `export interface IActionReactionService` is defining an interface in
 TypeScript. */

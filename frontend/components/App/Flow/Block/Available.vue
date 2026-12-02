@@ -26,10 +26,10 @@ THE SOFTWARE.
 -->
 
 <script setup lang="ts">
-import { IBlockFullProps } from "~/types/IBlockFullProps";
-import { IActionReaction } from "~/types/IActionReaction";
-import { IBlockAvailableProps } from "~/types/IBlockAvailableProps";
-import { IActionReactionService } from "~/types/IActionReactionService";
+import type { IBlockFullProps } from "~/types/IBlockFullProps";
+import type { IActionReaction } from "~/types/IActionReaction";
+import type { IBlockAvailableProps } from "~/types/IBlockAvailableProps";
+import type { IActionReactionService } from "~/types/IActionReactionService";
 
 const search = ref("");
 const toast = useToast();

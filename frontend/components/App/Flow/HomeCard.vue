@@ -26,7 +26,7 @@ THE SOFTWARE.
 -->
 
 <script setup lang="ts">
-import { IFlow } from "~/types/IFlow";
+import type { IFlow } from "~/types/IFlow";
 
 const props = defineProps({
     flow: {

@@ -26,7 +26,7 @@ THE SOFTWARE.
 -->
 
 <script setup lang="ts">
-import { IServiceDisplay } from "~/types/IServiceDisplay";
+import type { IServiceDisplay } from "~/types/IServiceDisplay";
 
 definePageMeta({
     layout: "app-navigation",

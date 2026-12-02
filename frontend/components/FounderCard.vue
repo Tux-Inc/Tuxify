@@ -26,7 +26,7 @@ THE SOFTWARE.
 -->
 
 <script setup lang="ts">
-import { IFounderCardProps, ISocialProps } from "~/types/IFounderCardProps";
+import type { IFounderCardProps, ISocialProps } from "~/types/IFounderCardProps";
 
 const props = withDefaults(defineProps<IFounderCardProps>(), {
     image: "",

@@ -26,7 +26,7 @@ THE SOFTWARE.
 -->
 
 <script setup lang="ts">
-import { IButtonLinkProps } from "~/types/IButtonLinkProps";
+import type { IButtonLinkProps } from "~/types/IButtonLinkProps";
 
 const props = withDefaults(defineProps<IButtonLinkProps>(), {
     text: "",

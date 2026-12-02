@@ -26,8 +26,8 @@ THE SOFTWARE.
 -->
 
 <script setup lang="ts">
-import { IFlow } from "~/types/IFlow";
-import { IBlockFullProps } from "~/types/IBlockFullProps";
+import type { IFlow } from "~/types/IFlow";
+import type { IBlockFullProps } from "~/types/IBlockFullProps";
 definePageMeta({
     layout: "app-navigation",
 });

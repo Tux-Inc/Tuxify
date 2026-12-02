@@ -27,9 +27,9 @@ THE SOFTWARE.
 
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
-import { IRadioProps } from "~/types/IRadioProps";
-import { IDebitCardProps } from "~/types/IDebitCardProps";
-import { FormError, FormSubmitEvent } from "@nuxt/ui/dist/runtime/types";
+import type { IRadioProps } from "~/types/IRadioProps";
+import type { IDebitCardProps } from "~/types/IDebitCardProps";
+import type { FormError, FormSubmitEvent } from "#ui/types";
 
 const state = ref<IDebitCardProps>({
     card: "visa",

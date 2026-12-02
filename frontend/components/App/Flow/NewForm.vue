@@ -26,8 +26,8 @@ THE SOFTWARE.
 -->
 
 <script setup lang="ts">
-import { IFlow } from "~/types/IFlow";
-import { FormError, FormSubmitEvent } from "@nuxt/ui/dist/runtime/types";
+import type { IFlow } from "~/types/IFlow";
+import type { FormError, FormSubmitEvent } from "#ui/types";
 
 const toast = useToast();
 const { $event } = useNuxtApp();

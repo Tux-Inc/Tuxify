@@ -27,7 +27,7 @@ THE SOFTWARE.
 
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
-import { IFlow } from "~/types/IFlow";
+import type { IFlow } from "~/types/IFlow";
 
 definePageMeta({
     layout: "app-navigation",

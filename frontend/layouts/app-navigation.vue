@@ -26,7 +26,7 @@ THE SOFTWARE.
 -->
 
 <script setup lang="ts">
-import { Command, Group } from "@nuxt/ui/dist/runtime/types";
+import type { Command, Group } from "#ui/types";
 
 const toast = useToast();
 const router = useRouter();

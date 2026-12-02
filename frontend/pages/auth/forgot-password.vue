@@ -38,7 +38,7 @@ const toast = useToast();
 const runtimeConfig = useRuntimeConfig();
 const router = useRouter();
 
-import type { FormError, FormSubmitEvent } from "@nuxt/ui/dist/runtime/types";
+import type { FormError, FormSubmitEvent } from "#ui/types";
 const state = ref({
     email: undefined,
 });

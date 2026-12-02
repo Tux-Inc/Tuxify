@@ -28,7 +28,7 @@ THE SOFTWARE.
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 import { useColorMode } from "@vueuse/core";
-import { ISelectOptionsProps, ISelectProps } from "~/types/ISelectProps";
+import type { ISelectOptionsProps, ISelectProps } from "~/types/ISelectProps";
 
 const i18n = useI18n();
 const colorMode = useColorMode();

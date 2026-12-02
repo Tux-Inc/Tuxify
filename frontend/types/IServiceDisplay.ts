@@ -25,8 +25,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-import { IActionDisplay } from "~/types/IActionDisplay";
-import { IReactionDisplay } from "~/types/IReactionDisplay";
+import type { IActionDisplay } from "~/types/IActionDisplay";
+import type { IReactionDisplay } from "~/types/IReactionDisplay";
 
 /* The `export interface IServiceDisplay` is defining an interface in TypeScript.
 An interface is a way to define the structure of an object. In this case, the

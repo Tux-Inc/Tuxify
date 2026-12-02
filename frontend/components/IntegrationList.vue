@@ -26,7 +26,7 @@ THE SOFTWARE.
 -->
 
 <script setup lang="ts">
-import { IIntegrationList } from "~/types/IIntegrationList";
+import type { IIntegrationList } from "~/types/IIntegrationList";
 
 const props = withDefaults(defineProps<IIntegrationList>(), {
     title: "",
