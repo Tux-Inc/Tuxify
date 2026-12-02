@@ -47,7 +47,8 @@
         },
         "footer": {
             "poweredBy": "Propulsé par <span class=\"text-red-500 dark:text-red-400\">♥</span> by <a href=\"https://github.com/tux-inc\" class=\"font-medium text-gray-900 dark:text-gray-100 hover:underline\">Tux Inc.</a>",
-            "publishedWith": "Publié sous licence <a href=\"https://github.com/tux-inc\" class=\"font-medium text-gray-900 dark:text-gray-100 hover:underline\">MIT License</a>"
+            "publishedWith": "Publié sous licence <a href=\"https://github.com/tux-inc\" class=\"font-medium text-gray-900 dark:text-gray-100 hover:underline\">MIT License</a>",
+            "privacy": "Confidentialité"
         },
         "home": {
             "hero": {
@@ -422,6 +423,18 @@
                     "success": "Vos préférences ont été mises à jour avec succès.",
                     "error": "Une erreur s'est produite lors de la mise à jour de vos préférences. Veuillez réessayer plus tard."
                 }
+            },
+            "deleteAccount": {
+                "title": "Supprimer mon compte",
+                "description": "Votre compte, vos flows et les services liés (avec leurs jetons d'accès) sont supprimés. Cette action est définitive.",
+                "button": "Supprimer mon compte",
+                "modalTitle": "Supprimer votre compte ?",
+                "passwordLabel": "Saisissez votre mot de passe pour confirmer",
+                "emailLabel": "Saisissez l'email de votre compte pour confirmer",
+                "cancel": "Annuler",
+                "confirm": "Supprimer définitivement",
+                "success": "Votre compte a été supprimé.",
+                "error": "Le compte n'a pas pu être supprimé. Vérifiez ce que vous avez saisi."
             }
         }
     }
