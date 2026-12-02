@@ -52,14 +52,14 @@ import { Public } from "../auth/decorators/public.decorator";
 import { CallbackQueryDto } from "./dtos/callback-query.dto";
 import { OAuthProvidersEnum } from "../users/enums/oauth-providers.enum";
 import { ApiNotFoundResponse, ApiResponse, ApiTags } from "@nestjs/swagger";
-// import { FastifyThrottlerGuard } from '../auth/guards/fastify-throttler.guard';
+import { FastifyThrottlerGuard } from "../auth/guards/fastify-throttler.guard";
 import { IAuthResponseTokensInterface } from "./interfaces/auth-response-tokens.interface";
 
 /* The `Oauth2Controller` class handles OAuth2 authentication and redirects users
 to the respective OAuth providers for login and callback. */
 @ApiTags("Oauth2")
 @Controller("api/auth/ext")
-// @UseGuards(FastifyThrottlerGuard)
+@UseGuards(FastifyThrottlerGuard)
 export class Oauth2Controller {
     /** Signed cookie binding an OAuth login to the browser that started it. */
     private static readonly STATE_COOKIE = "oauth_state";

@@ -3,6 +3,7 @@
 // and refresh/logout no longer accept it from a header.
 import fastifyCookie from "@fastify/cookie";
 import { Test } from "@nestjs/testing";
+import { ThrottlerModule } from "@nestjs/throttler";
 import { ConfigService } from "@nestjs/config";
 import {
     FastifyAdapter,
@@ -55,6 +56,11 @@ describe("Session cookie", () => {
 
     beforeAll(async () => {
         const moduleRef = await Test.createTestingModule({
+            imports: [
+                ThrottlerModule.forRoot({
+                    throttlers: [{ ttl: 60_000, limit: 1000 }],
+                }),
+            ],
             controllers: [AuthController],
             providers: [
                 { provide: AuthService, useValue: authService },

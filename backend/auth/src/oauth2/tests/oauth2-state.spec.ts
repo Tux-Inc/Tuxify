@@ -3,6 +3,7 @@
 // app with @fastify/cookie, like main.ts; the OAuth provider calls are faked.
 import fastifyCookie from "@fastify/cookie";
 import { Test } from "@nestjs/testing";
+import { ThrottlerModule } from "@nestjs/throttler";
 import { ConfigService } from "@nestjs/config";
 import {
     FastifyAdapter,
@@ -45,6 +46,11 @@ describe("OAuth login state", () => {
 
     beforeAll(async () => {
         const moduleRef = await Test.createTestingModule({
+            imports: [
+                ThrottlerModule.forRoot({
+                    throttlers: [{ ttl: 60_000, limit: 1000 }],
+                }),
+            ],
             controllers: [Oauth2Controller],
             providers: [
                 { provide: Oauth2Service, useValue: oauth2Service },
