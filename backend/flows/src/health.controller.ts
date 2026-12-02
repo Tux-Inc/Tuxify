@@ -4,7 +4,8 @@
 import { Controller } from "@nestjs/common";
 import { MessagePattern } from "@nestjs/microservices";
 import { healthSubject, ServiceHealth } from "@tuxify/common";
-import { Connection } from "mongoose";
+// type only: mongoose is CommonJS and Node does not see this named export
+import type { Connection } from "mongoose";
 import { InjectConnection } from "@nestjs/mongoose";
 
 /** Answers the gateway health check (GET /health) over NATS. */

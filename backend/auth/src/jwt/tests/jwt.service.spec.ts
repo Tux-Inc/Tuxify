@@ -10,7 +10,7 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { promisify } from "util";
-import { sign } from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 import { config } from "../../config/index.js";
 import { faker } from "@faker-js/faker";
 import { JwtService } from "../jwt.service.js";
@@ -86,7 +86,7 @@ describe("JwtService", () => {
         });
 
         it("should throw an error if the token is expired", async () => {
-            const expiredToken = sign(
+            const expiredToken = jwt.sign(
                 {
                     id: user.id,
                     version: user.credentials.version,

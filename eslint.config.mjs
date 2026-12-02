@@ -16,12 +16,10 @@ export default tseslint.config(
     {
         files: ["backend/**/*.ts", "common/**/*.ts"],
         languageOptions: {
-            globals: { ...globals.node, ...globals.jest },
+            globals: { ...globals.node, ...globals.vitest },
         },
         rules: {
             "@typescript-eslint/no-explicit-any": "off",
-            // `import x = require("...")` is the typed way to load a CommonJS export
-            "@typescript-eslint/no-require-imports": ["error", { allowAsImport: true }],
             "@typescript-eslint/no-unused-vars": [
                 "error",
                 { argsIgnorePattern: "^_", varsIgnorePattern: "^_", caughtErrors: "none" },

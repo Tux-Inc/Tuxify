@@ -9,6 +9,7 @@ Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
 */
 
+import { createRequire } from "node:module";
 import { join } from "path";
 import { UserEntity } from "../users/entities/user.entity.js";
 import { OAuthProviderEntity } from "../users/entities/oauth-provider.entity.js";
@@ -32,13 +33,13 @@ import { defineConfig as definePGConfig } from "@mikro-orm/postgresql";
  * a dev dependency, loaded only here so that production images never need it.
  */
 function sqliteTestConfig(options: Record<string, unknown>) {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const require = createRequire(import.meta.url);
     const { defineConfig } = require("@mikro-orm/libsql");
     return defineConfig({ ...options, dbName: ":memory:" });
 }
 
 export function config(): IConfig {
-    const keysDir = join(__dirname, "..", "..", "keys");
+    const keysDir = join(import.meta.dirname, "..", "..", "keys");
     const publicKey = loadKey(
         "JWT_ACCESS_PUBLIC_KEY",
         join(keysDir, "public.key"),

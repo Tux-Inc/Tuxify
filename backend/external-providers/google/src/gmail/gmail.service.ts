@@ -22,7 +22,7 @@ import {
 } from "@tuxify/common";
 import { SendEmailInput } from "./dtos/send-email-input.dto.js";
 
-import MailComposer = require("nodemailer/lib/mail-composer");
+import MailComposer from "nodemailer/lib/mail-composer/index.js";
 
 /* The GmailService class is responsible for sending emails and managing user
 subscriptions to Gmail publishers. */

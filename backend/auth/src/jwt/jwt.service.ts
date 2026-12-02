@@ -24,7 +24,7 @@ import {
     IRefreshToken,
 } from "./interfaces/refresh-token.interface.js";
 import { randomUUID } from "crypto";
-import * as jwt from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 import { ConfigService } from "@nestjs/config";
 import { TokenTypeEnum } from "./enums/token-type.enum.js";
 import { CommonService } from "../common/common.service.js";
