@@ -69,8 +69,8 @@ describe("CommonService", () => {
     });
 
     describe("entity actions", () => {
-        const repository =
-            new EntityRepositoryMock() as unknown as EntityRepository<EntityMock>;
+        const mock = new EntityRepositoryMock();
+        const repository = mock as unknown as EntityRepository<EntityMock>;
         const entity = new EntityMock("Valid Name");
 
         it("check entity existence", () => {
@@ -87,11 +87,11 @@ describe("CommonService", () => {
 
         it("save entity", async () => {
             await service.saveEntity(repository, entity);
-            expect(repository.flush).toHaveBeenCalledTimes(1);
+            expect(mock.em.flush).toHaveBeenCalledTimes(1);
 
             await service.saveEntity(repository, entity, true);
-            expect(repository.persist).toHaveBeenCalledTimes(1);
-            expect(repository.flush).toHaveBeenCalledTimes(2);
+            expect(mock.em.persist).toHaveBeenCalledTimes(1);
+            expect(mock.em.flush).toHaveBeenCalledTimes(2);
 
             await expect(
                 service.saveEntity(repository, new EntityMock("a!cc")),
@@ -99,8 +99,10 @@ describe("CommonService", () => {
         });
 
         it("remove entity", async () => {
+            mock.em.flush.mockClear();
             await service.removeEntity(repository, entity);
-            expect(repository.removeAndFlush).toHaveBeenCalledTimes(1);
+            expect(mock.em.remove).toHaveBeenCalledWith(entity);
+            expect(mock.em.flush).toHaveBeenCalledTimes(1);
         });
     });
 

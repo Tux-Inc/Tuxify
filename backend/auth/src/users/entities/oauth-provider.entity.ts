@@ -29,7 +29,7 @@ import {
     Entity,
     Enum,
     ManyToOne,
-    PrimaryKeyType,
+    PrimaryKeyProp,
     Property,
     Unique,
 } from "@mikro-orm/core";
@@ -56,7 +56,7 @@ export class OAuthProviderEntity implements IOAuthProvider {
         entity: () => UserEntity,
         inversedBy: (u) => u.oauthProviders,
         primary: true,
-        onDelete: "cascade",
+        deleteRule: "cascade",
     })
     public user: UserEntity;
 
@@ -66,5 +66,5 @@ export class OAuthProviderEntity implements IOAuthProvider {
     @Property({ onUpdate: () => new Date() })
     public updatedAt: Date = new Date();
 
-    [PrimaryKeyType]?: [OAuthProvidersEnum, number];
+    [PrimaryKeyProp]?: ["provider", "user"];
 }

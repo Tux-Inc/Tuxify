@@ -29,11 +29,18 @@ import { ExecutionContext, Injectable } from "@nestjs/common";
 import { ThrottlerGuard } from "@nestjs/throttler";
 import { FastifyReply, FastifyRequest } from "fastify";
 
-/* The `FastifyThrottlerGuard` class extends the `ThrottlerGuard` class and
-provides a method to get the request and response objects from the Fastify
-framework's execution context. */
+/* Rate limit of the HTTP routes (sign-in, sign-up, password reset, OAuth...).
+The same controllers also answer NATS messages from the other services: those
+are not throttled. */
 @Injectable()
 export class FastifyThrottlerGuard extends ThrottlerGuard {
+    public async canActivate(context: ExecutionContext): Promise<boolean> {
+        if (context.getType() !== "http") {
+            return true;
+        }
+        return super.canActivate(context);
+    }
+
     public getRequestResponse(context: ExecutionContext) {
         const http = context.switchToHttp();
         return {

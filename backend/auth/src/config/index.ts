@@ -44,7 +44,7 @@ import { defineConfig as definePGConfig } from "@mikro-orm/postgresql";
  */
 function sqliteTestConfig(options: Record<string, unknown>) {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { defineConfig } = require("@mikro-orm/sqlite");
+    const { defineConfig } = require("@mikro-orm/libsql");
     return defineConfig({ ...options, dbName: ":memory:" });
 }
 
@@ -129,7 +129,8 @@ export function config(): IConfig {
                 : {}),
         },
         throttler: {
-            ttl: parseInt(process.env.NESTSV_AUTH_THROTTLE_TTL, 10),
+            // NESTSV_AUTH_THROTTLE_TTL is in seconds, the throttler counts in ms
+            ttl: parseInt(process.env.NESTSV_AUTH_THROTTLE_TTL, 10) * 1000,
             limit: parseInt(process.env.NESTSV_AUTH_THROTTLE_LIMIT, 10),
         },
         testing,

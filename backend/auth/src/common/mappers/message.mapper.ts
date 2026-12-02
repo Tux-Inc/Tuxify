@@ -26,7 +26,7 @@ THE SOFTWARE.
 */
 
 import { ApiProperty } from "@nestjs/swagger";
-import { v4 } from "uuid";
+import { randomUUID } from "crypto";
 import { IMessage } from "../interfaces/message.interface";
 
 /* The MessageMapper class is a TypeScript class that represents a message with an
@@ -54,7 +54,7 @@ export class MessageMapper implements IMessage {
      * the object being constructed.
      */
     constructor(message: string) {
-        this.id = v4();
+        this.id = randomUUID();
         this.message = message;
     }
 }

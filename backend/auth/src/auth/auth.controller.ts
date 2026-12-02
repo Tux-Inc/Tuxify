@@ -36,6 +36,7 @@ import {
     Req,
     Res,
     UnauthorizedException,
+    UseGuards,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import {
@@ -67,7 +68,7 @@ import {
     readRefreshCookie,
     setRefreshCookie,
 } from "../common/utils/refresh-cookie.util";
-// import { FastifyThrottlerGuard } from './guards/fastify-throttler.guard';
+import { FastifyThrottlerGuard } from "./guards/fastify-throttler.guard";
 import { AuthResponseUserMapper } from "./mappers/auth-response-user.mapper";
 import { IAuthResponseUser } from "./interfaces/auth-response-user.interface";
 import { OAuthProvidersResponseMapper } from "./mappers/oauth-provider-response.mapper";
@@ -77,7 +78,7 @@ import { IOAuthProvidersResponse } from "./interfaces/oauth-provider-response.in
 corresponding logic. */
 @ApiTags("Auth")
 @Controller("api/auth")
-// @UseGuards(FastifyThrottlerGuard)
+@UseGuards(FastifyThrottlerGuard)
 export class AuthController {
     private readonly cookieName: string;
     private readonly refreshTime: number;

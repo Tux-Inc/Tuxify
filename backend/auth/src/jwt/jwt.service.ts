@@ -39,7 +39,7 @@ import {
     IRefreshPayload,
     IRefreshToken,
 } from "./interfaces/refresh-token.interface";
-import { v4 } from "uuid";
+import { randomUUID } from "crypto";
 import * as jwt from "jsonwebtoken";
 import { ConfigService } from "@nestjs/config";
 import { TokenTypeEnum } from "./enums/token-type.enum";
@@ -182,7 +182,7 @@ export class JwtService {
      * @param {string} [tokenId] - The `tokenId` parameter is an optional string
      * that represents the unique identifier for the token. It is used in the case
      * of refresh tokens to track and manage the validity of the token. If a
-     * `tokenId` is not provided, a new one will be generated using the `v4()`
+     * `tokenId` is not provided, a new one will be generated using the `randomUUID()`
      * function from
      * @returns a Promise that resolves to a string.
      */
@@ -220,7 +220,7 @@ export class JwtService {
                         {
                             id: user.id,
                             version: user.credentials.version,
-                            tokenId: tokenId ?? v4(),
+                            tokenId: tokenId ?? randomUUID(),
                         },
                         refreshSecret,
                         {
