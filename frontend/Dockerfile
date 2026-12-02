@@ -16,6 +16,6 @@ COPY . .
 RUN pnpm install --frozen-lockfile --offline --filter "{./frontend}..."
 RUN pnpm --filter ./frontend generate
 
-FROM nginx:latest AS production
+FROM nginx:stable-alpine AS production
 COPY --from=build /repo/frontend/.output/public /app/
 COPY frontend/nginx.conf /etc/nginx/nginx.conf
