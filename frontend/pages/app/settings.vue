@@ -9,6 +9,9 @@ Copyright (c) 2023 Tux Inc.
 -->
 
 <script setup lang="ts">
+// The billing form is a mock-up: shown by nuxt dev only, never in production
+// builds (site and mobile app).
+const showBilling = import.meta.dev;
 import { useI18n } from "vue-i18n";
 
 definePageMeta({
@@ -70,7 +73,8 @@ const { isMobile } = useDevice();
         <div class="flex flex-col gap-4 mt-10">
             <ProfileCard :display-title="true" />
             <AccountSettings />
-            <DebitCard />
+            <!-- mock-up, no payment behind it: only in development (TODO D4) -->
+            <DebitCard v-if="showBilling" />
             <UserPreferences />
             <DeleteAccount />
         </div>
