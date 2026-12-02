@@ -12,13 +12,13 @@ Copyright (c) 2023 Tux Inc.
 import {
     BadRequestException,
     ConflictException,
+    Inject,
     Injectable,
     UnauthorizedException,
 } from "@nestjs/common";
 import { compare, hash } from "bcrypt";
 import { isInt } from "class-validator";
 import { QueryOrder } from "@mikro-orm/core";
-import { PasswordDto } from "./dtos/password.dto";
 import { UserEntity } from "./entities/user.entity";
 import { InjectRepository } from "@mikro-orm/nestjs";
 import { UpdateUserDto } from "./dtos/update-user.dto";
@@ -30,6 +30,9 @@ import { OAuthProvidersEnum } from "./enums/oauth-providers.enum";
 import { isNull, isUndefined } from "../common/utils/validation.util";
 import { OAuthProviderEntity } from "./entities/oauth-provider.entity";
 import { CredentialsEmbeddable } from "./embeddables/credentials.embeddable";
+import { ClientProxy } from "@nestjs/microservices";
+import { USER_DELETED, UserDeletedEvent } from "@tuxify/common";
+import { DeleteAccountDto } from "./dtos/delete-account.dto";
 
 /* The UsersService class is responsible for handling user-related operations such
 as creating, finding, updating, and deleting users, as well as managing user
@@ -62,6 +65,7 @@ export class UsersService {
         @InjectRepository(OAuthProviderEntity)
         private readonly oauthProvidersRepository: EntityRepository<OAuthProviderEntity>,
         private readonly commonService: CommonService,
+        @Inject("NATS_CLIENT") private readonly natsClient: ClientProxy,
     ) {}
 
     /**
@@ -392,19 +396,36 @@ export class UsersService {
      * user's password.
      * @param {number} userId - The `userId` parameter is the unique identifier of
      * the user that needs to be deleted. It is of type `number`.
-     * @param {PasswordDto} dto - The `dto` parameter is an object of type
-     * `PasswordDto`. It likely contains the password that the user wants to use
-     * for authentication.
+     * @param {DeleteAccountDto} dto - The password of the account, or for an
+     * account created with an external provider (no password), its email typed
+     * again.
      * @returns a Promise that resolves to a UserEntity object.
      */
-    public async delete(userId: number, dto: PasswordDto): Promise<UserEntity> {
+    public async delete(
+        userId: number,
+        dto: DeleteAccountDto,
+    ): Promise<UserEntity> {
         const user = await this.findOneById(userId);
 
-        if (!(await compare(dto.password, user.password))) {
+        if (user.password === "UNSET") {
+            // account created with an external provider: no password to check,
+            // the email typed again confirms the deletion
+            if (dto.email?.trim().toLowerCase() !== user.email) {
+                throw new BadRequestException(
+                    "Type the email of the account to confirm",
+                );
+            }
+        } else if (
+            !dto.password ||
+            !(await compare(dto.password, user.password))
+        ) {
             throw new BadRequestException("Wrong password");
         }
 
         await this.commonService.removeEntity(this.usersRepository, user);
+        // the other services delete the data of this user (flows, links)
+        const event: UserDeletedEvent = { userId };
+        this.natsClient.emit(USER_DELETED, event);
         return user;
     }
 

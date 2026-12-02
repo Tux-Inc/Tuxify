@@ -29,6 +29,8 @@ import { createResponseMock } from "../../common/tests/mocks/response.mock";
 import { AuthResponseUserMapper } from "../../auth/mappers/auth-response-user.mapper";
 
 describe("UsersController", () => {
+    // user.deleted events sent to the other services
+    const natsClient = { emit: jest.fn() };
     let module: TestingModule,
         service: UsersService,
         controller: UsersController,
@@ -58,7 +60,11 @@ describe("UsersController", () => {
                 MikroOrmModule.forFeature([UserEntity, OAuthProviderEntity]),
                 CommonModule,
             ],
-            providers: [UsersService, CommonModule],
+            providers: [
+                UsersService,
+                CommonModule,
+                { provide: "NATS_CLIENT", useValue: natsClient },
+            ],
             controllers: [UsersController],
         }).compile();
 

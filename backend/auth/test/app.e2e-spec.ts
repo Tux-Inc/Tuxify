@@ -16,6 +16,8 @@ import {
 import request from "supertest";
 import { faker } from "@faker-js/faker";
 import fastifyCookie from "@fastify/cookie";
+import fastifyCors from "@fastify/cors";
+import { corsOptions } from "../src/config/cors";
 import { AppModule } from "../src/app.module";
 import { ConfigService } from "@nestjs/config";
 import { JwtService } from "../src/jwt/jwt.service";
@@ -59,6 +61,7 @@ describe("AppController (e2e)", () => {
         commonService = app.get(CommonService);
 
         const configService = app.get(ConfigService);
+        await app.register(fastifyCors, corsOptions("http://localhost:8080"));
         await app.register(fastifyCookie, {
             secret: configService.get<string>("COOKIE_SECRET"),
         });
@@ -89,6 +92,25 @@ describe("AppController (e2e)", () => {
         },
     } as IUser;
     const newEmail = faker.internet.email().toLowerCase();
+
+    describe("CORS", () => {
+        it("lets the site send PATCH and DELETE (account update and deletion)", async () => {
+            const res = await request(app.getHttpServer())
+                .options("/api/users")
+                .set("Origin", "http://localhost:8080")
+                .set("Access-Control-Request-Method", "DELETE")
+                .expect(204);
+            expect(res.headers["access-control-allow-origin"]).toBe(
+                "http://localhost:8080",
+            );
+            expect(res.headers["access-control-allow-methods"]).toContain(
+                "DELETE",
+            );
+            expect(res.headers["access-control-allow-methods"]).toContain(
+                "PATCH",
+            );
+        });
+    });
 
     describe("health (Kubernetes probes)", () => {
         it("answers 200 with the database state, without authentication", async () => {
@@ -339,6 +361,8 @@ describe("AppController (e2e)", () => {
                     user: expect.any(Object),
                     accessToken: expect.any(String),
                 });
+                // tells the settings page what deleting the account requires
+                expect(response.body.user.hasPassword).toBe(true);
             });
 
             it("should sign in the user with username", async () => {
@@ -866,6 +890,10 @@ describe("AppController (e2e)", () => {
                         password,
                     })
                     .expect(HttpStatus.NO_CONTENT);
+                // flows and providers delete the data of the account
+                expect(natsClient.emit).toHaveBeenCalledWith("user.deleted", {
+                    userId: signInRes.body.user.id,
+                });
             });
         });
     });

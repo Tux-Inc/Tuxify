@@ -15,6 +15,7 @@ import {
 } from "@nestjs/platform-fastify";
 import * as process from "process";
 import fastifyCors from "@fastify/cors";
+import { corsOptions } from "./config/cors";
 import { AppModule } from "./app.module";
 import { MikroORM } from "@mikro-orm/core";
 import { NestFactory } from "@nestjs/core";
@@ -56,22 +57,12 @@ async function bootstrap() {
             snapshot: process.env.NEST_DEVTOOLS === "true",
         },
     );
-    const whitelist = (
-        process.env.CORS_ORIGINS ||
-        "http://localhost:8080,https://tuxify.tux-inc.com"
-    )
-        .split(",")
-        .map((origin) => origin.trim())
-        .filter(Boolean);
     const configService = app.get(ConfigService);
     app.register(fastifyCookie, {
         secret: configService.get<string>("COOKIE_SECRET"),
     });
     app.register(fastifyHelmet);
-    app.register(fastifyCors, {
-        credentials: true,
-        origin: whitelist,
-    });
+    app.register(fastifyCors, corsOptions());
     // correlation id of the HTTP requests (sent by the client or created)
     app.useGlobalInterceptors(new RequestIdInterceptor());
     app.useGlobalPipes(

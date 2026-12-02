@@ -21,4 +21,5 @@ export interface IAuthResponseUser {
     email: string;
     createdAt: string;
     updatedAt: string;
+    hasPassword: boolean;
 }

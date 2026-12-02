@@ -64,6 +64,14 @@ export class AuthResponseUserMapper implements IAuthResponseUser {
     })
     public updatedAt: string;
 
+    @ApiProperty({
+        description:
+            "False for an account created with Google, Microsoft or GitHub (no password)",
+        example: true,
+        type: Boolean,
+    })
+    public hasPassword: boolean;
+
     /**
      * The constructor function assigns the values from the IAuthResponseUser
      * interface to the current object.
@@ -93,6 +101,8 @@ export class AuthResponseUserMapper implements IAuthResponseUser {
             email: user.email,
             createdAt: user.createdAt.toISOString(),
             updatedAt: user.updatedAt.toISOString(),
+            // accounts created with an external provider have no password
+            hasPassword: user.password !== "UNSET",
         });
     }
 }
