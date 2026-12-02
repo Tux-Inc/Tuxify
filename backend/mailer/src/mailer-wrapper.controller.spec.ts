@@ -21,27 +21,31 @@ describe("MailerWrapperController", () => {
     it("sends the confirmation email with its link to the new user", () => {
         controller.handleUserCreated({
             email: "jane@example.com",
-            confirmationLink: "https://tuxify.fr/auth/confirm-email?token=abc",
+            confirmationLink:
+                "https://tuxify.tux-inc.com/auth/confirm-email?token=abc",
         });
         expect(sendMail).toHaveBeenCalledWith({
             to: "jane@example.com",
             subject: "Confirm your email",
             template: "confirm-email",
-            context: { link: "https://tuxify.fr/auth/confirm-email?token=abc" },
+            context: {
+                link: "https://tuxify.tux-inc.com/auth/confirm-email?token=abc",
+            },
         });
     });
 
     it("sends the reset password email with its link", () => {
         controller.handleUserResetPassword({
             email: "jane@example.com",
-            resetLink: "https://tuxify.fr/auth/reset-password?token=xyz",
+            resetLink:
+                "https://tuxify.tux-inc.com/auth/reset-password?token=xyz",
         } as any);
         expect(sendMail).toHaveBeenCalledWith({
             to: "jane@example.com",
             subject: "Reset your password",
             template: "reset-password",
             context: {
-                link: "https://tuxify.fr/auth/reset-password?token=xyz",
+                link: "https://tuxify.tux-inc.com/auth/reset-password?token=xyz",
             },
         });
     });

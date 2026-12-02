@@ -14,7 +14,12 @@ COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 RUN pnpm fetch --frozen-lockfile
 COPY . .
 RUN pnpm install --frozen-lockfile --offline --filter "{./frontend}..."
-RUN pnpm --filter ./frontend generate
+# The site is static: the API URLs are written into it at build time.
+# Defaults: nuxt.config.ts (https://tuxify.tux-inc.com/api and /api/auth).
+ARG API_BASE_URL
+ARG API_AUTH_BASE_URL
+RUN API_BASE_URL="$API_BASE_URL" API_AUTH_BASE_URL="$API_AUTH_BASE_URL" \
+    pnpm --filter ./frontend generate
 
 FROM nginx:stable-alpine AS production
 COPY --from=build /repo/frontend/.output/public /app/

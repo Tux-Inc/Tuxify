@@ -15,7 +15,7 @@ describe("JWT audience", () => {
     });
     const config: Record<string, unknown> = {
         id: "5261d0ba-6793-4525-b99a-431dce1c7fc1",
-        domain: "https://tuxify.fr",
+        domain: "https://tuxify.tux-inc.com",
         jwt: {
             access: { privateKey, publicKey, time: 600 },
             refresh: { secret: "refresh-secret", time: 600 },
@@ -42,7 +42,7 @@ describe("JWT audience", () => {
         const payload = JSON.parse(
             Buffer.from(token.split(".")[1], "base64url").toString(),
         );
-        expect(payload.aud).toBe("https://tuxify.fr");
+        expect(payload.aud).toBe("https://tuxify.tux-inc.com");
         await expect(
             service.verifyToken(token, TokenTypeEnum.ACCESS),
         ).resolves.toMatchObject({ id: 42 });

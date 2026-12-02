@@ -118,10 +118,10 @@ const i18n = useI18n();
                         />
                         <UButton
                             icon="i-heroicons-envelope"
-                            to="mailto:help@tuxify.fr"
+                            to="mailto:help@tuxify.tux-inc.com"
                             color="primary"
                             variant="ghost"
-                            label="help@tuxify.fr"
+                            label="help@tuxify.tux-inc.com"
                         />
                     </div>
                 </div>

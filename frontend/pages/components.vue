@@ -65,7 +65,7 @@ definePageMeta({
                 Links
             </h2>
             <div class="flex flex-col gap-2">
-                <UButton to="https://tuxify.fr" target="_blank" variant="ghost">
+                <UButton to="https://tuxify.tux-inc.com" target="_blank" variant="ghost">
                     Link
                 </UButton>
             </div>

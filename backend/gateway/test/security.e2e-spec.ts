@@ -70,7 +70,7 @@ class FakeNatsClient {
         }
         return of(
             pattern === "providers.google.add.callback"
-                ? "https://tuxify.fr/app/services"
+                ? "https://tuxify.tux-inc.com/app/services"
                 : { ok: true },
         );
     }
@@ -381,7 +381,7 @@ describe("Gateway security (e2e)", () => {
             nats.sent = [];
             await callback(state, cookie)
                 .expect(302)
-                .expect("Location", "https://tuxify.fr/app/services");
+                .expect("Location", "https://tuxify.tux-inc.com/app/services");
             expect(nats.sent).toEqual([
                 {
                     pattern: "providers.google.add.callback",

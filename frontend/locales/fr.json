@@ -373,7 +373,7 @@
                 },
                 "placeholders": {
                     "name": "John Doe",
-                    "email": "john.doe@tuxify.fr",
+                    "email": "john.doe@example.com",
                     "password": "Mot de passe",
                     "newPassword": "Nouveau mot de passe",
                     "confirmNewPassword": "Confirmation du nouveau mot de passe"

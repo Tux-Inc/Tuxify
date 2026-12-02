@@ -29,9 +29,9 @@ export default defineNuxtConfig({
     // },
     runtimeConfig: {
         public: {
-            API_BASE_URL: process.env.API_BASE_URL || "https://api.tuxify.fr",
+            API_BASE_URL: process.env.API_BASE_URL || "https://tuxify.tux-inc.com/api",
             API_AUTH_BASE_URL:
-                process.env.API_AUTH_BASE_URL || "https://auth.api.tuxify.fr",
+                process.env.API_AUTH_BASE_URL || "https://tuxify.tux-inc.com",
             NUXT_IS_CAPACITOR: process.env.NUXT_IS_CAPACITOR || "false",
         },
     },
