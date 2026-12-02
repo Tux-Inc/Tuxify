@@ -27,43 +27,29 @@ THE SOFTWARE.
 
 import {
     ThrottlerModuleOptions,
+    ThrottlerOptions,
     ThrottlerOptionsFactory,
 } from "@nestjs/throttler";
 import { RedisOptions } from "ioredis";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { ThrottlerStorageRedisService } from "nestjs-throttler-storage-redis";
+import { ThrottlerStorageRedisService } from "@nest-lab/throttler-storage-redis";
 
-/* The ThrottlerConfig class is responsible for creating the
-ThrottlerModuleOptions based on the configuration settings provided by the
-ConfigService. */
+/* Rate limit of the HTTP routes: counters in Redis, shared by every replica,
+except in development and tests (in memory). */
 @Injectable()
 export class ThrottlerConfig implements ThrottlerOptionsFactory {
-    /**
-     * The constructor function takes a ConfigService parameter and assigns it to
-     * the configService property.
-     * @param {ConfigService} configService - The `configService` parameter is of
-     * type `ConfigService` and is marked as `private` and `readonly`. This means
-     * that it is a private property of the class and cannot be modified once it
-     * is set in the constructor. The `ConfigService` is likely a service or class
-     * that provides
-     */
     constructor(private readonly configService: ConfigService) {}
 
-    /**
-     * The function returns a ThrottlerModuleOptions object based on the
-     * configuration settings, with an optional Redis storage if testing is
-     * enabled.
-     * @returns The function `createThrottlerOptions()` returns an object of type
-     * `ThrottlerModuleOptions`.
-     */
     createThrottlerOptions(): ThrottlerModuleOptions {
+        const throttlers = [
+            this.configService.get<ThrottlerOptions>("throttler"),
+        ];
+
         return this.configService.get<boolean>("testing")
-            ? this.configService.get<ThrottlerModuleOptions>("throttler")
+            ? { throttlers }
             : {
-                  ...this.configService.get<ThrottlerModuleOptions>(
-                      "throttler",
-                  ),
+                  throttlers,
                   storage: new ThrottlerStorageRedisService(
                       this.configService.get<RedisOptions>("redis"),
                   ),

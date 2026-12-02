@@ -112,11 +112,13 @@ export class CommonService {
     ): Promise<void> {
         await this.validateEntity(entity);
 
+        // MikroORM 6: persisting and flushing go through the EntityManager
+        const em = repo.getEntityManager();
         if (isNew) {
-            repo.persist(entity);
+            em.persist(entity);
         }
 
-        await this.throwDuplicateError(repo.flush());
+        await this.throwDuplicateError(em.flush());
     }
 
     /**
@@ -133,7 +135,9 @@ export class CommonService {
         repo: EntityRepository<T>,
         entity: T,
     ): Promise<void> {
-        await this.throwInternalError(repo.removeAndFlush(entity));
+        await this.throwInternalError(
+            repo.getEntityManager().remove(entity).flush(),
+        );
     }
 
     /**

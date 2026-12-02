@@ -25,15 +25,16 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-import { EntityRepository } from "@mikro-orm/postgresql";
-import { EntityMock } from "./entity.mock";
+/* Mock of an EntityRepository, limited to what CommonService uses: the EntityManager behind the repository. */
+export class EntityRepositoryMock {
+    public readonly em = {
+        persist: jest.fn(),
+        flush: jest.fn(),
+        remove: jest.fn(),
+    };
+    getEntityManager = () => this.em;
 
-/* The EntityRepositoryMock class is a mock implementation of the EntityRepository
-interface in TypeScript. */
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore
-export class EntityRepositoryMock implements EntityRepository<EntityMock> {
-    persist = jest.fn();
-    flush = jest.fn();
-    removeAndFlush = jest.fn();
+    constructor() {
+        this.em.remove.mockReturnValue(this.em);
+    }
 }

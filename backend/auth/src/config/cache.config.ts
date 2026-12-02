@@ -25,43 +25,36 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
+import { Keyv } from "keyv";
+import KeyvRedis from "@keyv/redis";
+import { RedisOptions } from "ioredis";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { redisStore } from "cache-manager-ioredis-yet";
 import { CacheModuleOptions, CacheOptionsFactory } from "@nestjs/cache-manager";
 
-/* The `CacheConfig` class is an Injectable class that implements the
-`CacheOptionsFactory` interface and is responsible for creating cache options
-based on the configuration provided by the `ConfigService`. */
+/* Cache of the revoked refresh tokens: Redis (through Keyv), except in
+development and tests (in memory). */
 @Injectable()
 export class CacheConfig implements CacheOptionsFactory {
-    /**
-     * The constructor function takes a ConfigService parameter and assigns it to
-     * the configService property.
-     * @param {ConfigService} configService - The `configService` parameter is of
-     * type `ConfigService` and is marked as `private` and `readonly`. This means
-     * that it is a private property of the class and cannot be modified once it
-     * is set in the constructor. The `ConfigService` is likely a service or class
-     * that provides
-     */
     constructor(private readonly configService: ConfigService) {}
 
-    /**
-     * The function creates cache options based on the configuration settings,
-     * including the time-to-live (TTL) for cache entries and the Redis store if
-     * testing is not enabled.
-     * @returns a Promise that resolves to a `CacheModuleOptions` object.
-     */
-    async createCacheOptions(): Promise<CacheModuleOptions> {
+    createCacheOptions(): CacheModuleOptions {
         const ttl = this.configService.get<number>("jwt.refresh.time") * 1000;
 
-        return this.configService.get<boolean>("testing")
-            ? { ttl }
-            : {
-                  store: await redisStore({
-                      ...this.configService.get("redis"),
-                      ttl,
-                  }),
-              };
+        if (this.configService.get<boolean>("testing")) {
+            return { ttl };
+        }
+
+        const { host, port, password } =
+            this.configService.get<RedisOptions>("redis");
+        return {
+            ttl,
+            stores: [
+                new Keyv({
+                    store: new KeyvRedis({ socket: { host, port }, password }),
+                    namespace: "auth",
+                }),
+            ],
+        };
     }
 }

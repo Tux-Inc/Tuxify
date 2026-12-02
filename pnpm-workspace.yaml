@@ -13,10 +13,13 @@ shamefullyHoist: true
 allowBuilds:
   '@nestjs/core': false
   '@parcel/watcher': false
+  # swagger-ui telemetry
+  '@scarf/scarf': false
   bcrypt: true
   esbuild: true
   sharp: true
-  sqlite3: true
+  # optional peer of knex and typeorm, unused (Postgres, libsql in the tests)
+  sqlite3: false
   vue-demi: true
 
 # Versions shared by every package ("catalog:" in package.json), so that the
