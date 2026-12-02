@@ -1,6 +1,18 @@
 ## Introduction
 
-This project is a web application that allows you to manage your tasks. It is a project that we have been working on for 2 months. We have used the PNN stack (PostgresSQL, Next.js, Nuxt.js) to develop this application.
+Tuxify automates actions between online services, in the spirit of IFTTT:
+a flow starts from an action (a new email in Gmail, a new task in Microsoft
+To Do...) and runs reactions (send an email, add a calendar event, create a
+GitHub issue...) with the data of the previous steps.
+
+- `frontend/`: web and mobile application (Nuxt 3, Nuxt UI, Capacitor)
+- `backend/`: NestJS microservices that talk over NATS: `gateway` (public
+  API), `auth`, `flows`, `providers`, `mailer` and one service per
+  external provider (`external-providers/google`, `github`, `microsoft`)
+- `common/`: types and helpers shared by the services
+- data: Postgres (auth, providers), MongoDB (flows), Redis (auth)
+
+It started in 2023 as an Epitech project, built in about two months.
 
 ## Requirements
 
@@ -105,9 +117,7 @@ docker build -f frontend/Dockerfile -t tuxify .
 
 ## License
 
-[MIT](https://choosealicense.com/licenses/mit/)
-
-## Project Infos
-
-Tuxify is a project like IFTTT, the goal is simple, be the revolution of
-action/reaction.
+[MIT](LICENSE), except the auth service (`backend/auth`), which started from
+Afonso Barracha's LGPL tutorial code and is under the
+[LGPL-3.0-or-later](backend/auth/LICENSE). Source files state their licence
+in their first lines (SPDX identifier).

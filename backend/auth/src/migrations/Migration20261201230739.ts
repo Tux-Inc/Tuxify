@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Copyright (c) 2023 Tux Inc.
+
 import { Migration } from "@mikro-orm/migrations";
 
 /**

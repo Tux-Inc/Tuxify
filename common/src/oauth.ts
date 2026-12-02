@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2023 Tux Inc.
+
 /** Parameters of an OAuth authorisation request. */
 export interface IAuthParams {
     readonly redirect_uri: string;

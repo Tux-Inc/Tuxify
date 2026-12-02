@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2023 Tux Inc.
+
 /** Request to link a provider account to a user. */
 export class AddProvider {
     provider: string;

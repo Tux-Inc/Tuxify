@@ -1,5 +1,7 @@
 {
     "name": "@tuxify/frontend",
+    "description": "Tuxify web and mobile application (Nuxt)",
+    "license": "MIT",
     "private": true,
     "type": "module",
     "scripts": {

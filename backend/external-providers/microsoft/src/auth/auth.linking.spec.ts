@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2023 Tux Inc.
+
 import { AuthService } from "./auth.service";
 
 describe("Microsoft provider linking (state from the gateway)", () => {

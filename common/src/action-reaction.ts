@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2023 Tux Inc.
+
 /** Name of an action that triggered a flow. */
 export class ActionInfos {
     constructor(public readonly name: string) {}

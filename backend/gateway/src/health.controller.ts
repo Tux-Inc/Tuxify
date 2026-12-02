@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2023 Tux Inc.
+
 import { Controller, Get, HttpStatus, Inject, Res } from "@nestjs/common";
 import { ClientProxy } from "@nestjs/microservices";
 import { catchError, lastValueFrom, of, timeout } from "rxjs";

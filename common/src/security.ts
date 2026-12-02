@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2023 Tux Inc.
+
 import { createHmac, randomBytes, timingSafeEqual } from "crypto";
 
 /** Constant-time comparison of two strings (false when either is missing). */

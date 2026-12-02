@@ -1,28 +1,11 @@
 <!--
+SPDX-License-Identifier: MIT
 File Name: Navbar.vue
 Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 Creation Date: 2023
 Description: This file is the navbar component
 
 Copyright (c) 2023 Tux Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the 'Software'), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 -->
 
 <script setup lang="ts">
@@ -169,24 +152,38 @@ function isUserLoggedIn() {
                         />
                     </UDropdown>
                 </ClientOnly>
-                <UButton
-                    v-if="isUserLoggedIn()"
-                    icon="i-heroicons-arrow-right-on-rectangle"
-                    to="/app"
-                    color="primary"
-                    variant="solid"
-                    :aria-label="i18n.t('auth.goToApp')"
-                    :label="i18n.t('auth.goToApp')"
-                />
-                <UButton
-                    v-else
-                    icon="i-heroicons-arrow-right-on-rectangle"
-                    to="/auth/sign-in"
-                    color="primary"
-                    variant="solid"
-                    :aria-label="i18n.t('auth.signIn')"
-                    :label="i18n.t('auth.signIn')"
-                />
+                <!-- The session only exists in the browser: the pre-rendered
+                page shows "Sign in", the client switches to "Go to app". -->
+                <ClientOnly>
+                    <UButton
+                        v-if="isUserLoggedIn()"
+                        icon="i-heroicons-arrow-right-on-rectangle"
+                        to="/app"
+                        color="primary"
+                        variant="solid"
+                        :aria-label="i18n.t('auth.goToApp')"
+                        :label="i18n.t('auth.goToApp')"
+                    />
+                    <UButton
+                        v-else
+                        icon="i-heroicons-arrow-right-on-rectangle"
+                        to="/auth/sign-in"
+                        color="primary"
+                        variant="solid"
+                        :aria-label="i18n.t('auth.signIn')"
+                        :label="i18n.t('auth.signIn')"
+                    />
+                    <template #fallback>
+                        <UButton
+                            icon="i-heroicons-arrow-right-on-rectangle"
+                            to="/auth/sign-in"
+                            color="primary"
+                            variant="solid"
+                            :aria-label="i18n.t('auth.signIn')"
+                            :label="i18n.t('auth.signIn')"
+                        />
+                    </template>
+                </ClientOnly>
             </div>
         </div>
     </header>

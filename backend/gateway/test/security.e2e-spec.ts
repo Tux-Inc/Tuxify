@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2023 Tux Inc.
+
 // Security checks of the gateway HTTP surface (RAPPORT step 2a).
 // The app is configured exactly like main.ts; NATS is replaced by a fake client
 // that records every message the gateway would send.

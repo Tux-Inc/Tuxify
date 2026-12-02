@@ -1,27 +1,11 @@
 /*
+ * SPDX-License-Identifier: MIT
  * File Name: microsoft.controller.ts
  * Author: neptos
  * Creation Date: 2023
  *
  * Copyright (c) 2023 Tux Inc. (backend)
  *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
- * THE SOFTWARE.
  */
 
 import { MicrosoftService } from "./microsoft.service";
@@ -63,7 +47,7 @@ export class MicrosoftController implements OnApplicationBootstrap {
     /** Full catalog of the provider; static, so published once instead of every 5 seconds. */
     private readonly catalog: ActionReactionService = {
         name: "microsoft",
-        image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Microsoft_logo.svg/1024px-Microsoft_logo.svg.png",
+        image: "https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg",
         title: "Microsoft",
         description:
             "Microsoft is a service that provides a lot of services like Office 365, Azure, etc.",

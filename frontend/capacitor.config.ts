@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2023 Tux Inc.
+
 import { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {

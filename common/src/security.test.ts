@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2023 Tux Inc.
+
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {

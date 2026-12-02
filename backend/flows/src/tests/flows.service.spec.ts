@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2023 Tux Inc.
+
 // Flow engine: execution of the steps, references between steps, lastRun.
 import { Observable, of, throwError } from "rxjs";
 import { FlowsService } from "../flows.service";

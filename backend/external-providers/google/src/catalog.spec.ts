@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2023 Tux Inc.
+
 // The catalog (actions and reactions) is static: published once at start and on
 // request, instead of every 5 seconds by three timers.
 import { expiresInSeconds } from "@tuxify/common";

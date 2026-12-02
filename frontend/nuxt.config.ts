@@ -1,28 +1,11 @@
 /*
+SPDX-License-Identifier: MIT
 File Name: nuxt.config.ts
 Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 Creation Date: 2023
 Description: This is the nuxt configuration file : https://nuxt.com/docs/api/configuration/nuxt-config
 
 Copyright (c) 2023 Tux Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 */
 
 import { existsSync, readFileSync } from "node:fs";
@@ -63,6 +46,16 @@ export default defineNuxtConfig({
         },
     },
     modules: ["@nuxt/ui", "@nuxt/image", "@nuxtjs/device"],
+    // The design system page (pages/components.vue) is a development tool:
+    // `nuxt dev` serves it at /components, production builds leave it out.
+    $production: {
+        hooks: {
+            "pages:extend"(pages) {
+                const index = pages.findIndex((p) => p.path === "/components");
+                if (index !== -1) pages.splice(index, 1);
+            },
+        },
+    },
     ui: {
         icons: ["heroicons", "mdi"],
     },

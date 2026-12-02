@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Copyright (c) 2023 Tux Inc.
+
 // The HTTP routes of auth are rate limited (sign-in, sign-up, password reset,
 // OAuth...): the guard was written but never applied. NATS messages from the
 // other services go through the same controllers and must not be limited.

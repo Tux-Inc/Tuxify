@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Copyright (c) 2023 Tux Inc.
+
 // RAPPORT S6: access tokens carry and require the configured audience.
 import * as jwt from "jsonwebtoken";
 import { generateKeyPairSync } from "crypto";

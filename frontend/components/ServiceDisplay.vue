@@ -1,28 +1,11 @@
 <!--
+SPDX-License-Identifier: MIT
 File Name: index.client.vue
 Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 Creation Date: 2023
 Description: This file is the service display component
 
 Copyright (c) 2023 Tux Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 -->
 
 <script lang="ts" setup>
@@ -111,16 +94,16 @@ async function disconnect() {
                 <div class="flex flex-col gap-2 mt-2">
                     <div class="flex flex-col">
                         <span class="text-sm font-bold uppercase">Actions</span>
-                        <span v-for="action in actions">
-                            {{ action.name }}
+                        <span v-for="action in actions" :key="action.name" :title="action.name">
+                            {{ action.title || action.name }}
                         </span>
                     </div>
                     <div class="flex flex-col">
                         <span class="text-sm font-bold uppercase">
                             Reactions
                         </span>
-                        <span v-for="reaction in reactions">
-                            {{ reaction.name }}
+                        <span v-for="reaction in reactions" :key="reaction.name" :title="reaction.name">
+                            {{ reaction.title || reaction.name }}
                         </span>
                     </div>
                 </div>

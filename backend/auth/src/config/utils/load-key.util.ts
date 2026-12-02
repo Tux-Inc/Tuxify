@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Copyright (c) 2023 Tux Inc.
+
 import { existsSync, readFileSync } from "fs";
 
 const PEM_HEADER = "-----BEGIN";
