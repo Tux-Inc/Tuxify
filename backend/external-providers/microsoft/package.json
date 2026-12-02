@@ -22,8 +22,8 @@
         "@nestjs/microservices": "catalog:",
         "@nestjs/schedule": "catalog:",
         "@tuxify/common": "workspace:*",
-        "axios": "^1.6.0",
-        "nats": "^2.17.0",
+        "axios": "catalog:",
+        "nats": "catalog:",
         "reflect-metadata": "catalog:",
         "rxjs": "catalog:"
     },

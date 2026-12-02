@@ -21,11 +21,11 @@
     "@nestjs/core": "catalog:",
     "@nestjs/microservices": "catalog:",
     "@tuxify/common": "workspace:*",
-    "axios": "^1.5.1",
-    "nats": "^2.17.0",
+    "axios": "catalog:",
+    "nats": "catalog:",
     "reflect-metadata": "catalog:",
     "rxjs": "catalog:",
-    "simple-oauth2": "^5.0.0"
+    "simple-oauth2": "catalog:"
   },
   "devDependencies": {
     "@nestjs/cli": "catalog:",

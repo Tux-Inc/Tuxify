@@ -16,15 +16,16 @@
         "test:cov": "jest --coverage"
     },
     "dependencies": {
-        "@nestjs-modules/mailer": "^1.9.1",
+        "@nestjs-modules/mailer": "^4.0.0",
         "@nestjs/common": "catalog:",
         "@nestjs/config": "catalog:",
         "@nestjs/core": "catalog:",
         "@nestjs/devtools-integration": "catalog:",
         "@nestjs/microservices": "catalog:",
         "@tuxify/common": "workspace:*",
-        "nats": "^2.17.0",
-        "nodemailer": "^6.9.5",
+        "nats": "catalog:",
+        "nodemailer": "^8.0.11",
+        "pug": "^3.0.3",
         "reflect-metadata": "catalog:",
         "rxjs": "catalog:"
     },
@@ -35,7 +36,7 @@
         "@types/express": "catalog:",
         "@types/jest": "catalog:",
         "@types/node": "catalog:",
-        "@types/nodemailer": "^6.4.11",
+        "@types/nodemailer": "^8.0.2",
         "@types/supertest": "catalog:",
         "jest": "catalog:",
         "supertest": "catalog:",

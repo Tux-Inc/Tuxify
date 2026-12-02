@@ -24,7 +24,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 */
 
-import { google } from "googleapis";
+import { auth, gmail as gmailApi } from "@googleapis/gmail";
 import { lastValueFrom } from "rxjs";
 import { AxiosResponse } from "axios";
 import { HttpService } from "@nestjs/axios";
@@ -83,12 +83,12 @@ export class GmailService {
             await this.tokensService.getTokens(commonReactionInput.userId);
         const { accessToken, refreshToken } = userProviderTokens;
         const { to, from, subject, body } = commonReactionInput.input;
-        const oauth2Client = new google.auth.OAuth2();
+        const oauth2Client = new auth.OAuth2();
         oauth2Client.setCredentials({
             refresh_token: refreshToken,
             access_token: accessToken,
         });
-        const gmail = google.gmail({ version: "v1", auth: oauth2Client });
+        const gmail = gmailApi({ version: "v1", auth: oauth2Client });
         const mailComposer = new MailComposer({
             to,
             subject,
