@@ -10,6 +10,9 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { join } from "path";
+import { UserEntity } from "../users/entities/user.entity";
+import { OAuthProviderEntity } from "../users/entities/oauth-provider.entity";
+import { CredentialsEmbeddable } from "../users/embeddables/credentials.embeddable";
 import { loadKey } from "./utils/load-key.util";
 import { LoadStrategy } from "@mikro-orm/core";
 import { IConfig } from "./interfaces/config.interface";
@@ -44,8 +47,9 @@ export function config(): IConfig {
     );
     const testing = process.env.NODE_ENV !== "production";
     const dbOptions = {
-        entities: ["dist/**/*.entity.js", "dist/**/*.embeddable.js"],
-        entitiesTs: ["src/**/*.entity.ts", "src/**/*.embeddable.ts"],
+        // explicit classes: no file discovery (works the same compiled, with
+        // ts-node and in the tests)
+        entities: [UserEntity, OAuthProviderEntity, CredentialsEmbeddable],
         loadStrategy: LoadStrategy.JOINED,
         // The global EntityManager keeps every loaded entity forever (memory leak):
         // only the tests, which call services outside of a request, may use it.
