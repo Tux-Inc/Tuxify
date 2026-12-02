@@ -13,7 +13,7 @@ Traefik (k3s) ── tuxify.tux-inc.fr, www.* ──► 301 to tuxify.tux-inc.co
    └─ /*           ─► web         (static site, nginx)
                                                     │
    providers · flows · mailer · google · github · microsoft
-   Postgres (tuxify + providers) · MongoDB (flows) · Redis (auth)
+   Postgres (tuxify + providers) · MongoDB (flows) · NATS KV (auth)
 ```
 
 Namespace `tuxify-prod`, one replica per service (the Microsoft service
@@ -30,7 +30,7 @@ renews its Graph subscriptions with an in-process cron).
 | `k8s/production/kustomization.yaml` | everything the workflow applies (`kubectl apply -k`) |
 | `k8s/production/constants.yaml` | settings that belong to the code (internal hosts, ports, database names, token lifetimes) |
 | `k8s/production/secret.example.yaml` | shape of the ConfigMap and Secrets created by the workflow |
-| `k8s/production/<component>/` | gateway, auth, providers, flows, mailer, google, github, microsoft, web, postgres, mongo, redis, nats, ingress, backup |
+| `k8s/production/<component>/` | gateway, auth, providers, flows, mailer, google, github, microsoft, web, postgres, mongo, nats (JetStream on a 1 Gi volume), ingress, backup |
 | `.github/workflows/ci.yaml` | checks of every pull request (lint, build, tests, site) |
 | `.github/workflows/build.yaml` | on `main`: checks, then the 9 images to GHCR (`latest` + SHA) |
 | `.github/workflows/deploy.yaml` | after the build: settings, secrets, `apply -k`, rollouts, smoke tests |
@@ -93,7 +93,7 @@ required reviewers.
 | --- | --- | --- | --- |
 | `KUBE_CONFIG` | workflow | yes | `k8s/rbac/make-kubeconfig.sh` |
 | `GHCR_PULL_TOKEN` (+ `GHCR_PULL_USER`) | workflow | if the packages are private | classic PAT, `read:packages` only |
-| `NATS_TOKEN`, `REDIS_PASSWORD` | every service, NATS, Redis | yes | `openssl rand -hex 32` |
+| `NATS_TOKEN` | every service, NATS | yes | `openssl rand -hex 32` |
 | `POSTGRES_PASSWORD` | Postgres, auth | yes | `openssl rand -hex 24` |
 | `NESTSV_PROVIDERS_POSTGRES_PASSWORD` | Postgres, providers | yes | `openssl rand -hex 24` |
 | `NESTSV_FLOWS_MONGO_PASSWORD` | MongoDB, flows | yes | `openssl rand -hex 24` |

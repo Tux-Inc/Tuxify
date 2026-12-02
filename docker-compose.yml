@@ -11,12 +11,11 @@ x-dev-build: &dev-build
   context: .
   dockerfile: Dockerfile.dev
 
-# Credentials of NATS and Redis. Set NATS_TOKEN / REDIS_PASSWORD in .env to
-# override the local development defaults.
+# Credentials of NATS. Set NATS_TOKEN in .env to override the local
+# development default.
 x-infra-secrets: &infra-secrets
   # Local development defaults, not secrets: each one is written only here. # ggignore
   NATS_TOKEN: &nats-token ${NATS_TOKEN:-tuxify-local-dev-nats} # ggignore
-  REDIS_PASSWORD: &redis-password ${REDIS_PASSWORD:-tuxify-local-dev-redis} # ggignore
 
 services:
   # PostgreSQL auth database
@@ -83,31 +82,15 @@ services:
     networks:
       - tuxify-network
 
-  # Redis auth cache
-  api_auth_cache:
-    container_name: tuxify-api-auth-cache
-    image: redis:8-alpine
-    restart: unless-stopped
-    environment:
-      REDIS_PASSWORD: *redis-password
-    # the password comes from the environment, not from the command line
-    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\""]
-    ports:
-      - "127.0.0.1:6379:6379"
-    healthcheck:
-      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-    networks:
-      - tuxify-network
-
-  # Nest microservices NATS transport server
+  # NATS: messages between the services, and JetStream for the KV buckets
+  # (auth: revoked tokens, rate limit counters)
   api_nats:
     container_name: tuxify-api-nats
     image: nats:2.15
     restart: unless-stopped
-    command: ["--auth", *nats-token]
+    command: ["--auth", *nats-token, "--jetstream", "--store_dir", "/data", "-m", "8222"]
+    volumes:
+      - nats_data:/data
     ports:
       - "127.0.0.1:4222:4222"
       - "127.0.0.1:8222:8222"
@@ -174,8 +157,6 @@ services:
       - /repo/backend/auth/node_modules
     depends_on:
       api_auth_db:
-        condition: service_healthy
-      api_auth_cache:
         condition: service_healthy
       api_nats:
         condition: service_started
@@ -331,6 +312,7 @@ networks:
     driver: bridge
 
 volumes:
+  nats_data:
   auth_data:
   flows_data:
   providers_data:

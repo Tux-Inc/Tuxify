@@ -1,0 +1,14 @@
+# JetStream storage of NATS (KV buckets). k3s default storage class
+# (local-path): data on the node's disk.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: tuxify-nats
+  labels:
+    app.kubernetes.io/name: tuxify
+    app.kubernetes.io/component: nats
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi

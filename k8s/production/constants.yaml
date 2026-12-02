@@ -16,7 +16,6 @@ data:
   TRUST_PROXY: "1"
   HEALTH_PORT: "3000"
   NATS_SERVER_URL: nats://tuxify-nats:4222
-  REDIS_HOST: redis://tuxify-redis:6379
   # auth: database tuxify (schema tuxify), user tuxify
   POSTGRES_HOST: tuxify-postgres
   POSTGRES_PORT: "5432"

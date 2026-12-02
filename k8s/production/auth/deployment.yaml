@@ -59,7 +59,7 @@ spec:
                 name: tuxify-app-config     # GitHub Variables
                 optional: true
             - secretRef:
-                name: tuxify-infra          # NATS_TOKEN, REDIS_PASSWORD
+                name: tuxify-infra          # NATS_TOKEN
             - secretRef:
                 name: tuxify-auth            # GitHub Secrets of this service
           env:

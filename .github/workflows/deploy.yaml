@@ -128,7 +128,6 @@ jobs:
             - name: Application secrets (GitHub Secrets)
               env:
                   NATS_TOKEN: ${{ secrets.NATS_TOKEN }}
-                  REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
                   POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
                   NESTSV_PROVIDERS_POSTGRES_PASSWORD: ${{ secrets.NESTSV_PROVIDERS_POSTGRES_PASSWORD }}
                   NESTSV_FLOWS_MONGO_PASSWORD: ${{ secrets.NESTSV_FLOWS_MONGO_PASSWORD }}
@@ -173,7 +172,7 @@ jobs:
                     kubectl -n "$NAMESPACE" create secret generic "$APP-$name" "${args[@]}" \
                       --dry-run=client -o yaml | kubectl apply -f -
                   }
-                  secret infra "NATS_TOKEN REDIS_PASSWORD" ""
+                  secret infra "NATS_TOKEN" ""
                   secret postgres "POSTGRES_PASSWORD NESTSV_PROVIDERS_POSTGRES_PASSWORD" ""
                   secret mongo "NESTSV_FLOWS_MONGO_PASSWORD" ""
                   secret auth "COOKIE_SECRET JWT_ACCESS_PRIVATE_KEY JWT_ACCESS_PUBLIC_KEY JWT_REFRESH_SECRET JWT_CONFIRMATION_SECRET JWT_RESET_PASSWORD_SECRET" \
@@ -197,7 +196,7 @@ jobs:
                   mv "$RUNNER_TEMP/kustomization.yaml" "$MANIFESTS/kustomization.yaml"
                   kubectl apply -k "$MANIFESTS"
                   # Data and messaging first, then the services, then the site
-                  for component in postgres mongo redis nats \
+                  for component in postgres mongo nats \
                       auth providers flows mailer google github microsoft gateway web; do
                     kubectl -n "$NAMESPACE" rollout status "deployment/$APP-$component" --timeout=300s
                   done

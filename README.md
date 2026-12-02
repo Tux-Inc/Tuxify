@@ -10,7 +10,7 @@ GitHub issue...) with the data of the previous steps.
   API), `auth`, `flows`, `providers`, `mailer` and one service per
   external provider (`external-providers/google`, `github`, `microsoft`)
 - `common/`: types and helpers shared by the services
-- data: Postgres (auth, providers), MongoDB (flows), Redis (auth)
+- data: Postgres (auth, providers), MongoDB (flows), NATS JetStream KV (auth: revoked tokens, rate limit)
 
 It started in 2023 as an Epitech project, built in about two months.
 
