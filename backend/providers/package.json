@@ -23,10 +23,10 @@
     "@nestjs/typeorm": "catalog:",
     "@tuxify/common": "workspace:*",
     "nats": "^2.17.0",
-    "pg": "^8.11.3",
+    "pg": "^8.23.1",
     "reflect-metadata": "catalog:",
     "rxjs": "catalog:",
-    "typeorm": "^0.3.17"
+    "typeorm": "^1.1.3"
   },
   "devDependencies": {
     "@nestjs/cli": "catalog:",
