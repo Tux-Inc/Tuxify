@@ -13,7 +13,11 @@ import { HttpModule } from "@nestjs/axios";
 import { TokensService } from "../tokens/tokens.service.js";
 import { ActionsController } from "./actions.controller.js";
 import { ClientsModule, Transport } from "@nestjs/microservices";
-import { natsConnection } from "@tuxify/common";
+import {
+    FLOW_EVENTS_PUBLISHER,
+    FlowEventsPublisher,
+    natsConnection,
+} from "@tuxify/common";
 
 @Module({
     imports: [
@@ -29,7 +33,11 @@ import { natsConnection } from "@tuxify/common";
         HttpModule,
     ],
     controllers: [ActionsController],
-    providers: [ActionsService, TokensService],
+    providers: [
+        ActionsService,
+        { provide: FLOW_EVENTS_PUBLISHER, useValue: new FlowEventsPublisher() },
+        TokensService,
+    ],
 })
 /* The ActionsModule class is exported for use in TypeScript. */
 export class ActionsModule {}

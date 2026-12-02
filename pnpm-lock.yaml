@@ -189,6 +189,9 @@ settings:
 
 catalogs:
   default:
+    '@nats-io/jetstream':
+      specifier: ^3.5.0
+      version: 3.5.0
     '@nats-io/kv':
       specifier: ^3.5.0
       version: 3.5.0
@@ -690,6 +693,9 @@ importers:
 
   backend/flows:
     dependencies:
+      '@nats-io/jetstream':
+        specifier: 'catalog:'
+        version: 3.5.0
       '@nats-io/transport-node':
         specifier: 'catalog:'
         version: 3.5.0
@@ -982,6 +988,9 @@ importers:
 
   common:
     devDependencies:
+      '@nats-io/jetstream':
+        specifier: 'catalog:'
+        version: 3.5.0
       '@nats-io/kv':
         specifier: 'catalog:'
         version: 3.5.0

@@ -7,19 +7,20 @@ import { ActionsService } from "./actions.service.js";
 
 describe("ActionsService webhooks (signed clientState)", () => {
     const secret = "webhook-secret";
-    let emitted: { pattern: string; data: any }[];
+    let published: { trigger: any; dedupId?: string }[];
     let service: ActionsService;
     const getEmail = vi.fn(() => of({ subject: "Hello" }));
     const getTask = vi.fn(() => of({ title: "Task" }));
 
     beforeEach(() => {
         process.env.MICROSOFT_WEBHOOK_SECRET = secret;
-        emitted = [];
+        published = [];
         getEmail.mockClear();
         getTask.mockClear();
         const nats = {
-            emit: (pattern: string, data: any) =>
-                emitted.push({ pattern, data }),
+            publishTrigger: async (trigger: any, dedupId?: string) => {
+                published.push({ trigger, dedupId });
+            },
         };
         service = new ActionsService(
             nats as any,
@@ -39,14 +40,14 @@ describe("ActionsService webhooks (signed clientState)", () => {
             userId: 7,
             input: { messageId: "msg-1" },
         });
-        expect(emitted).toEqual([
+        expect(published).toEqual([
             {
-                pattern: "flows.actions",
-                data: {
+                trigger: {
                     userId: 7,
                     actionName: "provider.microsoft.action.outlook",
                     data: { subject: "Hello" },
                 },
+                dedupId: "outlook.7.msg-1",
             },
         ]);
     });
@@ -61,14 +62,14 @@ describe("ActionsService webhooks (signed clientState)", () => {
             await service.receiveEmail(outlook(state) as any);
         }
         expect(getEmail).not.toHaveBeenCalled();
-        expect(emitted).toHaveLength(0);
+        expect(published).toHaveLength(0);
     });
 
     it("rejects every notification when no secret is configured", async () => {
         const state = signUserState(7, secret);
         delete process.env.MICROSOFT_WEBHOOK_SECRET;
         await service.receiveEmail(outlook(state) as any);
-        expect(emitted).toHaveLength(0);
+        expect(published).toHaveLength(0);
     });
 
     it("handles To Do notifications sent as { value: [...] }", async () => {
@@ -88,12 +89,12 @@ describe("ActionsService webhooks (signed clientState)", () => {
             ],
         } as any);
         expect(getTask).toHaveBeenCalledTimes(1);
-        expect(emitted.map((e) => e.data.userId)).toEqual([3]);
+        expect(published.map((e) => e.trigger.userId)).toEqual([3]);
     });
 
     it("ignores malformed payloads", async () => {
         await service.receiveEmail({} as any);
         await service.receiveTodo(undefined as any);
-        expect(emitted).toHaveLength(0);
+        expect(published).toHaveLength(0);
     });
 });

@@ -13,7 +13,6 @@ import { FlowsService } from "./flows.service.js";
 import { GetFlow } from "./events/GetFlow.event.js";
 import { Controller } from "@nestjs/common";
 import { USER_DELETED, userIdOfDeletedEvent } from "@tuxify/common";
-import { FlowActionData } from "./events/FlowActionData.event.js";
 
 /* The FlowsController class is a TypeScript controller that handles various
 message and event patterns related to flows. */
@@ -97,22 +96,6 @@ export class FlowsController {
      */
     async deleteFlow(@Payload() getFlow: GetFlow): Promise<Flow> {
         return this.flowsService.deleteFlow(getFlow);
-    }
-
-    @EventPattern("flows.actions")
-    /**
-     * The function "handleActions" takes in a payload of flow action data and
-     * returns a promise that resolves to a string.
-     * @param {FlowActionData} flowActionData - The `flowActionData` parameter is
-     * of type `FlowActionData`. It is a payload that contains data related to the
-     * flow actions being handled.
-     * @returns The handleActions method is returning a Promise that resolves to a
-     * string.
-     */
-    async handleActions(
-        @Payload() flowActionData: FlowActionData,
-    ): Promise<string> {
-        return this.flowsService.handleActions(flowActionData);
     }
 
     /** An account was deleted (auth): delete the flows of that user. */

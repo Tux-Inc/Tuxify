@@ -8,9 +8,12 @@
  *
  */
 
+import {
+    FLOW_EVENTS_PUBLISHER,
+    type FlowTriggerPublisher,
+} from "@tuxify/common";
 import { HttpService } from "@nestjs/axios";
 import { Cron, CronExpression } from "@nestjs/schedule";
-import { ClientProxy } from "@nestjs/microservices";
 import { TokensService } from "../tokens/tokens.service.js";
 import { from, lastValueFrom, map, mergeMap } from "rxjs";
 import { Inject, Injectable, Logger } from "@nestjs/common";
@@ -76,7 +79,8 @@ export class ActionsService {
      * related to tokens, such as generating and validating tokens.
      */
     constructor(
-        @Inject("NATS_CLIENT") private readonly natsClient: ClientProxy,
+        @Inject(FLOW_EVENTS_PUBLISHER)
+        private readonly flowEvents: FlowTriggerPublisher,
         private readonly reactionService: ReactionsService,
         private readonly httpService: HttpService,
         private readonly tokensService: TokensService,
@@ -222,7 +226,11 @@ export class ActionsService {
                 actionName: "provider.microsoft.action.outlook",
                 data: emailData,
             };
-            this.natsClient.emit("flows.actions", flowActionData);
+            // the message id deduplicates a notification Graph sends twice
+            await this.storeTrigger(
+                flowActionData,
+                `outlook.${userId}.${notification.resourceData.id}`,
+            );
         }
     }
 
@@ -264,7 +272,21 @@ export class ActionsService {
                 actionName: "provider.microsoft.action.todo",
                 data: todoData,
             };
-            this.natsClient.emit("flows.actions", flowActionData);
+            await this.storeTrigger(flowActionData);
+        }
+    }
+
+    /** Stores a trigger in JetStream; a failure is logged, never thrown. */
+    private async storeTrigger(
+        trigger: FlowActionData,
+        dedupId?: string,
+    ): Promise<void> {
+        try {
+            await this.flowEvents.publishTrigger(trigger, dedupId);
+        } catch (error) {
+            this.logger.error(
+                `Could not store the ${trigger.actionName} trigger of user ${trigger.userId}: ${error?.message ?? error}`,
+            );
         }
     }
 

@@ -13,7 +13,7 @@ Traefik (k3s) ── tuxify.tux-inc.fr, www.* ──► 301 to tuxify.tux-inc.co
    └─ /*           ─► web         (static site, nginx)
                                                     │
    providers · flows · mailer · google · github · microsoft
-   Postgres (tuxify + providers) · MongoDB (flows) · NATS KV (auth)
+   Postgres (tuxify + providers) · MongoDB (flows) · NATS JetStream (auth KV, flow runs)
 ```
 
 Namespace `tuxify-prod`, one replica per service (the Microsoft service
@@ -202,6 +202,7 @@ kubectl -n tuxify-prod exec -i deploy/tuxify-mongo -- sh -c \
 | Pods `ImagePullBackOff` (403) | private packages without `GHCR_PULL_TOKEN` | make the packages public, or set the token |
 | A pod stays `Init:0/1` | it waits for NATS or its database | `kubectl -n tuxify-prod logs <pod> -c wait-for-nats` (or `-c wait-for-postgres` / `-c wait-for-mongo`) |
 | `/api/health` answers 503 | a service is down; the body names it | `kubectl -n tuxify-prod logs deploy/tuxify-<service>` |
+| A flow does not run | its step keeps failing (retried 4 times, then abandoned) | `kubectl -n tuxify-prod logs deploy/tuxify-flows \| grep -E "failed\|abandoned"`; abandoned runs are kept 7 days on the subject `runs.flows.dead` (stream `FLOW_RUNS`, see `backend/flows/README.md`) |
 | Every visitor is rate-limited at once | Traefik does not see the client IP | `k8s/cluster/traefik-config.yaml` applied, `TRUST_PROXY: "1"` in the constants |
 | Certificate error on `www.tuxify...` | not covered by Cloudflare's Universal SSL | Advanced Certificate Manager, or remove those DNS records |
 | OAuth "redirect_uri mismatch" | console not updated for the new domain | step 5 |

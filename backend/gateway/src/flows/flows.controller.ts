@@ -13,6 +13,8 @@ import {
     Controller,
     Delete,
     Get,
+    HttpCode,
+    HttpStatus,
     Inject,
     Param,
     ParseUUIDPipe,
@@ -22,7 +24,11 @@ import {
     UseGuards,
 } from "@nestjs/common";
 import { ClientProxy } from "@nestjs/microservices";
-import { isProviderStepName } from "@tuxify/common";
+import {
+    FLOW_EVENTS_PUBLISHER,
+    type FlowTriggerPublisher,
+    isProviderStepName,
+} from "@tuxify/common";
 import { AuthGuard } from "../guards/auth.guard.js";
 import { FlowDto } from "./dto/flow.dto.js";
 
@@ -34,6 +40,8 @@ const FlowId = () => Param("id", new ParseUUIDPipe());
 export class FlowsController {
     constructor(
         @Inject("NATS_CLIENT") private readonly natsClient: ClientProxy,
+        @Inject(FLOW_EVENTS_PUBLISHER)
+        private readonly flowEvents: FlowTriggerPublisher,
     ) {}
 
     @Get()
@@ -72,20 +80,26 @@ export class FlowsController {
         return this.natsClient.send("flow.delete", { id, userId: req.user });
     }
 
-    /** Manually triggers the flows of the current user that start with this action. */
+    /**
+     * Manually triggers the flows of the current user that start with this
+     * action. The trigger is stored in JetStream and the flows run in the
+     * background: 202 once it is stored.
+     */
     @Post("actions/:actionName")
+    @HttpCode(HttpStatus.ACCEPTED)
     async triggerAction(
         @Param("actionName") actionName: string,
         @Req() req: any,
         @Body() data: Record<string, unknown>,
-    ): Promise<any> {
+    ): Promise<{ queued: true }> {
         if (!isProviderStepName(actionName, "action")) {
             throw new BadRequestException("Unknown action");
         }
-        return this.natsClient.send("flows.actions", {
+        await this.flowEvents.publishTrigger({
             userId: req.user,
             actionName,
             data,
         });
+        return { queued: true };
     }
 }

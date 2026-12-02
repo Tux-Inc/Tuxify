@@ -14,6 +14,7 @@ import { NEVER, Observable, of, throwError } from "rxjs";
 import { Test } from "@nestjs/testing";
 import { RpcException } from "@nestjs/microservices";
 import {
+    FLOW_EVENTS_PUBLISHER,
     currentRequestId,
     signExpiringUserState,
     verifyExpiringUserState,
@@ -97,6 +98,7 @@ const step = (name: string, type: "action" | "reaction") => ({
 describe("Gateway security (e2e)", () => {
     let app: NestExpressApplication;
     let nats: FakeNatsClient;
+    const triggers: unknown[] = [];
     const auth = { Authorization: `Bearer ${TOKEN}` };
 
     beforeAll(async () => {
@@ -106,6 +108,12 @@ describe("Gateway security (e2e)", () => {
         })
             .overrideProvider("NATS_CLIENT")
             .useValue(nats)
+            .overrideProvider(FLOW_EVENTS_PUBLISHER)
+            .useValue({
+                publishTrigger: async (trigger: unknown) => {
+                    triggers.push(trigger);
+                },
+            })
             .compile();
         app = moduleRef.createNestApplication<NestExpressApplication>();
         configureApp(app);
@@ -119,6 +127,7 @@ describe("Gateway security (e2e)", () => {
     beforeEach(() => {
         nats.sent = [];
         nats.emitted = [];
+        triggers.length = 0;
         nats.requestIds = [];
         nats.health = {};
         nats.silent.clear();
@@ -268,17 +277,16 @@ describe("Gateway security (e2e)", () => {
                 .post("/flows/actions/provider.google.action.gmail.receive")
                 .set(auth)
                 .send({ subject: "hi" })
-                .expect(201);
-            expect(nats.sent).toEqual([
+                .expect(202, { queued: true });
+            // stored in JetStream (FLOW_EVENTS), not sent over core NATS
+            expect(triggers).toEqual([
                 {
-                    pattern: "flows.actions",
-                    data: {
-                        userId: USER_ID,
-                        actionName: "provider.google.action.gmail.receive",
-                        data: { subject: "hi" },
-                    },
+                    userId: USER_ID,
+                    actionName: "provider.google.action.gmail.receive",
+                    data: { subject: "hi" },
                 },
             ]);
+            expect(nats.sent).toHaveLength(0);
         });
     });
 

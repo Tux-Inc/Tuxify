@@ -16,6 +16,8 @@ import { Flow, FlowSchema } from "./schemas/flow.schema.js";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { natsConnection } from "@tuxify/common";
 import { HealthController } from "./health.controller.js";
+import { FlowRunner } from "./runs/flow-runner.service.js";
+import { FlowRunsService } from "./runs/flow-runs.service.js";
 
 @Module({
     imports: [
@@ -32,7 +34,7 @@ import { HealthController } from "./health.controller.js";
         MongooseModule.forFeature([{ name: Flow.name, schema: FlowSchema }]),
     ],
     controllers: [HealthController, FlowsController],
-    providers: [FlowsService],
+    providers: [FlowsService, FlowRunner, FlowRunsService],
 })
 
 /* The FlowsModule class is exported as a module in TypeScript. */

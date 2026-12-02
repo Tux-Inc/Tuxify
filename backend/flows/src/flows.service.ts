@@ -8,18 +8,14 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { Model } from "mongoose";
-import { lastValueFrom } from "rxjs";
 import { Flow } from "./schemas/flow.schema.js";
 import { InjectModel } from "@nestjs/mongoose";
 import { GetFlow } from "./events/GetFlow.event.js";
 import { ClientProxy } from "@nestjs/microservices";
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { isProviderStepName } from "@tuxify/common";
-import { FlowActionData } from "./events/FlowActionData.event.js";
 
 /** `{{ flow.step.<uuid>.<output> }}`, the reference written by the frontend. */
-const STEP_OUTPUT_REFERENCE = /^\{\{\s*flow\.step\.([\w-]+)\.(\w+)\s*\}\}$/;
-
 /* The `FlowsService` class is responsible for managing flows, including creating,
 updating, deleting, and executing flows based on user actions. */
 @Injectable()
@@ -179,159 +175,6 @@ export class FlowsService {
     }
 
     /**
-     * The function handles flow actions by logging the trigger, finding relevant
-     * flows for the user and action, executing each flow, and returning a success
-     * message.
-     * @param {FlowActionData} flowActionData - The `flowActionData` parameter is
-     * an object that contains information about the flow trigger. It has the
-     * following properties:
-     * @returns a string "👍".
-     */
-    async handleActions(flowActionData: FlowActionData): Promise<string> {
-        this.logger.log(
-            `Received flow trigger ${flowActionData.actionName} for user ${flowActionData.userId}`,
-        );
-        const flows: Flow[] = await this.findFlowsForUserAction(
-            flowActionData.userId,
-            flowActionData.actionName,
-        );
-        this.logger.log(`Found ${flows.length} flows`);
-        for (const flow of flows) await this.executeFlow(flow, flowActionData);
-        return "👍";
-    }
-
-    /**
-     * The function `executeFlow` executes a flow by iterating through its steps,
-     * resolving inputs, and executing each step, logging any errors encountered.
-     * @param {Flow} flow - The `flow` parameter is an object that represents a
-     * flow. It contains information about the flow, such as its ID, user ID, and
-     * data (which is an array of steps).
-     * @param {FlowActionData} flowActionData - The `flowActionData` parameter is
-     * an object that contains the data related to the action that triggered the
-     * flow. It includes the `actionName` property, which represents the name of
-     * the action, and the `data` property, which contains any additional data
-     * associated with the action.
-     * @returns a Promise that resolves to void (i.e., no value).
-     */
-    async executeFlow(
-        flow: Flow,
-        flowActionData: FlowActionData,
-    ): Promise<void> {
-        this.logger.log(`Executing flow ${flow._id} for user ${flow.userId}`);
-
-        const stepResults = {};
-        for (const step of flow.data ?? []) {
-            if (step.type === "action") {
-                if (step.name !== flowActionData.actionName) {
-                    this.logger.log(
-                        `Skipping step ${step.uuid} because it is not the action that triggered this flow`,
-                    );
-                    continue;
-                } else {
-                    this.logger.log(
-                        `Step ${step.uuid} is the action that triggered this flow`,
-                    );
-                    stepResults[step.uuid] = flowActionData.data;
-                    continue;
-                }
-            }
-            try {
-                this.logger.log(`Executing step ${step.uuid}`);
-                const resolvedInputs = this.resolveStepInputs(
-                    stepResults,
-                    step.inputs,
-                );
-                stepResults[step.uuid] = await this.executeStep(
-                    step,
-                    resolvedInputs,
-                    flow.userId,
-                );
-            } catch (error) {
-                this.logger.error(
-                    `Error executing step ${step.uuid}: ${error.message}`,
-                );
-                return;
-            }
-        }
-
-        // Only record the run: going through updateFlow spread a Mongoose document
-        // (losing _id, userId and data, so nothing was saved) and re-subscribed
-        // to every action of the flow on each run.
-        await this.flowModel.updateOne(
-            { _id: flow._id, userId: flow.userId },
-            { $set: { lastRun: new Date() } },
-        );
-        this.logger.log(`Flow ${flow._id} executed successfully.`);
-    }
-
-    /**
-     * Resolves the inputs of a step. A value that is exactly a reference to the
-     * output of a previous step, `{{ flow.step.<uuid>.<output> }}` (as written by
-     * the frontend, spaces optional), is replaced by that output; any other value
-     * is passed as is.
-     */
-    private resolveStepInputs(
-        stepResults: Record<string, Record<string, unknown>>,
-        inputs: { name: string; value?: unknown }[] = [],
-    ): Record<string, unknown> {
-        const resolvedInputs: Record<string, unknown> = {};
-        for (const input of inputs) {
-            const reference =
-                typeof input.value === "string"
-                    ? STEP_OUTPUT_REFERENCE.exec(input.value.trim())
-                    : null;
-            if (!reference) {
-                resolvedInputs[input.name] = input.value;
-                continue;
-            }
-            const [, stepUuid, outputName] = reference;
-            const value = stepResults[stepUuid]?.[outputName];
-            if (value === undefined) {
-                throw new Error(
-                    `Missing required input ${input.name}: no output ${outputName} for step ${stepUuid}`,
-                );
-            }
-            resolvedInputs[input.name] = value;
-        }
-        return resolvedInputs;
-    }
-
-    /**
-     * The `executeStep` function is a private asynchronous function that logs the
-     * execution of a step and sends a message to a NATS client with the step
-     * name, user ID, and input data.
-     * @param {any} step - The `step` parameter is an object that represents a
-     * specific step in a process or workflow. It likely contains properties such
-     * as `uuid` (a unique identifier for the step) and `name` (the name of the
-     * step).
-     * @param {any} inputs - The `inputs` parameter is an object that contains the
-     * input data for the step. It can be any type of data that is required by the
-     * step to perform its task.
-     * @param {number} userId - The `userId` parameter is a number that represents
-     * the user ID. It is used as a parameter when sending a message to the
-     * `natsClient` using the `send` method.
-     * @returns The function `executeStep` is returning a `Promise` that resolves
-     * to an unknown value.
-     */
-    private async executeStep(
-        step: any,
-        inputs: any,
-        userId: number,
-    ): Promise<unknown> {
-        this.logger.log(`Executing step ${step.uuid}`);
-        // The step name is used as a NATS subject: never let it reach an internal one.
-        if (!isProviderStepName(step.name, "reaction")) {
-            throw new Error(`${step.name} is not a provider reaction`);
-        }
-        return lastValueFrom(
-            this.natsClient.send<any, any>(step.name, {
-                userId,
-                input: inputs,
-            }),
-        );
-    }
-
-    /**
      * The function `findFlowsForUserAction` finds flows for a given user and
      * action name.
      * @param {number} userId - The userId parameter is a number that represents
@@ -340,7 +183,7 @@ export class FlowsService {
      * represents the name of the action for which you want to find flows.
      * @returns a Promise that resolves to an array of Flow objects.
      */
-    private async findFlowsForUserAction(
+    async findFlowsForUserAction(
         userId: number,
         actionName: string,
     ): Promise<Flow[]> {
