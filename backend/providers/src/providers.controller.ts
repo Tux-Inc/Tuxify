@@ -23,6 +23,8 @@ import {
     ProviderRequestTokens,
     RemoveProvider,
     UserProviderTokens,
+    USER_DELETED,
+    userIdOfDeletedEvent,
 } from "@tuxify/common";
 import { ProviderEntity } from "./entities/provider.entity";
 // import { LocalUserProviderTokens } from "./events/local-user-provider-tokens.event";
@@ -194,5 +196,17 @@ export class ProvidersController {
         @Payload() removeProvider: RemoveProvider,
     ): Promise<string> {
         return await this.providersService.removeProvider(removeProvider);
+    }
+
+    /**
+     * An account was deleted (auth): delete its links to external services,
+     * with their OAuth tokens. Its triggers stop with them.
+     */
+    @EventPattern(USER_DELETED)
+    async handleUserDeleted(@Payload() event: unknown): Promise<void> {
+        const userId = userIdOfDeletedEvent(event);
+        if (userId !== undefined) {
+            await this.providersService.removeUserLinks(userId);
+        }
     }
 }

@@ -366,4 +366,11 @@ export class ProvidersService implements OnApplicationBootstrap {
         url.searchParams.set(status, provider);
         return url.toString();
     }
+
+    /** Deletes every link of a user, with its tokens (account deleted). */
+    async removeUserLinks(userId: number): Promise<number> {
+        const { affected } = await this.providersRepository.delete({ userId });
+        this.logger.log(`Removed ${affected ?? 0} link(s) of user ${userId}`);
+        return affected ?? 0;
+    }
 }
