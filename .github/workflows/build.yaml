@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2023 Tux Inc.
+
+# On main: the checks of ci.yaml, then the 9 images (8 services + the site) to
+# GHCR, tagged latest and with the commit SHA. deploy.yaml runs afterwards.
+name: Build and push the images
+
+on:
+    push:
+        branches: [main]
+
+permissions:
+    contents: read
+    packages: write
+
+jobs:
+    checks:
+        name: Checks
+        uses: ./.github/workflows/ci.yaml
+
+    image:
+        name: Image ${{ matrix.image }}
+        needs: [checks]
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+        strategy:
+            fail-fast: true
+            matrix:
+                include:
+                    - image: tuxify
+                      dockerfile: frontend/Dockerfile
+                      service: ""
+                    - image: tuxify-api-gateway
+                      dockerfile: backend/Dockerfile
+                      service: backend/gateway
+                    - image: tuxify-api-auth
+                      dockerfile: backend/Dockerfile
+                      service: backend/auth
+                    - image: tuxify-api-providers
+                      dockerfile: backend/Dockerfile
+                      service: backend/providers
+                    - image: tuxify-api-flows
+                      dockerfile: backend/Dockerfile
+                      service: backend/flows
+                    - image: tuxify-api-mailer
+                      dockerfile: backend/Dockerfile
+                      service: backend/mailer
+                    - image: tuxify-api-google
+                      dockerfile: backend/Dockerfile
+                      service: backend/external-providers/google
+                    - image: tuxify-api-github
+                      dockerfile: backend/Dockerfile
+                      service: backend/external-providers/github
+                    - image: tuxify-api-microsoft
+                      dockerfile: backend/Dockerfile
+                      service: backend/external-providers/microsoft
+        steps:
+            - uses: actions/checkout@v7
+            - uses: docker/setup-buildx-action@v4
+            - uses: docker/login-action@v4
+              with:
+                  registry: ghcr.io
+                  username: ${{ github.repository_owner }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+            - uses: docker/build-push-action@v7
+              with:
+                  context: .
+                  file: ${{ matrix.dockerfile }}
+                  # SERVICE for the backend images; the site gets the API URLs
+                  # (static site: they are written into it at build time).
+                  # Empty values keep the defaults of nuxt.config.ts.
+                  build-args: |
+                      SERVICE=${{ matrix.service }}
+                      API_BASE_URL=${{ vars.PUBLIC_SITE_URL && format('{0}/api', vars.PUBLIC_SITE_URL) || '' }}
+                      API_AUTH_BASE_URL=${{ vars.PUBLIC_SITE_URL }}
+                  push: true
+                  # linux/amd64,linux/arm64 for ARM nodes (repository variable)
+                  platforms: ${{ vars.IMAGE_PLATFORMS || 'linux/amd64' }}
+                  tags: |
+                      ghcr.io/tux-inc/${{ matrix.image }}:latest
+                      ghcr.io/tux-inc/${{ matrix.image }}:${{ github.sha }}
+                  cache-from: type=gha,scope=${{ matrix.image }}
+                  cache-to: type=gha,mode=max,scope=${{ matrix.image }}

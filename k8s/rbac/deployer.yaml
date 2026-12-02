@@ -1,0 +1,58 @@
+
+# Account used by the GitHub deploy workflow. It can only manage the
+# resources the app uses, in the tuxify-prod namespace (no delete, no exec,
+# nothing cluster-wide). Applied once by a cluster admin, then:
+#   ./k8s/rbac/make-kubeconfig.sh https://<api-server>:6443
+# prints the KUBE_CONFIG GitHub secret.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: github-deployer
+  namespace: tuxify-prod
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: github-deployer
+  namespace: tuxify-prod
+rules:
+  - apiGroups: [""]
+    resources: [configmaps, secrets, services, persistentvolumeclaims]
+    verbs: [get, list, watch, create, update, patch]
+  - apiGroups: [""]
+    resources: [pods, pods/log, events]
+    verbs: [get, list, watch]
+  - apiGroups: [apps]
+    resources: [deployments, replicasets]
+    verbs: [get, list, watch, create, update, patch]
+  - apiGroups: [batch]
+    resources: [cronjobs, jobs]
+    verbs: [get, list, watch, create, update, patch]
+  # Routing: Traefik CRDs (IngressRoute, Middleware)
+  - apiGroups: [traefik.io]
+    resources: [ingressroutes, middlewares]
+    verbs: [get, list, watch, create, update, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: github-deployer
+  namespace: tuxify-prod
+subjects:
+  - kind: ServiceAccount
+    name: github-deployer
+    namespace: tuxify-prod
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: github-deployer
+---
+# Long-lived token of the account, read by make-kubeconfig.sh
+apiVersion: v1
+kind: Secret
+metadata:
+  name: github-deployer-token
+  namespace: tuxify-prod
+  annotations:
+    kubernetes.io/service-account.name: github-deployer
+type: kubernetes.io/service-account-token

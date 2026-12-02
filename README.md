@@ -120,6 +120,14 @@ docker build -f backend/Dockerfile --build-arg SERVICE=backend/auth -t tuxify-ap
 docker build -f frontend/Dockerfile -t tuxify .
 ```
 
+## Deployment
+
+Production runs on a k3s cluster behind Cloudflare, at
+https://tuxify.tux-inc.com (the API under `/api`). Every pull request is
+checked by `.github/workflows/ci.yaml`; every push to `main` builds the images
+and deploys them. Setup, secrets, operations and backups:
+[docs/deployment.md](docs/deployment.md).
+
 ## Contributors
 
 - Alexandre Kévin De Freitas Martins

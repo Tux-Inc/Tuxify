@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: tuxify-auth
+  labels:
+    app.kubernetes.io/name: tuxify
+    app.kubernetes.io/component: auth
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: tuxify
+    app.kubernetes.io/component: auth
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

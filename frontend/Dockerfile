@@ -21,6 +21,8 @@ ARG API_AUTH_BASE_URL
 RUN API_BASE_URL="$API_BASE_URL" API_AUTH_BASE_URL="$API_AUTH_BASE_URL" \
     pnpm --filter ./frontend generate
 
-FROM nginx:stable-alpine AS production
+# Unprivileged nginx (uid 101, port 8080): the pod runs as non-root.
+FROM nginxinc/nginx-unprivileged:stable-alpine AS production
 COPY --from=build /repo/frontend/.output/public /app/
 COPY frontend/nginx.conf /etc/nginx/nginx.conf
+EXPOSE 8080
