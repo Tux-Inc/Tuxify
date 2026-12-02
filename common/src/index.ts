@@ -11,3 +11,4 @@ export * from "./nats";
 export * from "./health";
 export * from "./correlation";
 export * from "./logger";
+export * from "./users";
