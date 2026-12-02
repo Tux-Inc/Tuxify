@@ -1,5 +1,11 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+SPDX-License-Identifier: MIT
+File Name: github.service.ts
+Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
+Creation Date: 2023
+Description: Service for github controller, contains all the logic for the controller
+Copyright (c) 2023 Tux Inc.
+*/
 
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { ClientProxy } from "@nestjs/microservices";

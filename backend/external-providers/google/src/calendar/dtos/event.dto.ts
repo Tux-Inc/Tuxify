@@ -1,5 +1,11 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+SPDX-License-Identifier: MIT
+File Name: event.dto.ts
+Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
+Creation Date: 2023
+Description: Event DTO for Event DTO logic and routes definition
+Copyright (c) 2023 Tux Inc.
+*/
 
 import { EventDate } from "./event-date.dto";
 import { EventAttendee } from "./event-attendee.dto";

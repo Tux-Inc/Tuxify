@@ -1,5 +1,12 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+SPDX-License-Identifier: MIT
+File Name: provider.entity.ts
+Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
+Creation Date: 2023
+Description: The ProviderEntity class represents a provider entity with various properties such as id,
+             provider name, access token, refresh token, user id, creation timestamp, and update timestamp.
+Copyright (c) 2023 Tux Inc.
+*/
 
 import { Column, Entity, Index, PrimaryGeneratedColumn } from "typeorm";
 import { encryptedToken } from "./token.transformer";

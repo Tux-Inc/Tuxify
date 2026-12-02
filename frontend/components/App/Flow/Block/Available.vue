@@ -1,4 +1,12 @@
-<!-- SPDX-License-Identifier: MIT · Copyright (c) 2023 Tux Inc. -->
+<!--
+SPDX-License-Identifier: MIT
+File Name: Available.vue
+Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
+Creation Date: 2023
+Description: This component is the available block list modal
+
+Copyright (c) 2023 Tux Inc.
+-->
 
 <script setup lang="ts">
 import type { IBlockFullProps } from "~/types/IBlockFullProps";

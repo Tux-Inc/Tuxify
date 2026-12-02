@@ -1,5 +1,12 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+ * SPDX-License-Identifier: MIT
+ * File Name: onenote-page-input.dto.ts
+ * Author: neptos
+ * Creation Date: 2023
+ *
+ * Copyright (c) 2023 Tux Inc. (backend)
+ *
+ */
 
 /* The code is defining an interface named `OneNotePageInput` in TypeScript. An
 interface is a way to define the structure of an object. In this case, the

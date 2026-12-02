@@ -1,5 +1,11 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+SPDX-License-Identifier: MIT
+File Name: gmail.controller.ts
+Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
+Creation Date: 2023
+Description: GmailController for GmailController logic and routes definitio
+Copyright (c) 2023 Tux Inc.
+*/
 
 import { Controller } from "@nestjs/common";
 import { GmailService } from "./gmail.service";

@@ -1,5 +1,14 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+SPDX-License-Identifier: MIT
+File Name: providers.service.ts
+Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
+Creation Date: 2023
+Description: The ProvidersService class is responsible for managing providers,
+             including retrieving provider information for a user, updating or
+             creating provider tokens, refreshing tokens, adding new providers,
+             and handling provider callbacks.
+Copyright (c) 2023 Tux Inc.
+*/
 
 import { Repository } from "typeorm";
 import { lastValueFrom, Observable } from "rxjs";

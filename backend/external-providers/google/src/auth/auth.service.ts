@@ -1,5 +1,11 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+SPDX-License-Identifier: MIT
+File Name: auth.service.ts
+Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
+Creation Date: 2023
+Description: Auth service for Auth service logic and routes definition
+Copyright (c) 2023 Tux Inc.
+*/
 
 import { HttpService } from "@nestjs/axios";
 import { OAuthClass } from "./classes/oauth.class";

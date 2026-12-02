@@ -1,5 +1,12 @@
-// SPDX-License-Identifier: LGPL-3.0-or-later
-// Copyright (c) 2023 Tux Inc.
+/*
+SPDX-License-Identifier: LGPL-3.0-or-later
+File Name: auth-response-tokens.interface.ts
+Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
+Creation Date: 2023
+Description: Interface for auth response tokens
+
+Copyright (c) 2023 Tux Inc.
+*/
 
 /* The code is defining an interface named `IAuthResponseTokensInterface`. This
 interface has two properties: `accessToken` and `refreshToken`, both of which

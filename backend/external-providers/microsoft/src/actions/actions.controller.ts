@@ -1,5 +1,12 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+ * SPDX-License-Identifier: MIT
+ * File Name: actions.controller.ts
+ * Author: neptos
+ * Creation Date: 2023
+ *
+ * Copyright (c) 2023 Tux Inc. (backend)
+ *
+ */
 
 import { ActionsService } from "./actions.service";
 import { ClientProxy, EventPattern, Payload } from "@nestjs/microservices";

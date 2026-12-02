@@ -1,5 +1,12 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+ * SPDX-License-Identifier: MIT
+ * File Name: tasks-list-output.dto.ts
+ * Author: neptos
+ * Creation Date: 2023
+ *
+ * Copyright (c) 2023 Tux Inc. (backend)
+ *
+ */
 
 /* The code is defining an interface named `TasksListOutput`. This interface has a
 single property `listId` of type `string`. The purpose of this interface is to

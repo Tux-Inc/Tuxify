@@ -1,5 +1,12 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+SPDX-License-Identifier: MIT
+File Name: i18n.ts
+Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
+Creation Date: 2023
+Description: i18n plugin for NuxtJS
+
+Copyright (c) 2023 Tux Inc.
+*/
 
 import en from "~/locales/en.json";
 import fr from "~/locales/fr.json";

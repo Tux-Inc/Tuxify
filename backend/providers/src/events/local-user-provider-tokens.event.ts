@@ -1,5 +1,11 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+SPDX-License-Identifier: MIT
+File Name: local-user-provider-tokens.event.ts
+Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
+Creation Date: 2023
+Description: The class LocalUserProviderTokens represents the tokens associated with a local user provider.
+Copyright (c) 2023 Tux Inc.
+*/
 
 /* The class LocalUserProviderTokens represents the tokens associated with a local
 user provider. */

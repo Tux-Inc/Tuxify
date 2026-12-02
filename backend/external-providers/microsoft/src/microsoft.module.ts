@@ -1,5 +1,12 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+ * SPDX-License-Identifier: MIT
+ * File Name: microsoft.module.ts
+ * Author: neptos
+ * Creation Date: 2023
+ *
+ * Copyright (c) 2023 Tux Inc. (backend)
+ *
+ */
 
 import { Module } from "@nestjs/common";
 import { AuthModule } from "./auth/auth.module";

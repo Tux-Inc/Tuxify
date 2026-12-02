@@ -1,5 +1,11 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+SPDX-License-Identifier: MIT
+File Name: tokens.service.ts
+Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
+Creation Date: 2023
+Description: TokensService for TokensService logic and routes definition
+Copyright (c) 2023 Tux Inc.
+*/
 
 import { lastValueFrom } from "rxjs";
 import {

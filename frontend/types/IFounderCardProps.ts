@@ -1,5 +1,12 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+SPDX-License-Identifier: MIT
+File Name: IFounderCardProps.ts
+Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
+Creation Date: 2023
+Description: Interface for the founder card component
+
+Copyright (c) 2023 Tux Inc.
+*/
 
 /* The `export interface ISocialProps` is defining another interface in
 TypeScript. This interface represents the structure of social media properties.

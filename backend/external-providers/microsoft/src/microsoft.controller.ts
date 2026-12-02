@@ -1,5 +1,12 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+ * SPDX-License-Identifier: MIT
+ * File Name: microsoft.controller.ts
+ * Author: neptos
+ * Creation Date: 2023
+ *
+ * Copyright (c) 2023 Tux Inc. (backend)
+ *
+ */
 
 import { MicrosoftService } from "./microsoft.service";
 import { MICROSOFT_ACTIONS } from "./actions/actions.controller";

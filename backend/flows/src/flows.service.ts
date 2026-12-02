@@ -1,5 +1,11 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+SPDX-License-Identifier: MIT
+File Name: flows.service.ts
+Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
+Creation Date: 2023
+Description: Service for flows module
+Copyright (c) 2023 Tux Inc.
+*/
 
 import { Model } from "mongoose";
 import { lastValueFrom } from "rxjs";

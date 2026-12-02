@@ -1,4 +1,12 @@
-<!-- SPDX-License-Identifier: MIT · Copyright (c) 2023 Tux Inc. -->
+<!--
+SPDX-License-Identifier: MIT
+File Name: AutocompleteInput.vue
+Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
+Creation Date: 2023
+Description: This component is an autocomplete input for the flow block inputs and outputs
+
+Copyright (c) 2023 Tux Inc.
+-->
 
 <script setup lang="ts">
 import type { IBlockInputAutocompleteProps } from "~/types/IBlockInputAutocompleteProps";

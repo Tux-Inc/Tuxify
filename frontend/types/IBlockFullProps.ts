@@ -1,5 +1,12 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+SPDX-License-Identifier: MIT
+File Name: IBlockFullProps.ts
+Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
+Creation Date: 2023
+Description: Interface for the block full props component
+
+Copyright (c) 2023 Tux Inc.
+*/
 
 import type { IBlockPreviewProps } from "~/types/IBlockPreviewProps";
 import type { IActionReactionInput } from "~/types/IActionReactionInput";

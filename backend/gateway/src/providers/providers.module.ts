@@ -1,5 +1,11 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+SPDX-License-Identifier: MIT
+File Name: providers.module.ts
+Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
+Creation Date: 2023
+Description: Module for providers controller file
+Copyright (c) 2023 Tux Inc.
+*/
 
 import { Module } from "@nestjs/common";
 import { ProvidersController } from "./providers.controller";

@@ -1,5 +1,11 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+SPDX-License-Identifier: MIT
+File Name: send-email.event.ts
+Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
+Creation Date: 2023
+Description: Event for send email file
+Copyright (c) 2023 Tux Inc.
+*/
 
 /* The `SendEmailEvent` class represents an email object with properties such as
 recipient, subject, text content, HTML content, template, and context. */

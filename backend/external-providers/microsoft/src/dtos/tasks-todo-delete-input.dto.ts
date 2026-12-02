@@ -1,5 +1,12 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+ * SPDX-License-Identifier: MIT
+ * File Name: tasks-todo-delete-input.dto.ts
+ * Author: neptos
+ * Creation Date: 2023
+ *
+ * Copyright (c) 2023 Tux Inc. (backend)
+ *
+ */
 
 /* The code is defining an interface named `TasksTodoDeleteInput`. This interface
 has two properties: `listId` and `taskId`, both of which are of type `string`.

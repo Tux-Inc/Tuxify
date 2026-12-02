@@ -1,5 +1,11 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+SPDX-License-Identifier: MIT
+File Name: action-reaction-input.dto.ts
+Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
+Creation Date: 2023
+Description: The `ActionReactionInput` class represents an input field with properties for
+Copyright (c) 2023 Tux Inc.
+*/
 
 import * as process from "process";
 import { Module } from "@nestjs/common";

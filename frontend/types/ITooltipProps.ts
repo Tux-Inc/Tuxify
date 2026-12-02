@@ -1,5 +1,12 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+SPDX-License-Identifier: MIT
+File Name: ITooltipProps.ts
+Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
+Creation Date: 2023
+Description: Interface for the tooltip component
+
+Copyright (c) 2023 Tux Inc.
+*/
 
 /**
  * The ITooltipProps type defines the properties for a tooltip component,

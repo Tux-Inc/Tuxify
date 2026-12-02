@@ -1,5 +1,11 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+SPDX-License-Identifier: MIT
+File Name: user-reset-password.event.ts
+Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
+Creation Date: 2023
+Description: Event for user reset password file
+Copyright (c) 2023 Tux Inc.
+*/
 
 /* The UserResetPasswordEvent class represents an event where a user requests to
 reset their password and contains the user's email and reset link. */

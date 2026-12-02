@@ -1,5 +1,11 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+SPDX-License-Identifier: MIT
+File Name: main.ts
+Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
+Creation Date: 2023
+Description: The main.ts file is the entry point of the providers microservice.
+Copyright (c) 2023 Tux Inc.
+*/
 
 import { NestFactory } from "@nestjs/core";
 import { ProvidersModule } from "./providers.module";

@@ -1,5 +1,11 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+SPDX-License-Identifier: MIT
+File Name: flow.schema.ts
+Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
+Creation Date: 2023
+Description: Schema for flow model in database
+Copyright (c) 2023 Tux Inc.
+*/
 
 import { v4 as uuidv4 } from "uuid";
 import { HydratedDocument } from "mongoose";

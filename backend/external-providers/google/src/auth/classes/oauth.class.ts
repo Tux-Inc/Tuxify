@@ -1,5 +1,11 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+SPDX-License-Identifier: MIT
+File Name: oauth.class.ts
+Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
+Creation Date: 2023
+Description: OAuth class for OAuth class definition and configuration
+Copyright (c) 2023 Tux Inc.
+*/
 
 import { Logger } from "@nestjs/common";
 import { HttpService } from "@nestjs/axios";

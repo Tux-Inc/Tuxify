@@ -1,5 +1,11 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+SPDX-License-Identifier: MIT
+File Name: google.module.ts
+Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
+Creation Date: 2023
+Description: GoogleModule for GoogleModule logic and routes definition
+Copyright (c) 2023 Tux Inc.
+*/
 
 import { Module } from "@nestjs/common";
 import { AuthModule } from "./auth/auth.module";

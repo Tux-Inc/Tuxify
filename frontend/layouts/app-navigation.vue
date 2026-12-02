@@ -1,4 +1,12 @@
-<!-- SPDX-License-Identifier: MIT · Copyright (c) 2023 Tux Inc. -->
+<!--
+SPDX-License-Identifier: MIT
+File Name: app-navigation.vue
+Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
+Creation Date: 2023
+Description: This file is the app navigation layout
+
+Copyright (c) 2023 Tux Inc.
+-->
 
 <script setup lang="ts">
 import type { Command, Group } from "#ui/types";

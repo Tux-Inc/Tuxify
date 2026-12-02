@@ -1,4 +1,12 @@
-<!-- SPDX-License-Identifier: MIT · Copyright (c) 2023 Tux Inc. -->
+<!--
+SPDX-License-Identifier: MIT
+File Name: default.vue
+Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
+Creation Date: 2023
+Description: This file is the default layout
+
+Copyright (c) 2023 Tux Inc.
+-->
 
 <template>
     <div

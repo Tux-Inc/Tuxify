@@ -1,5 +1,11 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+SPDX-License-Identifier: MIT
+File Name: reactions.controller.ts
+Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
+Creation Date: 2023
+Description: ReactionsController for ReactionsController logic and routes definition
+Copyright (c) 2023 Tux Inc.
+*/
 
 import { Controller, Inject } from "@nestjs/common";
 import { GmailService } from "../gmail/gmail.service";

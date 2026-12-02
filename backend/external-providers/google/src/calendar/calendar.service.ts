@@ -1,5 +1,11 @@
-// SPDX-License-Identifier: MIT
-// Copyright (c) 2023 Tux Inc.
+/*
+SPDX-License-Identifier: MIT
+File Name: calendar.service.ts
+Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
+Creation Date: 2023
+Description: CalendarService for CalendarService logic and routes definition
+Copyright (c) 2023 Tux Inc.
+*/
 
 import { auth, calendar } from "@googleapis/calendar";
 import { Event } from "./dtos/event.dto";
