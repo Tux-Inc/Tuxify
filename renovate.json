@@ -1,0 +1,33 @@
+{
+    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+    "extends": ["config:recommended", ":semanticCommitTypeAll(build)"],
+    "baseBranches": ["develop"],
+    "timezone": "Europe/Paris",
+    "schedule": ["before 6am on monday"],
+    "prConcurrentLimit": 5,
+    "rangeStrategy": "bump",
+    "lockFileMaintenance": { "enabled": true, "schedule": ["before 6am on the first day of the month"] },
+    "packageRules": [
+        { "groupName": "NestJS", "matchPackageNames": ["@nestjs/**", "@nestjs-modules/**", "@nest-lab/**"] },
+        { "groupName": "MikroORM", "matchPackageNames": ["@mikro-orm/**"] },
+        { "groupName": "Fastify", "matchPackageNames": ["fastify", "@fastify/**"] },
+        { "groupName": "Nuxt", "matchPackageNames": ["nuxt", "@nuxt/**", "@nuxtjs/**", "vue", "vue-i18n", "tailwindcss"] },
+        { "groupName": "Capacitor", "matchPackageNames": ["@capacitor/**"] },
+        { "groupName": "lint and test tooling", "matchPackageNames": ["eslint", "@eslint/**", "typescript-eslint", "eslint-config-prettier", "globals", "prettier", "jest", "ts-jest", "@types/jest", "supertest", "@types/supertest"] },
+        { "groupName": "Docker images", "matchDatasources": ["docker"] },
+        { "groupName": "GitHub Actions", "matchManagers": ["github-actions"] },
+        {
+            "description": "Majors that need a migration (ESM, design system, data): proposed but never automerged, one PR each",
+            "matchUpdateTypes": ["major"],
+            "groupName": null,
+            "dependencyDashboardApproval": true
+        },
+        {
+            "description": "Postgres and Mongo majors need a dump and restore of the data",
+            "matchDatasources": ["docker"],
+            "matchPackageNames": ["postgres", "mongo"],
+            "matchUpdateTypes": ["major"],
+            "enabled": false
+        }
+    ]
+}
