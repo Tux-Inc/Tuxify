@@ -9,7 +9,7 @@ Copyright (c) 2023 Tux Inc.
 
 import { Module } from "@nestjs/common";
 import { HttpModule } from "@nestjs/axios";
-import { GmailService } from "../gmail/gmail.service";
+import { GmailModule } from "../gmail/gmail.module";
 import { ReactionsService } from "./reactions.service";
 import { TokensService } from "../tokens/tokens.service";
 import { ReactionsController } from "./reactions.controller";
@@ -29,9 +29,10 @@ import { natsConnection } from "@tuxify/common";
             },
         ]),
         HttpModule,
+        GmailModule,
     ],
     controllers: [ReactionsController],
-    providers: [ReactionsService, GmailService, CalendarService, TokensService],
+    providers: [ReactionsService, CalendarService, TokensService],
 })
 /* The ReactionsModule class is exported. */
 export class ReactionsModule {}
