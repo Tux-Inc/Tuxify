@@ -46,6 +46,16 @@ export default defineNuxtConfig({
         },
     },
     modules: ["@nuxt/ui", "@nuxt/image", "@nuxtjs/device"],
+    // The design system page (pages/components.vue) is a development tool:
+    // `nuxt dev` serves it at /components, production builds leave it out.
+    $production: {
+        hooks: {
+            "pages:extend"(pages) {
+                const index = pages.findIndex((p) => p.path === "/components");
+                if (index !== -1) pages.splice(index, 1);
+            },
+        },
+    },
     ui: {
         icons: ["heroicons", "mdi"],
     },
