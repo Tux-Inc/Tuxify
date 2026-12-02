@@ -21,7 +21,7 @@ import { FastifyThrottlerGuard } from "../guards/fastify-throttler.guard";
 describe("Rate limit of the auth routes", () => {
     let app: NestFastifyApplication;
     const authService = {
-        signIn: jest.fn(async () => {
+        signIn: vi.fn(async () => {
             throw new Error("not reached in this test");
         }),
     };

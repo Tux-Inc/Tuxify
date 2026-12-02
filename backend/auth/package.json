@@ -10,12 +10,13 @@
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
-    "test": "NODE_OPTIONS=--experimental-vm-modules jest",
-    "test:watch": "NODE_OPTIONS=--experimental-vm-modules jest --watch",
-    "test:cov": "NODE_OPTIONS=--experimental-vm-modules jest --coverage",
-    "test:e2e": "NODE_OPTIONS=--experimental-vm-modules jest --config ./test/jest-e2e.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:cov": "vitest run --coverage",
+    "test:e2e": "vitest run --config vitest.e2e.config.mts",
     "migration:create": "mikro-orm migration:create",
-    "migration:up": "mikro-orm migration:up"
+    "migration:up": "mikro-orm migration:up",
+    "typecheck": "tsc --noEmit --declaration false -p tsconfig.json"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",
@@ -62,38 +63,18 @@
     "@nestjs/cli": "catalog:",
     "@nestjs/schematics": "catalog:",
     "@nestjs/testing": "catalog:",
+    "@swc/core": "catalog:",
     "@types/bcrypt": "^5.0.0",
-    "@types/jest": "catalog:",
     "@types/jsonwebtoken": "^9.0.1",
     "@types/node": "catalog:",
     "@types/simple-oauth2": "^5.0.4",
     "@types/supertest": "catalog:",
-    "jest": "catalog:",
     "supertest": "catalog:",
-    "ts-jest": "catalog:",
     "ts-loader": "catalog:",
     "ts-node": "catalog:",
-    "typescript": "catalog:"
-  },
-  "jest": {
-    "moduleFileExtensions": [
-      "js",
-      "json",
-      "ts"
-    ],
-    "rootDir": "src",
-    "testRegex": ".*\\.spec\\.ts$",
-    "transform": {
-      "^.+\\.ts$": "ts-jest"
-    },
-    "collectCoverageFrom": [
-      "**/*.(t|j)s"
-    ],
-    "coverageDirectory": "../coverage",
-    "testEnvironment": "node",
-    "setupFiles": [
-      "<rootDir>/../test/setup-env.ts"
-    ]
+    "typescript": "catalog:",
+    "unplugin-swc": "catalog:",
+    "vitest": "catalog:"
   },
   "mikro-orm": {
     "useTsNode": true,

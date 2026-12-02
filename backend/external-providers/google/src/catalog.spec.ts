@@ -10,7 +10,7 @@ import { GOOGLE_REACTIONS } from "./reactions/reactions.controller";
 
 describe("Google catalog", () => {
     it("is published at start and when the providers service asks for it", () => {
-        jest.useFakeTimers();
+        vi.useFakeTimers();
         const emitted: { pattern: string; data: any }[] = [];
         const controller = new GoogleController(
             {} as any,
@@ -20,7 +20,7 @@ describe("Google catalog", () => {
             } as any,
         );
         controller.onApplicationBootstrap();
-        jest.advanceTimersByTime(60_000); // no more periodic heartbeat
+        vi.advanceTimersByTime(60_000); // no more periodic heartbeat
         controller.publishCatalog();
         expect(emitted).toHaveLength(2);
         expect(emitted[0].pattern).toBe("heartbeat.providers.google");
@@ -36,7 +36,7 @@ describe("Google catalog", () => {
             "provider.google.reaction.gmail.send",
             "provider.google.reaction.calendar.event.add",
         ]);
-        jest.useRealTimers();
+        vi.useRealTimers();
     });
 
     it("turns a lifetime in seconds into an expiry date", () => {

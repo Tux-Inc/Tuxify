@@ -36,7 +36,7 @@ import { IRefreshToken } from "../../jwt/interfaces/refresh-token.interface";
 
 describe("AuthService", () => {
     // The auth service sends emails through the mailer service over NATS.
-    const mailerClient = { emit: jest.fn() };
+    const mailerClient = { emit: vi.fn() };
     const emitted = (pattern: string) =>
         mailerClient.emit.mock.calls.filter(([subject]) => subject === pattern)
             .length;
@@ -344,12 +344,14 @@ describe("AuthService", () => {
         });
 
         it("should not sent the reset password email", async () => {
+            mailerClient.emit.mockClear();
             const message = await authService.resetPasswordEmail({
                 email: faker.internet.email(),
             });
             expect(message.message).toStrictEqual("Reset password email sent");
             expect(isUUID(message.id)).toBe(true);
-            expect(emitted("user.reset_password")).toBe(1);
+            // unknown email: same answer (no account enumeration), but no email
+            expect(emitted("user.reset_password")).toBe(0);
         });
     });
 

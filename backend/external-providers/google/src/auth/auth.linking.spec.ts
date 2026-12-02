@@ -13,7 +13,7 @@ describe("Google provider linking (state from the gateway)", () => {
         process.env.API_BASE_URL = "https://api.example.com";
     });
 
-    afterEach(() => jest.restoreAllMocks());
+    afterEach(() => vi.restoreAllMocks());
 
     it("puts the gateway state in the authorisation URL, for each user independently", async () => {
         const first = new URL(
@@ -44,7 +44,7 @@ describe("Google provider linking (state from the gateway)", () => {
     });
 
     it("links the tokens to the user given by the gateway, not to the state", async () => {
-        const getToken = jest
+        const getToken = vi
             .spyOn(OAuthClass.prototype, "getToken")
             .mockImplementation(async (_code: string, userId: number) => ({
                 accessToken: "a",

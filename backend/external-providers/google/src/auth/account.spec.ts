@@ -11,7 +11,7 @@ describe("Google linked account", () => {
             "https://api.example.com",
             { get } as any,
         );
-        jest.spyOn((oauth as any).code, "getToken").mockResolvedValue({
+        vi.spyOn((oauth as any).code, "getToken").mockResolvedValue({
             token: {
                 access_token: "at",
                 refresh_token: "rt",

@@ -36,7 +36,7 @@ import { AuthResponseUserMapper } from "../mappers/auth-response-user.mapper";
 
 describe("AuthController", () => {
     // The auth service sends emails through the mailer service over NATS.
-    const mailerClient = { emit: jest.fn() };
+    const mailerClient = { emit: vi.fn() };
     const emitted = (pattern: string) =>
         mailerClient.emit.mock.calls.filter(([subject]) => subject === pattern)
             .length;

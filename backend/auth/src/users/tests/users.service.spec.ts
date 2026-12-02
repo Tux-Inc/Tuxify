@@ -28,7 +28,7 @@ import { OAuthProviderEntity } from "../entities/oauth-provider.entity";
 
 describe("UsersService", () => {
     // user.deleted events sent to the other services
-    const natsClient = { emit: jest.fn() };
+    const natsClient = { emit: vi.fn() };
     let module: TestingModule,
         service: UsersService,
         commonService: CommonService,

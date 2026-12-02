@@ -7,14 +7,15 @@ Description: Test for mailer wrapper controller file
 Copyright (c) 2023 Tux Inc.
 */
 
+import type { Mock } from "vitest";
 import { MailerWrapperController } from "./mailer-wrapper.controller";
 
 describe("MailerWrapperController", () => {
-    let sendMail: jest.Mock;
+    let sendMail: Mock;
     let controller: MailerWrapperController;
 
     beforeEach(() => {
-        sendMail = jest.fn().mockResolvedValue({});
+        sendMail = vi.fn().mockResolvedValue({});
         controller = new MailerWrapperController({ sendMail } as any);
     });
 
