@@ -1,0 +1,46 @@
+# Settings that belong to the code (same in every deployment): internal hosts,
+# ports, database names, token lifetimes. Settings that may change per
+# deployment come from the GitHub Variables (ConfigMap tuxify-app-config,
+# created by the deploy workflow), secrets from the GitHub Secrets.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tuxify-constants
+  labels:
+    app.kubernetes.io/name: tuxify
+    app.kubernetes.io/component: config
+data:
+  NODE_ENV: production
+  LOG_FORMAT: json
+  # one proxy in front of the services: Traefik (it trusts Cloudflare)
+  TRUST_PROXY: "1"
+  HEALTH_PORT: "3000"
+  NATS_SERVER_URL: nats://tuxify-nats:4222
+  REDIS_HOST: redis://tuxify-redis:6379
+  # auth: database tuxify (schema tuxify), user tuxify
+  POSTGRES_HOST: tuxify-postgres
+  POSTGRES_PORT: "5432"
+  POSTGRES_USER: tuxify
+  POSTGRES_DB: tuxify
+  NESTSV_AUTH_ID: 5261d0ba-6793-4525-b99a-431dce1c7fc1
+  NESTSV_AUTH_PORT: "3010"
+  JWT_ACCESS_TIME: "600"
+  JWT_CONFIRMATION_TIME: "3600"
+  JWT_RESET_PASSWORD_TIME: "1800"
+  JWT_REFRESH_TIME: "604800"
+  REFRESH_COOKIE: rf
+  # rate limit of the auth routes: requests per window (seconds); the GitHub
+  # Variables of the same name override them (tuxify-app-config comes later)
+  NESTSV_AUTH_THROTTLE_TTL: "60"
+  NESTSV_AUTH_THROTTLE_LIMIT: "20"
+  # providers: database providers, user providers (same Postgres server)
+  NESTSV_PROVIDERS_PORT: "3000"
+  NESTSV_PROVIDERS_POSTGRES_HOST: tuxify-postgres
+  NESTSV_PROVIDERS_POSTGRES_PORT: "5432"
+  NESTSV_PROVIDERS_POSTGRES_USER: providers
+  NESTSV_PROVIDERS_POSTGRES_DB: providers
+  # flows: database tuxify, user tuxify created in it by mongo/init.js
+  NESTSV_FLOWS_MONGO_HOST: tuxify-mongo
+  NESTSV_FLOWS_MONGO_PORT: "27017"
+  NESTSV_FLOWS_MONGO_USER: tuxify
+  NESTSV_FLOWS_MONGO_DB: tuxify

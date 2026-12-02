@@ -13,7 +13,7 @@ frontend/ios
 .env.*
 !.env.example
 **/keys
-kubernetes
+k8s
 portfolio
 database
 *.md

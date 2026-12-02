@@ -1,0 +1,26 @@
+# /api/* goes to the gateway without the prefix (its routes are /flows,
+# /providers, /health...). /api/auth/* goes to auth as is (see routes.yaml).
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: tuxify-strip-api
+  labels:
+    app.kubernetes.io/name: tuxify
+    app.kubernetes.io/component: ingress
+spec:
+  stripPrefix:
+    prefixes: ["/api"]
+---
+# tuxify.tux-inc.fr and the www hosts: permanent redirect to the canonical host
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: tuxify-canonical-host
+  labels:
+    app.kubernetes.io/name: tuxify
+    app.kubernetes.io/component: ingress
+spec:
+  redirectRegex:
+    regex: ^https?://[^/]+(/.*)?$
+    replacement: https://tuxify.tux-inc.com${1}
+    permanent: true

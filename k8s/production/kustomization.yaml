@@ -1,0 +1,68 @@
+# Everything the deploy workflow applies: kubectl apply -k k8s/production
+# The workflow sets images[].newTag to the deployed commit SHA.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: tuxify-prod
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: tuxify
+      app.kubernetes.io/managed-by: kustomize
+    includeSelectors: false
+    includeTemplates: true
+resources:
+  - constants.yaml
+  # data and messaging
+  - postgres/pvc.yaml
+  - postgres/deployment.yaml
+  - postgres/service.yaml
+  - mongo/pvc.yaml
+  - mongo/deployment.yaml
+  - mongo/service.yaml
+  - redis/deployment.yaml
+  - redis/service.yaml
+  - nats/deployment.yaml
+  - nats/service.yaml
+  # services
+  - gateway/deployment.yaml
+  - gateway/service.yaml
+  - auth/deployment.yaml
+  - auth/service.yaml
+  - providers/deployment.yaml
+  - flows/deployment.yaml
+  - mailer/deployment.yaml
+  - google/deployment.yaml
+  - github/deployment.yaml
+  - microsoft/deployment.yaml
+  - web/deployment.yaml
+  - web/service.yaml
+  # routing (Traefik) and backups
+  - ingress/middlewares.yaml
+  - ingress/routes.yaml
+  - backup/pvc.yaml
+  - backup/cronjobs.yaml
+configMapGenerator:
+  - name: tuxify-postgres-init
+    files:
+      - postgres/init-providers.sh
+  - name: tuxify-mongo-init
+    files:
+      - mongo/init.js
+images:
+  - name: ghcr.io/tux-inc/tuxify
+    newTag: latest
+  - name: ghcr.io/tux-inc/tuxify-api-gateway
+    newTag: latest
+  - name: ghcr.io/tux-inc/tuxify-api-auth
+    newTag: latest
+  - name: ghcr.io/tux-inc/tuxify-api-providers
+    newTag: latest
+  - name: ghcr.io/tux-inc/tuxify-api-flows
+    newTag: latest
+  - name: ghcr.io/tux-inc/tuxify-api-mailer
+    newTag: latest
+  - name: ghcr.io/tux-inc/tuxify-api-google
+    newTag: latest
+  - name: ghcr.io/tux-inc/tuxify-api-github
+    newTag: latest
+  - name: ghcr.io/tux-inc/tuxify-api-microsoft
+    newTag: latest

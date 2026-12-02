@@ -1,0 +1,14 @@
+# Dumps of Postgres and Mongo. On the node's disk like the databases: copy
+# them off the server regularly (see the deployment docs).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: tuxify-backups
+  labels:
+    app.kubernetes.io/name: tuxify
+    app.kubernetes.io/component: backup
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 10Gi
