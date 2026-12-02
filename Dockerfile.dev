@@ -5,8 +5,11 @@
 #   docker compose build
 
 FROM node:24.22.2-bookworm-slim
+# procps: "nest start --watch" lists the processes with ps to stop the
+# running service before restarting it; without it the old process kept
+# running (and holding its port) after each change.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends python3 make g++ \
+    && apt-get install -y --no-install-recommends python3 make g++ procps \
     && rm -rf /var/lib/apt/lists/*
 RUN npm install -g pnpm@12.17.0
 WORKDIR /repo
