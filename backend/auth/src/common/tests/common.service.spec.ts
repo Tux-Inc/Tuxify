@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Copyright (c) 2023 Afonso Barracha
+// Copyright (c) 2023 Tux Inc.
+
 import { EntityMock } from "./mocks/entity.mock";
 import { CommonService } from "../common.service";
 import { Test, TestingModule } from "@nestjs/testing";

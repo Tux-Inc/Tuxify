@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Copyright (c) 2023 Tux Inc.
+
 // OAuth login state (RAPPORT S5): a new random state per login, bound to the
 // browser by a signed cookie, single use. Runs the real controller in a Fastify
 // app with @fastify/cookie, like main.ts; the OAuth provider calls are faked.

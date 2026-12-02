@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2023 Tux Inc.
+
 /**
  * Connection options of the NATS transport, shared by every service.
  * NATS_TOKEN authenticates the service to the NATS server, which only accepts

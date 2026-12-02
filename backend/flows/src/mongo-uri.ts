@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2023 Tux Inc.
+
 /**
  * Connection string of the flows database.
  * - user and password are URL-encoded: a password with #, @, / or : broke the

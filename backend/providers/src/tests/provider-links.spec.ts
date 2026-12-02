@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2023 Tux Inc.
+
 // Linking lifecycle (B6, unlinking, account id).
 import { randomBytes } from "crypto";
 import { of, throwError, Observable } from "rxjs";

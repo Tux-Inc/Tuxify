@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Copyright (c) 2023 Tux Inc.
+
 // Sessions (RAPPORT S2-S4): the refresh token only lives in a signed, httpOnly,
 // SameSite=Strict cookie scoped to /api/auth. It is never in a response body,
 // and refresh/logout no longer accept it from a header.

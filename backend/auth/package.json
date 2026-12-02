@@ -1,10 +1,9 @@
 {
   "name": "@tuxify/auth",
   "version": "0.0.1",
-  "description": "",
-  "author": "",
-  "private": true,
+  "description": "Accounts, sessions and sign-in with OAuth (derived from Afonso Barracha's NestJS OAuth tutorial)",
   "license": "LGPL-3.0-or-later",
+  "private": true,
   "scripts": {
     "build": "nest build",
     "start": "nest start",

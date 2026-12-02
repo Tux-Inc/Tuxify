@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2023 Tux Inc.
+
 export * from "./action-reaction";
 export * from "./providers";
 export * from "./oauth";

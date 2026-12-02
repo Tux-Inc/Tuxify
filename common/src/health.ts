@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2023 Tux Inc.
+
 /** Services that answer `health.<name>` over NATS (aggregated by GET /health on the gateway). */
 export const HEALTH_SERVICES = [
     "auth",

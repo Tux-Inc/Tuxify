@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2023 Tux Inc.
+
 // B1: Gmail trigger (push notification -> flows of the user who linked the address).
 import { of, throwError } from "rxjs";
 import { ActionsService, GMAIL_RECEIVE_ACTION } from "./actions.service";

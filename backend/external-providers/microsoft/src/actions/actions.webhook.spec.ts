@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2023 Tux Inc.
+
 import { of } from "rxjs";
 import { signUserState } from "@tuxify/common";
 import { ActionsService } from "./actions.service";

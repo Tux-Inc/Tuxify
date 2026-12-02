@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2023 Tux Inc.
+
 /**
  * Providers known by the platform, and the NATS subjects they may receive from
  * user-controlled input (flow steps, webhook routes). Everything else is rejected:

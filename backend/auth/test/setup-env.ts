@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Copyright (c) 2023 Tux Inc.
+
 // Environment of the unit tests: everything the auth config requires, an
 // in-memory SQLite database and a fresh RS256 key pair. No .env, no Docker.
 import { generateKeyPairSync } from "crypto";

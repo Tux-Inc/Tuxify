@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2023 Tux Inc.
+
 // B2 (renewal of Graph subscriptions) and B5 (To Do list id).
 import { of, throwError } from "rxjs";
 import { signUserState } from "@tuxify/common";

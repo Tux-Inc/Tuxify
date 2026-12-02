@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2023 Tux Inc.
+
 import { of, throwError } from "rxjs";
 import { REFRESH_REVOKED } from "@tuxify/common";
 import { OAuthClass } from "./classes/oauth.class";

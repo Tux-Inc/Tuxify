@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2023 Tux Inc.
+
 import type { User } from "~/types/IUser";
 
 interface AuthResponse {

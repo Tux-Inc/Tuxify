@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2023 Tux Inc.
+
 // Provider tokens (RAPPORT S12, S13): encrypted at rest, and a link is only removed
 // when the provider says that the refresh token is revoked.
 import { randomBytes } from "crypto";

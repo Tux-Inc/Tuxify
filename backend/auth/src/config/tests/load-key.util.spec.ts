@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Copyright (c) 2023 Tux Inc.
+
 import { join } from "path";
 import { tmpdir } from "os";
 import { generateKeyPairSync } from "crypto";

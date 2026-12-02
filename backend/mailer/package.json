@@ -1,10 +1,9 @@
 {
     "name": "@tuxify/mailer",
     "version": "0.0.1",
-    "description": "",
-    "author": "",
+    "description": "Sends the account emails (confirmation, password reset)",
+    "license": "MIT",
     "private": true,
-    "license": "UNLICENSED",
     "scripts": {
         "build": "nest build",
         "start": "nest start",
