@@ -59,7 +59,49 @@ export default defineNuxtConfig({
     ui: {
         icons: ["heroicons", "mdi"],
     },
-    css: ["~/assets/css/main.css"],
+    // self-hosted font: no request to Google Fonts, the mobile app works offline
+    css: [
+        "@fontsource-variable/dm-sans/wght.css",
+        "@fontsource-variable/dm-sans/wght-italic.css",
+        "~/assets/css/main.css",
+    ],
+    // Icons bundled into the site (used names found in the sources): no call to
+    // the Iconify API at runtime, so no third-party request and the mobile app
+    // shows its icons offline.
+    icon: {
+        // only bundled icons: nothing is fetched at runtime
+        provider: "none",
+        serverBundle: "local",
+        fallbackToApi: false,
+        clientBundle: {
+            scan: true,
+            // used in the locales (not scanned)
+            icons: [
+                "heroicons:envelope",
+                "heroicons:globe-alt",
+                "mdi:github",
+                "mdi:linkedin",
+                "mdi:twitter",
+                // used inside the Nuxt UI components (loading, close, select...)
+                "heroicons:arrow-path-20-solid",
+                "heroicons:arrows-up-down-20-solid",
+                "heroicons:bars-arrow-down-20-solid",
+                "heroicons:bars-arrow-up-20-solid",
+                "heroicons:check-20-solid",
+                "heroicons:chevron-double-left-20-solid",
+                "heroicons:chevron-double-right-20-solid",
+                "heroicons:chevron-down",
+                "heroicons:chevron-down-20-solid",
+                "heroicons:chevron-left-20-solid",
+                "heroicons:chevron-right-20-solid",
+                "heroicons:circle-stack-20-solid",
+                "heroicons:magnifying-glass-20-solid",
+                "heroicons:minus-20-solid",
+                "heroicons:x-mark-20-solid",
+            ],
+            sizeLimitKb: 512,
+        },
+    },
     devtools: {
         enabled: false,
     },
