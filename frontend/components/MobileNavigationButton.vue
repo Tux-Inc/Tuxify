@@ -27,7 +27,8 @@ const props = withDefaults(defineProps<IButtonLinkProps>(), {
         class="flex flex-col items-center justify-start text-sm px-4 py-2 text-md rounded-lg cursor-pointer transition duration-50 ease-in-out text-dark dark:text-light"
         :class="props.customClass"
     >
-        <i class="text-xl" :class="props.icon"></i>
+        <!-- UIcon: since Nuxt UI 2.16 the i-heroicons-* CSS classes no longer exist -->
+        <UIcon v-if="props.icon" :name="props.icon" class="text-xl" />
         {{ props.text }}
     </button>
 </template>
