@@ -23,7 +23,7 @@
         "@nestjs/schedule": "catalog:",
         "@tuxify/common": "workspace:*",
         "axios": "catalog:",
-        "nats": "catalog:",
+        "@nats-io/transport-node": "catalog:",
         "reflect-metadata": "catalog:",
         "rxjs": "catalog:"
     },

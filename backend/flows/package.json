@@ -22,7 +22,7 @@
         "@nestjs/mongoose": "catalog:",
         "@tuxify/common": "workspace:*",
         "mongoose": "^9.13.1",
-        "nats": "catalog:",
+        "@nats-io/transport-node": "catalog:",
         "reflect-metadata": "catalog:",
         "rxjs": "catalog:",
         "uuid": "^9.0.1"

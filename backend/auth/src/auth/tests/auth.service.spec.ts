@@ -86,7 +86,7 @@ describe("AuthService", () => {
         commonService = module.get<CommonService>(CommonService);
         cacheManager = module.get<Cache>(CACHE_MANAGER);
         orm = module.get<MikroORM>(MikroORM);
-        await orm.getSchemaGenerator().createSchema();
+        await orm.schema.create();
     });
 
     const name = faker.name.firstName();
@@ -482,7 +482,7 @@ describe("AuthService", () => {
     });
 
     afterAll(async () => {
-        await orm.getSchemaGenerator().dropSchema();
+        await orm.schema.drop();
         await orm.close(true);
         await module.close();
     });

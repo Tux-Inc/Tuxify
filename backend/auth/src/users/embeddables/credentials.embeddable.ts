@@ -10,7 +10,7 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import dayjs from "dayjs";
-import { Embeddable, Property } from "@mikro-orm/core";
+import { Embeddable, Property } from "@mikro-orm/decorators/legacy";
 import { ICredentials } from "../interfaces/credentials.interface";
 
 /* The `CredentialsEmbeddable` class is an implementation of the `ICredentials`

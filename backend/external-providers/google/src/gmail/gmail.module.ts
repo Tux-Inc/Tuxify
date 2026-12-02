@@ -32,6 +32,9 @@ import { natsConnection } from "@tuxify/common";
     ],
     providers: [GmailService, TokensService],
     controllers: [GmailController],
+    // single instance shared with the reactions (its daily cron job must only
+    // be registered once)
+    exports: [GmailService],
 })
 /* The GmailModule class is exported for use in TypeScript. */
 export class GmailModule {}

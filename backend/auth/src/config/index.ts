@@ -15,6 +15,8 @@ import { OAuthProviderEntity } from "../users/entities/oauth-provider.entity";
 import { CredentialsEmbeddable } from "../users/embeddables/credentials.embeddable";
 import { loadKey } from "./utils/load-key.util";
 import { LoadStrategy } from "@mikro-orm/core";
+import { ReflectMetadataProvider } from "@mikro-orm/decorators/legacy";
+import { Migrator } from "@mikro-orm/migrations";
 import { IConfig } from "./interfaces/config.interface";
 import { isUndefined } from "../common/utils/validation.util";
 import { redisUrlParser } from "./utils/redis-url-parser.util";
@@ -54,6 +56,9 @@ export function config(): IConfig {
         // The global EntityManager keeps every loaded entity forever (memory leak):
         // only the tests, which call services outside of a request, may use it.
         allowGlobalContext: process.env.NODE_ENV === "test",
+        // property types from the TypeScript metadata (emitDecoratorMetadata)
+        metadataProvider: ReflectMetadataProvider,
+        extensions: [Migrator],
         // The schema comes from the migrations in src/migrations, applied at start.
         migrations: {
             path: "dist/migrations",

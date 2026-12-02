@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { stripVTControlCharacters } from "node:util";
 import assert from "node:assert/strict";
 import { lastValueFrom, of, defer } from "rxjs";
-import { JSONCodec, headers as natsHeaders } from "nats";
+import { headers as natsHeaders } from "@nats-io/transport-node";
 import {
     REQUEST_ID_HEADER,
     RequestIdInterceptor,
@@ -53,8 +53,8 @@ test("outgoing NATS messages carry the id of the current request", () => {
         serializer.serialize(packet),
     );
     assert.equal(withId.headers.get(REQUEST_ID_HEADER), "req-1");
-    // the payload itself is unchanged
-    assert.deepEqual(JSONCodec().decode(withId.data), packet);
+    // the payload itself is unchanged (NestJS 12 serializes it to a JSON string)
+    assert.deepEqual(JSON.parse(withId.data), packet);
 });
 
 test("incoming NATS messages run with the id of their header", async () => {
@@ -141,7 +141,7 @@ test("JSON log lines name the service and the request", () => {
 });
 
 test("an HTTP application connects NATS with the interceptor, before its handlers are registered", async () => {
-    const { connectNatsMicroservice } = await import("./nats");
+    const { connectNatsMicroservice } = await import("./nats.js");
     const calls: string[] = [];
     let hybridOptions: unknown;
     const microservice = {
