@@ -90,3 +90,75 @@ jobs:
                       echo "::error::only $pages pages generated, expected about 19"
                       exit 1
                   fi
+
+    android:
+        name: Android (debug build)
+        runs-on: ubuntu-latest
+        timeout-minutes: 25
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+
+            - name: Set up pnpm
+              uses: pnpm/action-setup@v6
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: pnpm
+
+            - name: Set up Java 21
+              uses: actions/setup-java@v6
+              with:
+                  distribution: temurin
+                  java-version: "21"
+                  cache: gradle
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Generate the site and copy it into the app
+              working-directory: frontend
+              env:
+                  NUXT_IS_CAPACITOR: "true"
+              run: pnpm exec nuxt generate && pnpm exec cap sync android
+
+            - name: Build the debug APK
+              working-directory: frontend/android
+              run: ./gradlew --no-daemon assembleDebug
+
+    ios:
+        name: iOS (simulator build)
+        runs-on: macos-26
+        timeout-minutes: 30
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+
+            - name: Set up pnpm
+              uses: pnpm/action-setup@v6
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: pnpm
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Generate the site and copy it into the app
+              working-directory: frontend
+              env:
+                  NUXT_IS_CAPACITOR: "true"
+              run: pnpm exec nuxt generate && pnpm exec cap sync ios
+
+            - name: Build for the simulator (no signing)
+              working-directory: frontend/ios/App
+              run: |
+                  xcodebuild -project App.xcodeproj -scheme App \
+                    -sdk iphonesimulator -configuration Debug \
+                    -derivedDataPath "$RUNNER_TEMP/ios" \
+                    CODE_SIGNING_ALLOWED=NO build | tail -20
+                  test "${PIPESTATUS[0]}" = 0
