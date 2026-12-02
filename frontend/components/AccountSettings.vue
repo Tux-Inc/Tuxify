@@ -58,7 +58,7 @@ async function submit(event: FormSubmitEvent<any>) {
             >
                 <UInput
                     v-model="state.email"
-                    placeholder="john.doe@tuxify.fr"
+                    placeholder="john.doe@example.com"
                 />
             </UFormGroup>
         </div>

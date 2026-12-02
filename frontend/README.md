@@ -62,8 +62,8 @@ Read when the site is built (`runtimeConfig.public` in `nuxt.config.ts`):
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `API_BASE_URL` | `https://api.tuxify.fr` | Gateway URL |
-| `API_AUTH_BASE_URL` | `https://auth.api.tuxify.fr` | Auth service URL |
+| `API_BASE_URL` | `https://tuxify.tux-inc.com/api` | Gateway URL (Traefik removes the `/api` prefix) |
+| `API_AUTH_BASE_URL` | `https://tuxify.tux-inc.com` | Auth service URL (its routes start with `/api/auth`) |
 | `NUXT_IS_CAPACITOR` | `false` | `true` in the mobile build: `/` opens the app directly |
 
 The site's origin must be in `CORS_ORIGINS` of the gateway and of the auth
@@ -104,7 +104,9 @@ pages that are not pre-rendered (`/app/flows/<id>`) use the SPA fallback
 `200.html`:
 
 ```bash
-docker build -f frontend/Dockerfile -t tuxify .
+docker build -f frontend/Dockerfile -t tuxify \
+  --build-arg API_BASE_URL=https://tuxify.tux-inc.com/api \
+  --build-arg API_AUTH_BASE_URL=https://tuxify.tux-inc.com .
 ```
 
 ## Mobile

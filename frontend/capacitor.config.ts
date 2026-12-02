@@ -8,7 +8,7 @@ const config: CapacitorConfig = {
     appName: "Tuxify",
     webDir: "dist",
     server: {
-        url: "https://tuxify.fr",
+        url: "https://tuxify.tux-inc.com",
         cleartext: true,
         androidScheme: "https",
     },

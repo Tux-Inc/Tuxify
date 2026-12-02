@@ -90,6 +90,18 @@ describe("AppController (e2e)", () => {
     } as IUser;
     const newEmail = faker.internet.email().toLowerCase();
 
+    describe("health (Kubernetes probes)", () => {
+        it("answers 200 with the database state, without authentication", async () => {
+            const res = await request(app.getHttpServer())
+                .get("/api/auth/health")
+                .expect(200);
+            expect(res.body).toEqual({
+                status: "up",
+                details: { database: "up" },
+            });
+        });
+    });
+
     describe("api/auth", () => {
         const baseUrl = "/api/auth";
 

@@ -8,7 +8,7 @@ import { ActionsService, parseTodoResource } from "./actions.service";
 
 describe("Microsoft subscriptions", () => {
     beforeEach(() => {
-        process.env.API_BASE_URL = "https://api.tuxify.fr";
+        process.env.API_BASE_URL = "https://tuxify.tux-inc.com/api";
         process.env.MICROSOFT_WEBHOOK_SECRET = "secret";
     });
 
@@ -49,7 +49,7 @@ describe("Microsoft subscriptions", () => {
                 {
                     id: `s${userId}-mail`,
                     notificationUrl:
-                        "https://api.tuxify.fr/providers/microsoft/action/outlook",
+                        "https://tuxify.tux-inc.com/api/providers/microsoft/action/outlook",
                 },
                 {
                     id: `s${userId}-other`,

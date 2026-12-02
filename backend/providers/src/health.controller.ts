@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2023 Tux Inc.
 
-import { Controller } from "@nestjs/common";
+import { Controller, Get, Res } from "@nestjs/common";
 import { MessagePattern } from "@nestjs/microservices";
-import { healthSubject, ServiceHealth } from "@tuxify/common";
+import { healthStatusCode, healthSubject, ServiceHealth } from "@tuxify/common";
 import { DataSource } from "typeorm";
 
-/** Answers the gateway health check (GET /health) over NATS. */
+/**
+ * Health of the service: over NATS for the gateway (GET /health), and over
+ * HTTP (GET /health on its own port) for the Kubernetes probes.
+ */
 @Controller()
 export class HealthController {
     constructor(private readonly dataSource: DataSource) {}
@@ -19,5 +22,14 @@ export class HealthController {
         } catch {
             return { status: "down", details: { database: "down" } };
         }
+    }
+
+    @Get("health")
+    async httpHealth(
+        @Res({ passthrough: true }) res: { status(code: number): unknown },
+    ): Promise<ServiceHealth> {
+        const health = await this.health();
+        res.status(healthStatusCode(health));
+        return health;
     }
 }

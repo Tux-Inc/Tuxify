@@ -27,6 +27,7 @@ import {
     RequestIdInterceptor,
     ServiceLogger,
     connectNatsMicroservice,
+    trustProxySetting,
 } from "@tuxify/common";
 
 /**
@@ -35,10 +36,20 @@ import {
  * documentation, connects to a NATS microservice, and starts the application
  * listening on a specified port.
  */
+/** TRUST_PROXY for Fastify: "N" (number of proxies) becomes a hop check. */
+function fastifyTrustProxy() {
+    const setting = trustProxySetting();
+    if (typeof setting === "number") {
+        return (_address: string, hop: number) => hop < setting;
+    }
+    return setting ?? false;
+}
+
 async function bootstrap() {
     const app = await NestFactory.create<NestFastifyApplication>(
         AppModule,
-        new FastifyAdapter(),
+        // client IP from X-Forwarded-For behind the ingress (rate limits)
+        new FastifyAdapter({ trustProxy: fastifyTrustProxy() }),
         {
             logger: new ServiceLogger("auth"),
             // dependency graph for Nest Devtools, kept in memory: only when asked for
@@ -46,7 +57,8 @@ async function bootstrap() {
         },
     );
     const whitelist = (
-        process.env.CORS_ORIGINS || "http://localhost:8080,https://tuxify.fr"
+        process.env.CORS_ORIGINS ||
+        "http://localhost:8080,https://tuxify.tux-inc.com"
     )
         .split(",")
         .map((origin) => origin.trim())
