@@ -10,8 +10,8 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { ApiProperty } from "@nestjs/swagger";
-import { IUser } from "../interfaces/user.interface";
-import { IResponseUser } from "../interfaces/response-user.interface";
+import { IUser } from "../interfaces/user.interface.js";
+import { IResponseUser } from "../interfaces/response-user.interface.js";
 
 /* The `ResponseUserMapper` class is used to map user data from the `IUser`
 interface to a response object with specific properties and formatting. */

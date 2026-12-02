@@ -10,9 +10,9 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { ApiProperty } from "@nestjs/swagger";
-import { IAuthResponse } from "../interfaces/auth-response.interface";
-import { IAuthResult } from "../interfaces/auth-result.interface";
-import { AuthResponseUserMapper } from "./auth-response-user.mapper";
+import { IAuthResponse } from "../interfaces/auth-response.interface.js";
+import { IAuthResult } from "../interfaces/auth-result.interface.js";
+import { AuthResponseUserMapper } from "./auth-response-user.mapper.js";
 
 /* The AuthResponseMapper class is responsible for mapping the authentication
 response data to a standardized format. */

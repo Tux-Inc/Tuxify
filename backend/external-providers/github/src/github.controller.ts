@@ -7,9 +7,9 @@ Description: Controller for github provider
 Copyright (c) 2023 Tux Inc.
 */
 
-import { GithubService } from "./github.service";
-import { GITHUB_ACTIONS } from "./actions/actions.controller";
-import { GITHUB_REACTIONS } from "./reactions/reactions.controller";
+import { GithubService } from "./github.service.js";
+import { GITHUB_ACTIONS } from "./actions/actions.controller.js";
+import { GITHUB_REACTIONS } from "./reactions/reactions.controller.js";
 import { ActionReactionService } from "@tuxify/common";
 import {
     Controller,

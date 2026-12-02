@@ -19,7 +19,7 @@ import {
 } from "@nestjs/common";
 import { firstValueFrom, Observable } from "rxjs";
 import { ClientProxy } from "@nestjs/microservices";
-import { withNatsTimeout } from "../nats-timeout";
+import { withNatsTimeout } from "../nats-timeout.js";
 
 /* The AuthGuard class is a TypeScript class that implements the CanActivate
 interface and is used to authenticate and authorize requests by extracting and

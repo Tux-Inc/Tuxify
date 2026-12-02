@@ -3,7 +3,7 @@
 
 import { of } from "rxjs";
 import { signUserState } from "@tuxify/common";
-import { ActionsService } from "./actions.service";
+import { ActionsService } from "./actions.service.js";
 
 describe("ActionsService webhooks (signed clientState)", () => {
     const secret = "webhook-secret";

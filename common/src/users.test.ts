@@ -3,7 +3,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { USER_DELETED, userIdOfDeletedEvent } from "./users";
+import { USER_DELETED, userIdOfDeletedEvent } from "./users.js";
 
 test("user.deleted events only carry a positive integer user id", () => {
     assert.equal(USER_DELETED, "user.deleted");

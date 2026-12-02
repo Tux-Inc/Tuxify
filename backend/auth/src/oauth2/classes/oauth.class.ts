@@ -11,8 +11,8 @@ Copyright (c) 2023 Tux Inc.
 
 import { AuthorizationCode } from "simple-oauth2";
 import { IAuthParams, IClient, IProvider } from "@tuxify/common";
-import { OAuthProvidersEnum } from "../../users/enums/oauth-providers.enum";
-import { IAuthResponseTokensInterface } from "../interfaces/auth-response-tokens.interface";
+import { OAuthProvidersEnum } from "../../users/enums/oauth-providers.enum.js";
+import { IAuthResponseTokensInterface } from "../interfaces/auth-response-tokens.interface.js";
 
 /* The `OAuthClass` is a TypeScript class that handles OAuth authentication for
 different providers such as Microsoft, Google, Facebook, and GitHub. */

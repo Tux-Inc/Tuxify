@@ -10,8 +10,8 @@ Copyright (c) 2023 Tux Inc.
 
 import { Module } from "@nestjs/common";
 import { HttpModule } from "@nestjs/axios";
-import { ActionsService } from "./actions.service";
-import { ActionsController } from "./actions.controller";
+import { ActionsService } from "./actions.service.js";
+import { ActionsController } from "./actions.controller.js";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { natsConnection } from "@tuxify/common";
 

@@ -9,8 +9,8 @@ Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
 */
 
-import { IUser } from "./user.interface";
-import { OAuthProvidersEnum } from "../enums/oauth-providers.enum";
+import { IUser } from "./user.interface.js";
+import { OAuthProvidersEnum } from "../enums/oauth-providers.enum.js";
 
 /* The `IOAuthProvider` interface defines the structure of an OAuth provider
 object. It has the following properties: */

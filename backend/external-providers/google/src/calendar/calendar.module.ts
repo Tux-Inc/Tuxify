@@ -8,9 +8,9 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { Module } from "@nestjs/common";
-import { CalendarService } from "./calendar.service";
+import { CalendarService } from "./calendar.service.js";
 import { ClientsModule, Transport } from "@nestjs/microservices";
-import { TokensService } from "../tokens/tokens.service";
+import { TokensService } from "../tokens/tokens.service.js";
 import { natsConnection } from "@tuxify/common";
 
 @Module({

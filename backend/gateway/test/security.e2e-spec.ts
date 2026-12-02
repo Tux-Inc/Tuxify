@@ -19,8 +19,8 @@ import {
     verifyExpiringUserState,
 } from "@tuxify/common";
 import { NestExpressApplication } from "@nestjs/platform-express";
-import { configureApp } from "../src/app.setup";
-import { GatewayModule } from "../src/gateway.module";
+import { configureApp } from "../src/app.setup.js";
+import { GatewayModule } from "../src/gateway.module.js";
 
 const USER_ID = 42;
 const TOKEN = "valid-token";

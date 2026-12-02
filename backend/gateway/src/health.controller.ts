@@ -6,7 +6,7 @@ import { ClientProxy } from "@nestjs/microservices";
 import { catchError, lastValueFrom, of, timeout } from "rxjs";
 import { HEALTH_SERVICES, healthSubject, ServiceHealth } from "@tuxify/common";
 
-import { natsRequestTimeout } from "./nats-timeout";
+import { natsRequestTimeout } from "./nats-timeout.js";
 
 /** Per service; always well below the global request timeout, so /health answers. */
 const serviceTimeout = (): number =>

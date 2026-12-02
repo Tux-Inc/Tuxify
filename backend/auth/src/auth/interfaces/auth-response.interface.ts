@@ -9,7 +9,7 @@ Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
 */
 
-import { IAuthResponseUser } from "./auth-response-user.interface";
+import { IAuthResponseUser } from "./auth-response-user.interface.js";
 
 /* The `export interface IAuthResponse` is defining an interface in TypeScript.
 This interface represents the structure of an authentication response object.

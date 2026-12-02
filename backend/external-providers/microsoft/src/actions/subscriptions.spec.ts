@@ -4,7 +4,7 @@
 // B2 (renewal of Graph subscriptions) and B5 (To Do list id).
 import { of, throwError } from "rxjs";
 import { signUserState } from "@tuxify/common";
-import { ActionsService, parseTodoResource } from "./actions.service";
+import { ActionsService, parseTodoResource } from "./actions.service.js";
 
 describe("Microsoft subscriptions", () => {
     beforeEach(() => {

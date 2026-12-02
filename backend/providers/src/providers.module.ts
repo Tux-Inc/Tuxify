@@ -10,12 +10,12 @@ Copyright (c) 2023 Tux Inc.
 import * as process from "process";
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { ProvidersService } from "./providers.service";
-import { ProviderEntity } from "./entities/provider.entity";
-import { ProvidersController } from "./providers.controller";
+import { ProvidersService } from "./providers.service.js";
+import { ProviderEntity } from "./entities/provider.entity.js";
+import { ProvidersController } from "./providers.controller.js";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { natsConnection } from "@tuxify/common";
-import { HealthController } from "./health.controller";
+import { HealthController } from "./health.controller.js";
 
 @Module({
     imports: [

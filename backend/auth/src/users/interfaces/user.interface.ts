@@ -9,7 +9,7 @@ Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
 */
 
-import { ICredentials } from "./credentials.interface";
+import { ICredentials } from "./credentials.interface.js";
 
 /* The `export interface IUser` is defining an interface in TypeScript called
 `IUser`. An interface is a way to define the structure of an object. In this

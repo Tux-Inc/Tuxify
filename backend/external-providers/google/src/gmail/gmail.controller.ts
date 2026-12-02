@@ -8,7 +8,7 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { Controller } from "@nestjs/common";
-import { GmailService } from "./gmail.service";
+import { GmailService } from "./gmail.service.js";
 import { EventPattern } from "@nestjs/microservices";
 import { AddedProvider } from "@tuxify/common";
 

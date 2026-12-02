@@ -3,7 +3,7 @@
 
 // Flow engine: execution of the steps, references between steps, lastRun.
 import { Observable, of, throwError } from "rxjs";
-import { FlowsService } from "../flows.service";
+import { FlowsService } from "../flows.service.js";
 
 const TRIGGER = "provider.google.action.gmail.receive";
 const SEND = "provider.google.reaction.gmail.send";

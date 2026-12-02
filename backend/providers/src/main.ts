@@ -8,7 +8,7 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { NestFactory } from "@nestjs/core";
-import { ProvidersModule } from "./providers.module";
+import { ProvidersModule } from "./providers.module.js";
 import { ServiceLogger, connectNatsMicroservice } from "@tuxify/common";
 
 /**

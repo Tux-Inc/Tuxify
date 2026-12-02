@@ -9,7 +9,7 @@ Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
 */
 
-import { PasswordDto } from "./password.dto";
+import { PasswordDto } from "./password.dto.js";
 import { ApiProperty } from "@nestjs/swagger";
 import { IsEmail, IsString, Length } from "class-validator";
 

@@ -31,32 +31,32 @@ import {
     ApiTags,
     ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
-import { EmailDto } from "./dtos/email.dto";
-import { AuthService } from "./auth.service";
-import { SignInDto } from "./dtos/sign-in.dto";
-import { SignUpDto } from "./dtos/sign-up.dto";
-import { UsersService } from "../users/users.service";
+import { EmailDto } from "./dtos/email.dto.js";
+import { AuthService } from "./auth.service.js";
+import { SignInDto } from "./dtos/sign-in.dto.js";
+import { SignUpDto } from "./dtos/sign-up.dto.js";
+import { UsersService } from "../users/users.service.js";
 import { FastifyReply, FastifyRequest } from "fastify";
-import { Origin } from "./decorators/origin.decorator";
-import { Public } from "./decorators/public.decorator";
-import { ConfirmEmailDto } from "./dtos/confirm-email.dto";
-import { ResetPasswordDto } from "./dtos/reset-password.dto";
-import { ChangePasswordDto } from "./dtos/change-password.dto";
+import { Origin } from "./decorators/origin.decorator.js";
+import { Public } from "./decorators/public.decorator.js";
+import { ConfirmEmailDto } from "./dtos/confirm-email.dto.js";
+import { ResetPasswordDto } from "./dtos/reset-password.dto.js";
+import { ChangePasswordDto } from "./dtos/change-password.dto.js";
 import { MessagePattern, Payload } from "@nestjs/microservices";
-import { MessageMapper } from "../common/mappers/message.mapper";
-import { CurrentUser } from "./decorators/current-user.decorator";
-import { IMessage } from "../common/interfaces/message.interface";
-import { AuthResponseMapper } from "./mappers/auth-response.mapper";
+import { MessageMapper } from "../common/mappers/message.mapper.js";
+import { CurrentUser } from "./decorators/current-user.decorator.js";
+import { IMessage } from "../common/interfaces/message.interface.js";
+import { AuthResponseMapper } from "./mappers/auth-response.mapper.js";
 import {
     clearRefreshCookie,
     readRefreshCookie,
     setRefreshCookie,
-} from "../common/utils/refresh-cookie.util";
-import { FastifyThrottlerGuard } from "./guards/fastify-throttler.guard";
-import { AuthResponseUserMapper } from "./mappers/auth-response-user.mapper";
-import { IAuthResponseUser } from "./interfaces/auth-response-user.interface";
-import { OAuthProvidersResponseMapper } from "./mappers/oauth-provider-response.mapper";
-import { IOAuthProvidersResponse } from "./interfaces/oauth-provider-response.interface";
+} from "../common/utils/refresh-cookie.util.js";
+import { FastifyThrottlerGuard } from "./guards/fastify-throttler.guard.js";
+import { AuthResponseUserMapper } from "./mappers/auth-response-user.mapper.js";
+import { IAuthResponseUser } from "./interfaces/auth-response-user.interface.js";
+import { OAuthProvidersResponseMapper } from "./mappers/oauth-provider-response.mapper.js";
+import { IOAuthProvidersResponse } from "./interfaces/oauth-provider-response.interface.js";
 
 /* The AuthController class handles authentication-related API endpoints and their
 corresponding logic. */

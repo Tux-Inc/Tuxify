@@ -9,7 +9,7 @@ Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
 */
 
-import { IAuthResponseTokensInterface } from "./auth-response-tokens.interface";
+import { IAuthResponseTokensInterface } from "./auth-response-tokens.interface.js";
 
 /* The `IMicrosoftUser` interface is defining the structure of an object
 representing a Microsoft user. It includes properties such as `businessPhones`,

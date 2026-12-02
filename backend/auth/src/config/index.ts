@@ -10,16 +10,16 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { join } from "path";
-import { UserEntity } from "../users/entities/user.entity";
-import { OAuthProviderEntity } from "../users/entities/oauth-provider.entity";
-import { CredentialsEmbeddable } from "../users/embeddables/credentials.embeddable";
-import { loadKey } from "./utils/load-key.util";
+import { UserEntity } from "../users/entities/user.entity.js";
+import { OAuthProviderEntity } from "../users/entities/oauth-provider.entity.js";
+import { CredentialsEmbeddable } from "../users/embeddables/credentials.embeddable.js";
+import { loadKey } from "./utils/load-key.util.js";
 import { LoadStrategy } from "@mikro-orm/core";
 import { ReflectMetadataProvider } from "@mikro-orm/decorators/legacy";
 import { Migrator } from "@mikro-orm/migrations";
-import { IConfig } from "./interfaces/config.interface";
-import { isUndefined } from "../common/utils/validation.util";
-import { redisUrlParser } from "./utils/redis-url-parser.util";
+import { IConfig } from "./interfaces/config.interface.js";
+import { isUndefined } from "../common/utils/validation.util.js";
+import { redisUrlParser } from "./utils/redis-url-parser.util.js";
 import { defineConfig as definePGConfig } from "@mikro-orm/postgresql";
 
 /**

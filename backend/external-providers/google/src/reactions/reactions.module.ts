@@ -9,11 +9,11 @@ Copyright (c) 2023 Tux Inc.
 
 import { Module } from "@nestjs/common";
 import { HttpModule } from "@nestjs/axios";
-import { GmailModule } from "../gmail/gmail.module";
-import { ReactionsService } from "./reactions.service";
-import { TokensService } from "../tokens/tokens.service";
-import { ReactionsController } from "./reactions.controller";
-import { CalendarService } from "../calendar/calendar.service";
+import { GmailModule } from "../gmail/gmail.module.js";
+import { ReactionsService } from "./reactions.service.js";
+import { TokensService } from "../tokens/tokens.service.js";
+import { ReactionsController } from "./reactions.controller.js";
+import { CalendarService } from "../calendar/calendar.service.js";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { natsConnection } from "@tuxify/common";
 

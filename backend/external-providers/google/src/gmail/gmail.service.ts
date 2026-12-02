@@ -14,13 +14,13 @@ import { HttpService } from "@nestjs/axios";
 import { Payload } from "@nestjs/microservices";
 import { Injectable, Logger } from "@nestjs/common";
 import { Cron, CronExpression } from "@nestjs/schedule";
-import { TokensService } from "../tokens/tokens.service";
+import { TokensService } from "../tokens/tokens.service.js";
 import {
     CommonReactionInput,
     ProviderEntity,
     UserProviderTokens,
 } from "@tuxify/common";
-import { SendEmailInput } from "./dtos/send-email-input.dto";
+import { SendEmailInput } from "./dtos/send-email-input.dto.js";
 
 import MailComposer = require("nodemailer/lib/mail-composer");
 

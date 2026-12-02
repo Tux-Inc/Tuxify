@@ -10,12 +10,12 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { ApiProperty } from "@nestjs/swagger";
-import { OAuthProvidersEnum } from "../../users/enums/oauth-providers.enum";
-import { IOAuthProvider } from "../../users/interfaces/oauth-provider.interface";
+import { OAuthProvidersEnum } from "../../users/enums/oauth-providers.enum.js";
+import { IOAuthProvider } from "../../users/interfaces/oauth-provider.interface.js";
 import {
     IOAuthProviderResponse,
     IOAuthProvidersResponse,
-} from "../interfaces/oauth-provider-response.interface";
+} from "../interfaces/oauth-provider-response.interface.js";
 
 /* The `OAuthProviderResponseMapper` class is responsible for mapping an
 `IOAuthProvider` object to an `OAuthProviderResponseMapper` object with

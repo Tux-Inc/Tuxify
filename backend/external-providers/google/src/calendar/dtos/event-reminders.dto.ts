@@ -7,7 +7,7 @@ Description: EventReminders DTO for EventReminders DTO logic and routes definiti
 Copyright (c) 2023 Tux Inc.
 */
 
-import { EventReminder } from "./event-reminder.dto";
+import { EventReminder } from "./event-reminder.dto.js";
 
 /* The EventReminders class represents a collection of event reminders, with an
 option to use default reminders and an array of overrides. */

@@ -4,8 +4,8 @@
 // RAPPORT S6: access tokens carry and require the configured audience.
 import * as jwt from "jsonwebtoken";
 import { generateKeyPairSync } from "crypto";
-import { JwtService } from "../jwt.service";
-import { TokenTypeEnum } from "../enums/token-type.enum";
+import { JwtService } from "../jwt.service.js";
+import { TokenTypeEnum } from "../enums/token-type.enum.js";
 
 describe("JWT audience", () => {
     const { privateKey, publicKey } = generateKeyPairSync("rsa", {

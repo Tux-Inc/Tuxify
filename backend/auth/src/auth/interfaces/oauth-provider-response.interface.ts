@@ -9,7 +9,7 @@ Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
 */
 
-import { OAuthProvidersEnum } from "../../users/enums/oauth-providers.enum";
+import { OAuthProvidersEnum } from "../../users/enums/oauth-providers.enum.js";
 
 /* The `export interface IOAuthProviderResponse` is defining an interface in
 TypeScript. */

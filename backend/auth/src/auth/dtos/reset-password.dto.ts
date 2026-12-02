@@ -11,7 +11,7 @@ Copyright (c) 2023 Tux Inc.
 
 import { ApiProperty } from "@nestjs/swagger";
 import { IsJWT, IsString } from "class-validator";
-import { PasswordsDto } from "./passwords.dto";
+import { PasswordsDto } from "./passwords.dto.js";
 
 /* The code snippet is defining a TypeScript class called `ResetPasswordDto` that
 extends another class called `PasswordsDto`. */

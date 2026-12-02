@@ -8,15 +8,15 @@
  *
  */
 
-import { ActionsService } from "./actions.service";
+import { ActionsService } from "./actions.service.js";
 import { ClientProxy, EventPattern, Payload } from "@nestjs/microservices";
 import { Controller, Inject } from "@nestjs/common";
 import { ActionReaction } from "@tuxify/common";
-import { TodoNotification } from "./dtos/todo-notification.dto";
-import { SubscribeTodoInput } from "./dtos/subscribe-todo-input.dto";
-import { CommonSubscribeInput } from "./dtos/common-subscribe-input.dto";
-import { SubscribeOutlookInput } from "./dtos/subscribe-outlook-input.dto";
-import { OutlookMessageNotification } from "./dtos/outlook-message-notification.dto";
+import { TodoNotification } from "./dtos/todo-notification.dto.js";
+import { SubscribeTodoInput } from "./dtos/subscribe-todo-input.dto.js";
+import { CommonSubscribeInput } from "./dtos/common-subscribe-input.dto.js";
+import { SubscribeOutlookInput } from "./dtos/subscribe-outlook-input.dto.js";
+import { OutlookMessageNotification } from "./dtos/outlook-message-notification.dto.js";
 
 /** Triggers of the microsoft provider, published in its catalog (see microsoft.controller). */
 export const MICROSOFT_ACTIONS: ActionReaction[] = [

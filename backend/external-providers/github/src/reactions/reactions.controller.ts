@@ -10,19 +10,19 @@
 
 import { Observable } from "rxjs";
 import { Controller, Inject } from "@nestjs/common";
-import { IssueInput } from "../dtos/issue-input.dto";
-import { ReactionsService } from "./reactions.service";
-import { IssueOutput } from "../dtos/issue-output.dto";
+import { IssueInput } from "../dtos/issue-input.dto.js";
+import { ReactionsService } from "./reactions.service.js";
+import { IssueOutput } from "../dtos/issue-output.dto.js";
 import { ActionReaction, CommonReactionInput } from "@tuxify/common";
-import { IssueOpenInput } from "../dtos/issue-open-input.dto";
-import { IssueCloseInput } from "../dtos/issue-close-input.dto";
-import { BranchMergeInput } from "../dtos/branch-merge-input.dto";
-import { BranchMergeOutput } from "../dtos/branch-merge-output.dto";
-import { IssueCommentInput } from "../dtos/issue-comment-input.dto";
-import { IssueCommentOutput } from "../dtos/issue-comment-output.dto";
+import { IssueOpenInput } from "../dtos/issue-open-input.dto.js";
+import { IssueCloseInput } from "../dtos/issue-close-input.dto.js";
+import { BranchMergeInput } from "../dtos/branch-merge-input.dto.js";
+import { BranchMergeOutput } from "../dtos/branch-merge-output.dto.js";
+import { IssueCommentInput } from "../dtos/issue-comment-input.dto.js";
+import { IssueCommentOutput } from "../dtos/issue-comment-output.dto.js";
 import { ClientProxy, MessagePattern, Payload } from "@nestjs/microservices";
-import { IssueCommentReactionInput } from "../dtos/issue-comment-reaction-input.dto";
-import { IssueCommentReactionDeleteInput } from "../dtos/issue-comment-reaction-delete-input.dto";
+import { IssueCommentReactionInput } from "../dtos/issue-comment-reaction-input.dto.js";
+import { IssueCommentReactionDeleteInput } from "../dtos/issue-comment-reaction-delete-input.dto.js";
 
 /** Reactions of the github provider, published in its catalog (see github.controller). */
 export const GITHUB_REACTIONS: ActionReaction[] = [

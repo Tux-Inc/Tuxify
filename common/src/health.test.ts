@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
-import { healthStatusCode, serveHealth, trustProxySetting } from "./health";
+import { healthStatusCode, serveHealth, trustProxySetting } from "./health.js";
 
 async function probe(
     check: Parameters<typeof serveHealth>[0],

@@ -8,7 +8,7 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { HttpService } from "@nestjs/axios";
-import { OAuthClass } from "./classes/oauth.class";
+import { OAuthClass } from "./classes/oauth.class.js";
 import { Injectable, Logger } from "@nestjs/common";
 import {
     AddProvider,

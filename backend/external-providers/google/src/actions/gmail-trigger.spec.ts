@@ -3,7 +3,7 @@
 
 // B1: Gmail trigger (push notification -> flows of the user who linked the address).
 import { of, throwError } from "rxjs";
-import { ActionsService, GMAIL_RECEIVE_ACTION } from "./actions.service";
+import { ActionsService, GMAIL_RECEIVE_ACTION } from "./actions.service.js";
 
 const push = (emailAddress: string, historyId = 1) => ({
     message: {

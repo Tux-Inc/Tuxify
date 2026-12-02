@@ -19,20 +19,20 @@ import {
 import { compare, hash } from "bcrypt";
 import { isInt } from "class-validator";
 import { QueryOrder } from "@mikro-orm/core";
-import { UserEntity } from "./entities/user.entity";
+import { UserEntity } from "./entities/user.entity.js";
 import { InjectRepository } from "@mikro-orm/nestjs";
-import { UpdateUserDto } from "./dtos/update-user.dto";
-import { ChangeEmailDto } from "./dtos/change-email.dto";
+import { UpdateUserDto } from "./dtos/update-user.dto.js";
+import { ChangeEmailDto } from "./dtos/change-email.dto.js";
 import { EntityRepository } from "@mikro-orm/postgresql";
-import { CommonService } from "../common/common.service";
-import { SLUG_REGEX } from "../common/consts/regex.const";
-import { OAuthProvidersEnum } from "./enums/oauth-providers.enum";
-import { isNull, isUndefined } from "../common/utils/validation.util";
-import { OAuthProviderEntity } from "./entities/oauth-provider.entity";
-import { CredentialsEmbeddable } from "./embeddables/credentials.embeddable";
+import { CommonService } from "../common/common.service.js";
+import { SLUG_REGEX } from "../common/consts/regex.const.js";
+import { OAuthProvidersEnum } from "./enums/oauth-providers.enum.js";
+import { isNull, isUndefined } from "../common/utils/validation.util.js";
+import { OAuthProviderEntity } from "./entities/oauth-provider.entity.js";
+import { CredentialsEmbeddable } from "./embeddables/credentials.embeddable.js";
 import { ClientProxy } from "@nestjs/microservices";
 import { USER_DELETED, UserDeletedEvent } from "@tuxify/common";
-import { DeleteAccountDto } from "./dtos/delete-account.dto";
+import { DeleteAccountDto } from "./dtos/delete-account.dto.js";
 
 /* The UsersService class is responsible for handling user-related operations such
 as creating, finding, updating, and deleting users, as well as managing user

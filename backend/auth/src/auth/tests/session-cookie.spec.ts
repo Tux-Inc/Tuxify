@@ -12,9 +12,9 @@ import {
     FastifyAdapter,
     NestFastifyApplication,
 } from "@nestjs/platform-fastify";
-import { AuthController } from "../auth.controller";
-import { AuthService } from "../auth.service";
-import { UsersService } from "../../users/users.service";
+import { AuthController } from "../auth.controller.js";
+import { AuthService } from "../auth.service.js";
+import { UsersService } from "../../users/users.service.js";
 
 const COOKIE_SECRET = "cookie-secret-for-tests";
 const user = {

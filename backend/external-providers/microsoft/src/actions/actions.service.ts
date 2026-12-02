@@ -11,26 +11,26 @@
 import { HttpService } from "@nestjs/axios";
 import { Cron, CronExpression } from "@nestjs/schedule";
 import { ClientProxy } from "@nestjs/microservices";
-import { TokensService } from "../tokens/tokens.service";
+import { TokensService } from "../tokens/tokens.service.js";
 import { from, lastValueFrom, map, mergeMap } from "rxjs";
 import { Inject, Injectable, Logger } from "@nestjs/common";
-import { FlowActionData } from "./dtos/flow-action-data.dto";
-import { TodoNotification } from "./dtos/todo-notification.dto";
-import { ReactionsService } from "../reactions/reactions.service";
-import { SubscribeTodoInput } from "./dtos/subscribe-todo-input.dto";
-import { TasksTodoGetInput } from "../dtos/tasks-todo-get-input.dto";
-import { TasksTodoGetOutput } from "../dtos/tasks-todo-get-output.dto";
+import { FlowActionData } from "./dtos/flow-action-data.dto.js";
+import { TodoNotification } from "./dtos/todo-notification.dto.js";
+import { ReactionsService } from "../reactions/reactions.service.js";
+import { SubscribeTodoInput } from "./dtos/subscribe-todo-input.dto.js";
+import { TasksTodoGetInput } from "../dtos/tasks-todo-get-input.dto.js";
+import { TasksTodoGetOutput } from "../dtos/tasks-todo-get-output.dto.js";
 import {
     CommonReactionInput,
     signUserState,
     UserProviderTokens,
     verifyUserState,
 } from "@tuxify/common";
-import { CommonSubscribeInput } from "./dtos/common-subscribe-input.dto";
-import { OutlookGetEmailInput } from "../dtos/outlook-get-email-input.dto";
-import { SubscribeOutlookInput } from "./dtos/subscribe-outlook-input.dto";
-import { OutlookGetEmailOutput } from "../dtos/outlook-get-email-output.dto";
-import { OutlookMessageNotification } from "./dtos/outlook-message-notification.dto";
+import { CommonSubscribeInput } from "./dtos/common-subscribe-input.dto.js";
+import { OutlookGetEmailInput } from "../dtos/outlook-get-email-input.dto.js";
+import { SubscribeOutlookInput } from "./dtos/subscribe-outlook-input.dto.js";
+import { OutlookGetEmailOutput } from "../dtos/outlook-get-email-output.dto.js";
+import { OutlookMessageNotification } from "./dtos/outlook-message-notification.dto.js";
 
 /* The ActionsService class is responsible for subscribing to Microsoft Outlook
 and Microsoft Todo notifications, receiving and processing the notifications,

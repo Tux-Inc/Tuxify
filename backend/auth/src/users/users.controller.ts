@@ -28,18 +28,18 @@ import {
     ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import { FastifyReply } from "fastify";
-import { UsersService } from "./users.service";
+import { UsersService } from "./users.service.js";
 import { ConfigService } from "@nestjs/config";
-import { UpdateUserDto } from "./dtos/update-user.dto";
-import { GetUserParams } from "./dtos/get-user.params";
-import { ChangeEmailDto } from "./dtos/change-email.dto";
-import { Public } from "../auth/decorators/public.decorator";
-import { ResponseUserMapper } from "./mappers/response-user.mapper";
-import { IResponseUser } from "./interfaces/response-user.interface";
-import { CurrentUser } from "../auth/decorators/current-user.decorator";
-import { AuthResponseUserMapper } from "../auth/mappers/auth-response-user.mapper";
-import { IAuthResponseUser } from "../auth/interfaces/auth-response-user.interface";
-import { DeleteAccountDto } from "./dtos/delete-account.dto";
+import { UpdateUserDto } from "./dtos/update-user.dto.js";
+import { GetUserParams } from "./dtos/get-user.params.js";
+import { ChangeEmailDto } from "./dtos/change-email.dto.js";
+import { Public } from "../auth/decorators/public.decorator.js";
+import { ResponseUserMapper } from "./mappers/response-user.mapper.js";
+import { IResponseUser } from "./interfaces/response-user.interface.js";
+import { CurrentUser } from "../auth/decorators/current-user.decorator.js";
+import { AuthResponseUserMapper } from "../auth/mappers/auth-response-user.mapper.js";
+import { IAuthResponseUser } from "../auth/interfaces/auth-response-user.interface.js";
+import { DeleteAccountDto } from "./dtos/delete-account.dto.js";
 
 /* The UsersController class is a controller for handling user-related API
 endpoints, such as retrieving user information, updating user details, changing

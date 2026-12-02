@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2023 Tux Inc.
 
-export * from "./action-reaction";
-export * from "./providers";
-export * from "./oauth";
-export * from "./providers-registry";
-export * from "./security";
-export * from "./token-cipher";
-export * from "./nats";
-export * from "./health";
-export * from "./correlation";
-export * from "./logger";
-export * from "./users";
+export * from "./action-reaction.js";
+export * from "./providers.js";
+export * from "./oauth.js";
+export * from "./providers-registry.js";
+export * from "./security.js";
+export * from "./token-cipher.js";
+export * from "./nats.js";
+export * from "./health.js";
+export * from "./correlation.js";
+export * from "./logger.js";
+export * from "./users.js";

@@ -8,7 +8,7 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { NestFactory } from "@nestjs/core";
-import { MailerWrapperModule } from "./mailer-wrapper.module";
+import { MailerWrapperModule } from "./mailer-wrapper.module.js";
 import { MicroserviceOptions, Transport } from "@nestjs/microservices";
 import {
     RequestIdInterceptor,
@@ -16,7 +16,7 @@ import {
     natsConnection,
     serveHealth,
 } from "@tuxify/common";
-import { HealthController } from "./health.controller";
+import { HealthController } from "./health.controller.js";
 
 async function bootstrap() {
     const app = await NestFactory.createMicroservice<MicroserviceOptions>(

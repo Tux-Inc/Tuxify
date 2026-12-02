@@ -9,8 +9,8 @@ Copyright (c) 2023 Tux Inc.
 
 import { Module } from "@nestjs/common";
 import { HttpModule } from "@nestjs/axios";
-import { AuthService } from "./auth.service";
-import { AuthController } from "./auth.controller";
+import { AuthService } from "./auth.service.js";
+import { AuthController } from "./auth.controller.js";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { natsConnection } from "@tuxify/common";
 

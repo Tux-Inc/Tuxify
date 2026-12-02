@@ -11,9 +11,9 @@ import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { MailerModule } from "@nestjs-modules/mailer";
 import { DevtoolsModule } from "@nestjs/devtools-integration";
-import { MailerWrapperController } from "./mailer-wrapper.controller";
-import { ConfigurationMailerService } from "./config/mailer/configuration-mailer.service";
-import { HealthController } from "./health.controller";
+import { MailerWrapperController } from "./mailer-wrapper.controller.js";
+import { ConfigurationMailerService } from "./config/mailer/configuration-mailer.service.js";
+import { HealthController } from "./health.controller.js";
 
 @Module({
     imports: [

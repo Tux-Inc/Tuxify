@@ -4,7 +4,7 @@
 // Linking lifecycle (B6, unlinking, account id).
 import { randomBytes } from "crypto";
 import { of, throwError, Observable } from "rxjs";
-import { ProvidersService } from "../providers.service";
+import { ProvidersService } from "../providers.service.js";
 
 describe("provider links", () => {
     let reply: () => Observable<unknown>;

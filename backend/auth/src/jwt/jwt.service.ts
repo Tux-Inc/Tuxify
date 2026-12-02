@@ -18,19 +18,22 @@ import {
 import {
     IAccessPayload,
     IAccessToken,
-} from "./interfaces/access-token.interface";
+} from "./interfaces/access-token.interface.js";
 import {
     IRefreshPayload,
     IRefreshToken,
-} from "./interfaces/refresh-token.interface";
+} from "./interfaces/refresh-token.interface.js";
 import { randomUUID } from "crypto";
 import * as jwt from "jsonwebtoken";
 import { ConfigService } from "@nestjs/config";
-import { TokenTypeEnum } from "./enums/token-type.enum";
-import { CommonService } from "../common/common.service";
-import { IJwt } from "../config/interfaces/jwt.interface";
-import { IUser } from "../users/interfaces/user.interface";
-import { IEmailPayload, IEmailToken } from "./interfaces/email-token.interface";
+import { TokenTypeEnum } from "./enums/token-type.enum.js";
+import { CommonService } from "../common/common.service.js";
+import { IJwt } from "../config/interfaces/jwt.interface.js";
+import { IUser } from "../users/interfaces/user.interface.js";
+import {
+    IEmailPayload,
+    IEmailToken,
+} from "./interfaces/email-token.interface.js";
 
 /* The JwtService class is responsible for generating and verifying JSON Web
 Tokens (JWTs) for different token types. */

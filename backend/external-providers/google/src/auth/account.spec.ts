@@ -2,7 +2,7 @@
 // Copyright (c) 2023 Tux Inc.
 
 import { of, throwError } from "rxjs";
-import { OAuthClass } from "./classes/oauth.class";
+import { OAuthClass } from "./classes/oauth.class.js";
 
 describe("Google linked account", () => {
     const build = (get: () => any) => {

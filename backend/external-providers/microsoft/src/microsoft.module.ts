@@ -9,15 +9,15 @@
  */
 
 import { Module } from "@nestjs/common";
-import { AuthModule } from "./auth/auth.module";
-import { TokensModule } from "./tokens/tokens.module";
-import { MicrosoftService } from "./microsoft.service";
-import { ActionsModule } from "./actions/actions.module";
-import { MicrosoftController } from "./microsoft.controller";
+import { AuthModule } from "./auth/auth.module.js";
+import { TokensModule } from "./tokens/tokens.module.js";
+import { MicrosoftService } from "./microsoft.service.js";
+import { ActionsModule } from "./actions/actions.module.js";
+import { MicrosoftController } from "./microsoft.controller.js";
 import { ClientsModule, Transport } from "@nestjs/microservices";
-import { ReactionsModule } from "./reactions/reactions.module";
+import { ReactionsModule } from "./reactions/reactions.module.js";
 import { natsConnection } from "@tuxify/common";
-import { HealthController } from "./health.controller";
+import { HealthController } from "./health.controller.js";
 
 @Module({
     imports: [

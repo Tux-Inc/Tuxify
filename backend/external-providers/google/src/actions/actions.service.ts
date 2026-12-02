@@ -11,11 +11,11 @@ import { lastValueFrom } from "rxjs";
 import { HttpService } from "@nestjs/axios";
 import { ClientProxy } from "@nestjs/microservices";
 import { Inject, Injectable, Logger } from "@nestjs/common";
-import { TokensService } from "../tokens/tokens.service";
+import { TokensService } from "../tokens/tokens.service.js";
 import {
     GmailPubsubPublishEvent,
     PubsubPushBody,
-} from "./events/gmail-pubsub-publish.event";
+} from "./events/gmail-pubsub-publish.event.js";
 
 const GMAIL_API = "https://gmail.googleapis.com/gmail/v1/users/me";
 export const GMAIL_RECEIVE_ACTION = "provider.google.action.gmail.receive";

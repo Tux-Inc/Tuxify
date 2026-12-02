@@ -18,9 +18,9 @@ import {
     Unique,
 } from "@mikro-orm/decorators/legacy";
 import { IsEnum } from "class-validator";
-import { UserEntity } from "./user.entity";
-import { OAuthProvidersEnum } from "../enums/oauth-providers.enum";
-import { IOAuthProvider } from "../interfaces/oauth-provider.interface";
+import { UserEntity } from "./user.entity.js";
+import { OAuthProvidersEnum } from "../enums/oauth-providers.enum.js";
+import { IOAuthProvider } from "../interfaces/oauth-provider.interface.js";
 
 /* The class OAuthProviderEntity represents an entity for storing OAuth provider
 information associated with a user. */

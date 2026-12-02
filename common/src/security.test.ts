@@ -9,7 +9,7 @@ import {
     signUserState,
     verifyExpiringUserState,
     verifyUserState,
-} from "./security";
+} from "./security.js";
 
 const secret = "test-secret";
 

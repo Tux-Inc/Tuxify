@@ -10,8 +10,8 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { ApiProperty } from "@nestjs/swagger";
-import { IUser } from "../../users/interfaces/user.interface";
-import { IAuthResponseUser } from "../interfaces/auth-response-user.interface";
+import { IUser } from "../../users/interfaces/user.interface.js";
+import { IAuthResponseUser } from "../interfaces/auth-response-user.interface.js";
 
 /* The AuthResponseUserMapper class is used to map user data from IUser to
 IAuthResponseUser with additional validation properties. */

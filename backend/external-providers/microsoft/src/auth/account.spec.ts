@@ -2,7 +2,7 @@
 // Copyright (c) 2023 Tux Inc.
 
 import { of, throwError } from "rxjs";
-import { AuthService } from "./auth.service";
+import { AuthService } from "./auth.service.js";
 
 describe("Microsoft linked account", () => {
     const build = (get: () => any) =>

@@ -11,7 +11,7 @@ Copyright (c) 2023 Tux Inc.
 
 import { IsString, IsUUID, Length, Matches } from "class-validator";
 import { randomUUID } from "crypto";
-import { NAME_REGEX } from "../../consts/regex.const";
+import { NAME_REGEX } from "../../consts/regex.const.js";
 
 /* The EntityMock class represents an entity with an id and a name, with
 validation rules for the name property. */

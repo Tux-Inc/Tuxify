@@ -15,9 +15,9 @@ import {
     requestIdMiddleware,
     runWithRequestId,
     sanitizeRequestId,
-} from "./correlation";
-import { CorrelationSerializer } from "./nats";
-import { ServiceLogger, jsonLogs, logLevels } from "./logger";
+} from "./correlation.js";
+import { CorrelationSerializer } from "./nats.js";
+import { ServiceLogger, jsonLogs, logLevels } from "./logger.js";
 
 test("only short and harmless ids are accepted from outside", () => {
     assert.equal(sanitizeRequestId("abc-123_x.y:z"), "abc-123_x.y:z");

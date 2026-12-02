@@ -8,14 +8,14 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { Module } from "@nestjs/common";
-import { FlowsService } from "./flows.service";
+import { FlowsService } from "./flows.service.js";
 import { MongooseModule } from "@nestjs/mongoose";
-import { mongoUri } from "./mongo-uri";
-import { FlowsController } from "./flows.controller";
-import { Flow, FlowSchema } from "./schemas/flow.schema";
+import { mongoUri } from "./mongo-uri.js";
+import { FlowsController } from "./flows.controller.js";
+import { Flow, FlowSchema } from "./schemas/flow.schema.js";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { natsConnection } from "@tuxify/common";
-import { HealthController } from "./health.controller";
+import { HealthController } from "./health.controller.js";
 
 @Module({
     imports: [

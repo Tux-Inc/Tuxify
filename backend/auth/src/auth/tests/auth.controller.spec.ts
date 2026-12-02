@@ -9,30 +9,30 @@ Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
 */
 
-import { config } from "../../config";
+import { config } from "../../config/index.js";
 import { faker } from "@faker-js/faker";
 import { MikroORM } from "@mikro-orm/core";
-import { AuthService } from "../auth.service";
-import { JwtModule } from "../../jwt/jwt.module";
-import { JwtService } from "../../jwt/jwt.service";
+import { AuthService } from "../auth.service.js";
+import { JwtModule } from "../../jwt/jwt.module.js";
+import { JwtService } from "../../jwt/jwt.service.js";
 import { MikroOrmModule } from "@mikro-orm/nestjs";
 import { CacheModule } from "@nestjs/cache-manager";
 import { ThrottlerModule } from "@nestjs/throttler";
-import { AuthController } from "../auth.controller";
+import { AuthController } from "../auth.controller.js";
 import { Test, TestingModule } from "@nestjs/testing";
-import { UsersModule } from "../../users/users.module";
-import { CommonModule } from "../../common/common.module";
+import { UsersModule } from "../../users/users.module.js";
+import { CommonModule } from "../../common/common.module.js";
 import { ConfigModule, ConfigService } from "@nestjs/config";
-import { IUser } from "../../users/interfaces/user.interface";
-import { validationSchema } from "../../config/config.schema";
-import { MikroOrmConfig } from "../../config/mikroorm.config";
-import { ThrottlerConfig } from "../../config/throttler.config";
-import { TokenTypeEnum } from "../../jwt/enums/token-type.enum";
-import { MessageMapper } from "../../common/mappers/message.mapper";
-import { createRequestMock } from "../../common/tests/mocks/request.mock";
-import { createResponseMock } from "../../common/tests/mocks/response.mock";
-import { OAuthProvidersEnum } from "../../users/enums/oauth-providers.enum";
-import { AuthResponseUserMapper } from "../mappers/auth-response-user.mapper";
+import { IUser } from "../../users/interfaces/user.interface.js";
+import { validationSchema } from "../../config/config.schema.js";
+import { MikroOrmConfig } from "../../config/mikroorm.config.js";
+import { ThrottlerConfig } from "../../config/throttler.config.js";
+import { TokenTypeEnum } from "../../jwt/enums/token-type.enum.js";
+import { MessageMapper } from "../../common/mappers/message.mapper.js";
+import { createRequestMock } from "../../common/tests/mocks/request.mock.js";
+import { createResponseMock } from "../../common/tests/mocks/response.mock.js";
+import { OAuthProvidersEnum } from "../../users/enums/oauth-providers.enum.js";
+import { AuthResponseUserMapper } from "../mappers/auth-response-user.mapper.js";
 
 describe("AuthController", () => {
     // The auth service sends emails through the mailer service over NATS.

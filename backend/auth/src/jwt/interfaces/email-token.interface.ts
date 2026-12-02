@@ -9,8 +9,8 @@ Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
 */
 
-import { IAccessPayload } from "./access-token.interface";
-import { ITokenBase } from "./token-base.interface";
+import { IAccessPayload } from "./access-token.interface.js";
+import { ITokenBase } from "./token-base.interface.js";
 
 /* The `export interface IEmailPayload extends IAccessPayload` is extending the
 `IAccessPayload` interface and adding an additional property `version` of type

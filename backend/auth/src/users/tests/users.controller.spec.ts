@@ -9,24 +9,24 @@ Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
 */
 
-import { config } from "../../config";
+import { config } from "../../config/index.js";
 import { faker } from "@faker-js/faker";
 import { MikroORM } from "@mikro-orm/core";
 import { ConfigModule } from "@nestjs/config";
-import { UsersService } from "../users.service";
+import { UsersService } from "../users.service.js";
 import { MikroOrmModule } from "@mikro-orm/nestjs";
 import { CacheModule } from "@nestjs/cache-manager";
-import { UserEntity } from "../entities/user.entity";
-import { UsersController } from "../users.controller";
+import { UserEntity } from "../entities/user.entity.js";
+import { UsersController } from "../users.controller.js";
 import { Test, TestingModule } from "@nestjs/testing";
-import { CommonModule } from "../../common/common.module";
-import { validationSchema } from "../../config/config.schema";
-import { MikroOrmConfig } from "../../config/mikroorm.config";
-import { OAuthProvidersEnum } from "../enums/oauth-providers.enum";
-import { ResponseUserMapper } from "../mappers/response-user.mapper";
-import { OAuthProviderEntity } from "../entities/oauth-provider.entity";
-import { createResponseMock } from "../../common/tests/mocks/response.mock";
-import { AuthResponseUserMapper } from "../../auth/mappers/auth-response-user.mapper";
+import { CommonModule } from "../../common/common.module.js";
+import { validationSchema } from "../../config/config.schema.js";
+import { MikroOrmConfig } from "../../config/mikroorm.config.js";
+import { OAuthProvidersEnum } from "../enums/oauth-providers.enum.js";
+import { ResponseUserMapper } from "../mappers/response-user.mapper.js";
+import { OAuthProviderEntity } from "../entities/oauth-provider.entity.js";
+import { createResponseMock } from "../../common/tests/mocks/response.mock.js";
+import { AuthResponseUserMapper } from "../../auth/mappers/auth-response-user.mapper.js";
 
 describe("UsersController", () => {
     // user.deleted events sent to the other services

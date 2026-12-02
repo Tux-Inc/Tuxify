@@ -9,7 +9,7 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { Column, Entity, Index, PrimaryGeneratedColumn } from "typeorm";
-import { encryptedToken } from "./token.transformer";
+import { encryptedToken } from "./token.transformer.js";
 
 @Entity("flow_providers")
 @Index("UQ_flow_providers_provider_user", ["provider", "userId"], {

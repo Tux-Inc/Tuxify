@@ -8,7 +8,7 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import type { Mock } from "vitest";
-import { MailerWrapperController } from "./mailer-wrapper.controller";
+import { MailerWrapperController } from "./mailer-wrapper.controller.js";
 
 describe("MailerWrapperController", () => {
     let sendMail: Mock;
