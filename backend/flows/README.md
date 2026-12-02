@@ -1,54 +1,14 @@
 # Flows
 
-## Intro
+Stores the users' flows and runs them: when an action fires (`flows.actions`), it calls the reactions of the matching flows in order, with the outputs of the previous steps.
 
-This is the source code for the
-tutorial [Nest Authentication with OAuth2.0](https://dev.to/tugascript/nestjs-authentication-with-oauth20-adding-external-providers-2kj).
-This is the 5<sup>th</sup> and last part on a 5 part series, where we will build a production level NestJS OAuth2
-service.
+Storage: MongoDB (Mongoose).
 
-### Contents
+## Development
 
-This contains the code for a fastify based REST Authentication API, with local and external OAuth2.0 authentication.
-
-## Local Setup
-
-1. Install the dependencies:
-   ```bash
-   $ yarn install
-   ```
-2. Create a .env file with all the fields equal to the [example](.env.example).
-3. Run the app in development mode:
-   ```bash
-   $ yarn start:dev
-   ```
-
-## Testing
-
-**All Unit tests:**
+From the repository root (see the main [README](../../README.md) for the environment and Docker Compose):
 
 ```bash
-$ yarn test
+pnpm --filter @tuxify/flows start:dev   # watch mode
+pnpm --filter @tuxify/flows test        # unit tests
 ```
-
-**Individual Unit test:**
-
-```bash
-$ yarn test service-name.service.spec.ts
-```
-
-**Coverage:**
-
-```bash
-$ yarn test:cov
-```
-
-**E2E tests:**
-
-```bash
-$ yarn test:e2e
-```
-
-## License
-
-The code of this tutorial is licensed under the GNU LGPLv3 - see the [LICENSE](LICENSE) file for details.

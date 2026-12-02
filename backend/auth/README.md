@@ -1,54 +1,23 @@
-# Nest OAuth: Adding External Providers
+# Auth
 
-## Intro
+Accounts, email confirmation, password reset, sign-in with a password or with Google, Microsoft and GitHub, and the sessions (access token, refresh token in an httpOnly cookie). It also answers the other services over NATS (`auth.jwt.verify` and the health check).
 
-This is the source code for the
-tutorial [Nest Authentication with OAuth2.0](https://dev.to/tugascript/nestjs-authentication-with-oauth20-adding-external-providers-2kj).
-This is the 5<sup>th</sup> and last part on a 5 part series, where we will build a production level NestJS OAuth2
-service.
+Storage: Postgres (MikroORM, migrations in `src/migrations`), Redis (revoked refresh tokens, rate limit counters).
 
-### Contents
+## Development
 
-This contains the code for a fastify based REST Authentication API, with local and external OAuth2.0 authentication.
-
-## Local Setup
-
-1. Install the dependencies:
-    ```bash
-    $ yarn install
-    ```
-2. Create a .env file with all the fields equal to the [example](.env.example).
-3. Run the app in development mode:
-    ```bash
-    $ yarn start:dev
-    ```
-
-## Testing
-
-**All Unit tests:**
+From the repository root (see the main [README](../../README.md) for the environment and Docker Compose):
 
 ```bash
-$ yarn test
+pnpm --filter @tuxify/auth start:dev   # watch mode
+pnpm --filter @tuxify/auth test        # unit tests
+pnpm --filter @tuxify/auth test:e2e    # HTTP tests
 ```
 
-**Individual Unit test:**
+## Origin and licence
 
-```bash
-$ yarn test service-name.service.spec.ts
- ```
-
-**Coverage:**
-
-```bash
-$ yarn test:cov
-```
-
-**E2E tests:**
-
-```bash
-$ yarn test:e2e
-```
-
-## License
-
-The code of this tutorial is licensed under the GNU LGPLv3 - see the [LICENSE](LICENSE) file for details.
+This service started from the code of Afonso Barracha's tutorial series
+[NestJS Authentication with OAuth2.0](https://dev.to/tugascript/nestjs-authentication-with-oauth20-adding-external-providers-2kj),
+published under the GNU LGPL v3. It is distributed under the same licence
+(LGPL-3.0-or-later, see [LICENSE](LICENSE)); the rest of the repository is
+under the MIT licence.
