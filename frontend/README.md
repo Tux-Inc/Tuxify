@@ -1,0 +1,118 @@
+# Tuxify frontend
+
+Web and mobile application of Tuxify: the public site (home, pricing,
+integrations, contact) and the app where users connect their services and
+build their flows.
+
+![Home page](docs/screenshots/home-dark.png)
+
+## Stack
+
+- [Nuxt 3](https://nuxt.com) with Vue 3 and TypeScript, pre-rendered as a
+  static site (`nuxt generate`)
+- [Nuxt UI 2](https://ui.nuxt.com) and Tailwind CSS 3, light and dark themes
+- vue-i18n: English and French (`locales/`)
+- [Capacitor](https://capacitorjs.com) for the Android and iOS application
+
+## Screenshots
+
+| Light theme | Mobile |
+| --- | --- |
+| ![Home page, light theme](docs/screenshots/home-light.png) | <img src="docs/screenshots/mobile-home.png" alt="Home page on a phone" width="260"> |
+
+**Sign in**, then the app home with the user's flows:
+
+![Sign in](docs/screenshots/sign-in.png)
+
+![App home](docs/screenshots/app-home.png)
+
+**Flows**: each flow starts with an action and runs its reactions in order. A
+reaction input can reuse an output of a previous step (`{{flow.step.<uuid>.<output>}}`).
+
+![Flow list](docs/screenshots/flows.png)
+
+![Flow editor](docs/screenshots/flow-editor.png)
+
+**Services**: the actions and reactions of each provider, and the link to the
+user's account.
+
+![Services](docs/screenshots/services.png)
+
+## Development
+
+The frontend talks to the gateway (`API_BASE_URL`) and to the auth service
+(`API_AUTH_BASE_URL`). Start the backend first (see the main
+[README](../README.md)), then, from the repository root:
+
+```bash
+pnpm install
+pnpm --filter @tuxify/frontend dev        # http://localhost:8080
+```
+
+With the Docker Compose stack, `docker compose up -d frontend` starts it with
+the gateway.
+
+The design system page, `/components`, lists the UI components. It is only
+served by `nuxt dev`: production builds leave it out (`$production` in
+`nuxt.config.ts`).
+
+### Configuration
+
+Read when the site is built (`runtimeConfig.public` in `nuxt.config.ts`):
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `API_BASE_URL` | `https://api.tuxify.fr` | Gateway URL |
+| `API_AUTH_BASE_URL` | `https://auth.api.tuxify.fr` | Auth service URL |
+| `NUXT_IS_CAPACITOR` | `false` | `true` in the mobile build: `/` opens the app directly |
+
+The site's origin must be in `CORS_ORIGINS` of the gateway and of the auth
+service.
+
+## Sessions
+
+The access token only lives in memory (`composables/useAuth.ts`). The refresh
+token is an httpOnly cookie set by the auth service, so a reload restores the
+session through `/api/auth/refresh-access`
+(`middleware/auth.global.ts`), which also protects `/app` and sends signed-in
+users away from `/auth`. API calls go through `useApiRequest`, which adds the
+access token; when the gateway refuses it (401/403), the token is refreshed
+once and the call retried, otherwise the user goes back to the sign-in page.
+
+## Project structure
+
+| Folder | Content |
+| --- | --- |
+| `pages/` | Routes: public pages, `auth/` (sign in, sign up, password reset, email confirmation), `app/` (home, flows, services, settings), `oauth/` (return from the OAuth providers) |
+| `components/` | Site components; `App/` for the app (navigation, flow blocks and editor) |
+| `layouts/` | `default`, `navigation` (public site), `app-navigation` (app, with the command palette, ⌘ K) |
+| `composables/` | `useAuth` (session), `useApiRequest` (gateway calls) |
+| `middleware/` | Session and route protection, mobile entry point |
+| `plugins/` | i18n, event bus |
+| `locales/` | English and French translations |
+| `types/` | TypeScript interfaces of the flows, blocks and components |
+| `public/` | Static files (landing page images, favicon) |
+
+## Production
+
+```bash
+pnpm --filter @tuxify/frontend generate   # static site in .output/public
+```
+
+The image is built from the repository root and serves the site with nginx;
+pages that are not pre-rendered (`/app/flows/<id>`) use the SPA fallback
+`200.html`:
+
+```bash
+docker build -f frontend/Dockerfile -t tuxify .
+```
+
+## Mobile
+
+`capacitor.config.ts` (app id `com.tuxinc.tuxify`) opens the site in a web
+view (`server.url`). Capacitor is still on version 5; moving to the current
+version also means updating the Android SDK, Gradle and Java.
+
+## License
+
+[MIT](../LICENSE)
