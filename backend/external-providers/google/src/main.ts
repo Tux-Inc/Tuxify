@@ -14,7 +14,9 @@ import {
     RequestIdInterceptor,
     ServiceLogger,
     natsConnection,
+    serveHealth,
 } from "@tuxify/common";
+import { HealthController } from "./health.controller";
 
 /**
  * The function creates a microservice using the GoogleModule and NATS transport,
@@ -33,6 +35,8 @@ async function bootstrap() {
     );
     app.useGlobalInterceptors(new RequestIdInterceptor());
     await app.listen();
+    // HTTP probe for Kubernetes (HEALTH_PORT, 3000): same result as health.<service>
+    serveHealth(() => app.get(HealthController).health());
 }
 
 bootstrap();
