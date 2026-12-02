@@ -3,6 +3,7 @@
 
 import "reflect-metadata";
 import { test } from "node:test";
+import { stripVTControlCharacters } from "node:util";
 import assert from "node:assert/strict";
 import { lastValueFrom, of, defer } from "rxjs";
 import { JSONCodec, headers as natsHeaders } from "nats";
@@ -182,7 +183,7 @@ test("text log lines (development) show the service and the request id", () => {
         process.stdout.write = write;
         process.env.LOG_FORMAT = previous;
     }
-    const line = lines.join("").replace(/\x1b\[[0-9;]*m/g, "");
+    const line = stripVTControlCharacters(lines.join(""));
     assert.match(line, /^\[gateway\] /);
     assert.match(line, /\[FlowsController\] \[req-5\] forwarded/);
 });

@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2023 Tux Inc.
+
+# Checks of every pull request and of develop / main: formatting, lint, build,
+# unit and HTTP tests of the backend, static build of the frontend.
+# Reusable (workflow_call) so that the build workflow can run it first.
+name: CI
+
+on:
+    pull_request:
+    push:
+        branches: [develop, main]
+    workflow_call:
+
+permissions:
+    contents: read
+
+# A new push to a pull request cancels its previous run; pushes to branches
+# always run to the end.
+concurrency:
+    group: ci-${{ github.head_ref || github.run_id }}
+    cancel-in-progress: true
+
+jobs:
+    backend:
+        name: Backend (lint, build, tests)
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+
+            - name: Set up pnpm
+              # version read from packageManager in package.json
+              uses: pnpm/action-setup@v6
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: pnpm
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Check formatting
+              run: pnpm format:check
+
+            - name: Lint
+              run: pnpm lint
+
+            - name: Build
+              # the services import @tuxify/common, built first
+              run: pnpm build
+
+            - name: Unit tests
+              run: pnpm test
+
+            - name: HTTP tests (gateway, auth)
+              run: pnpm test:e2e
+
+    frontend:
+        name: Frontend (static build)
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+
+            - name: Set up pnpm
+              uses: pnpm/action-setup@v6
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: pnpm
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Generate the static site
+              run: pnpm build:frontend
+
+            - name: Check the generated pages
+              run: |
+                  pages=$(find frontend/.output/public -name '*.html' | wc -l)
+                  echo "$pages pages generated"
+                  if [ "$pages" -lt 15 ]; then
+                      echo "::error::only $pages pages generated, expected about 19"
+                      exit 1
+                  fi
