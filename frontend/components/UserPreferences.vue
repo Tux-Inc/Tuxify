@@ -100,21 +100,34 @@ const themeSelected = ref<ISelectOptionsProps>(
             :option-attribute="languagesSelector['option-attribute']"
         />
         <div class="grid-cols-2 mt-5 md:mt-0">
-            <UButton
-                v-for="(theme, index) in themesSelector.options"
-                class="w-1/2"
-                @click="
-                    () => {
-                        themeSelected = theme;
-                        if (theme.click) theme.click();
-                    }
-                "
-                :key="theme.name + index"
-                :label="theme.name"
-                :color="
-                    themeSelected.value === theme.value ? 'gray' : 'primary'
-                "
-            />
+            <!-- The theme (system preference or saved choice) is only known in
+            the browser: neutral buttons in the pre-rendered page. -->
+            <ClientOnly>
+                <UButton
+                    v-for="(theme, index) in themesSelector.options"
+                    class="w-1/2"
+                    @click="
+                        () => {
+                            themeSelected = theme;
+                            if (theme.click) theme.click();
+                        }
+                    "
+                    :key="theme.name + index"
+                    :label="theme.name"
+                    :color="
+                        themeSelected.value === theme.value ? 'gray' : 'primary'
+                    "
+                />
+                <template #fallback>
+                    <UButton
+                        v-for="(theme, index) in themesSelector.options"
+                        class="w-1/2"
+                        :key="theme.name + index"
+                        :label="theme.name"
+                        color="gray"
+                    />
+                </template>
+            </ClientOnly>
         </div>
     </div>
 </template>

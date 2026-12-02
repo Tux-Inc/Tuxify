@@ -152,24 +152,38 @@ function isUserLoggedIn() {
                         />
                     </UDropdown>
                 </ClientOnly>
-                <UButton
-                    v-if="isUserLoggedIn()"
-                    icon="i-heroicons-arrow-right-on-rectangle"
-                    to="/app"
-                    color="primary"
-                    variant="solid"
-                    :aria-label="i18n.t('auth.goToApp')"
-                    :label="i18n.t('auth.goToApp')"
-                />
-                <UButton
-                    v-else
-                    icon="i-heroicons-arrow-right-on-rectangle"
-                    to="/auth/sign-in"
-                    color="primary"
-                    variant="solid"
-                    :aria-label="i18n.t('auth.signIn')"
-                    :label="i18n.t('auth.signIn')"
-                />
+                <!-- The session only exists in the browser: the pre-rendered
+                page shows "Sign in", the client switches to "Go to app". -->
+                <ClientOnly>
+                    <UButton
+                        v-if="isUserLoggedIn()"
+                        icon="i-heroicons-arrow-right-on-rectangle"
+                        to="/app"
+                        color="primary"
+                        variant="solid"
+                        :aria-label="i18n.t('auth.goToApp')"
+                        :label="i18n.t('auth.goToApp')"
+                    />
+                    <UButton
+                        v-else
+                        icon="i-heroicons-arrow-right-on-rectangle"
+                        to="/auth/sign-in"
+                        color="primary"
+                        variant="solid"
+                        :aria-label="i18n.t('auth.signIn')"
+                        :label="i18n.t('auth.signIn')"
+                    />
+                    <template #fallback>
+                        <UButton
+                            icon="i-heroicons-arrow-right-on-rectangle"
+                            to="/auth/sign-in"
+                            color="primary"
+                            variant="solid"
+                            :aria-label="i18n.t('auth.signIn')"
+                            :label="i18n.t('auth.signIn')"
+                        />
+                    </template>
+                </ClientOnly>
             </div>
         </div>
     </header>
