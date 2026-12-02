@@ -11,11 +11,13 @@ import { NestFactory } from "@nestjs/core";
 import { NestExpressApplication } from "@nestjs/platform-express";
 import { configureApp } from "./app.setup";
 import { GatewayModule } from "./gateway.module";
+import { ServiceLogger } from "@tuxify/common";
 
 async function bootstrap() {
     const app = await NestFactory.create<NestExpressApplication>(
         GatewayModule,
         {
+            logger: new ServiceLogger("gateway"),
             // dependency graph for Nest Devtools, kept in memory: only when asked for
             snapshot: process.env.NEST_DEVTOOLS === "true",
         },

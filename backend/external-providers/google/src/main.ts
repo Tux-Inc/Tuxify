@@ -10,7 +10,11 @@ Copyright (c) 2023 Tux Inc.
 import { NestFactory } from "@nestjs/core";
 import { GoogleModule } from "./google.module";
 import { MicroserviceOptions, Transport } from "@nestjs/microservices";
-import { natsConnection } from "@tuxify/common";
+import {
+    RequestIdInterceptor,
+    ServiceLogger,
+    natsConnection,
+} from "@tuxify/common";
 
 /**
  * The function creates a microservice using the GoogleModule and NATS transport,
@@ -20,12 +24,14 @@ async function bootstrap() {
     const app = await NestFactory.createMicroservice<MicroserviceOptions>(
         GoogleModule,
         {
+            logger: new ServiceLogger("google"),
             transport: Transport.NATS,
             options: {
                 ...natsConnection(),
             },
         },
     );
+    app.useGlobalInterceptors(new RequestIdInterceptor());
     await app.listen();
 }
 

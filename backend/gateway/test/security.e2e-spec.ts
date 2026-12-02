@@ -13,7 +13,11 @@ import request = require("supertest");
 import { NEVER, Observable, of, throwError } from "rxjs";
 import { Test } from "@nestjs/testing";
 import { RpcException } from "@nestjs/microservices";
-import { signExpiringUserState, verifyExpiringUserState } from "@tuxify/common";
+import {
+    currentRequestId,
+    signExpiringUserState,
+    verifyExpiringUserState,
+} from "@tuxify/common";
 import { NestExpressApplication } from "@nestjs/platform-express";
 import { configureApp } from "../src/app.setup";
 import { GatewayModule } from "../src/gateway.module";
@@ -27,6 +31,8 @@ type Message = { pattern: string; data: any };
 class FakeNatsClient {
     sent: Message[] = [];
     emitted: Message[] = [];
+    /** request id in effect when each message was sent (put in a NATS header) */
+    requestIds: (string | undefined)[] = [];
     /** health.<service> answers: "down", or "silent" for no answer at all */
     health: Record<string, "down" | "silent"> = {};
     /** patterns that never answer */
@@ -35,6 +41,7 @@ class FakeNatsClient {
     stopped = new Set<string>();
 
     send(pattern: string, data: any): Observable<any> {
+        this.requestIds.push(currentRequestId());
         if (pattern === "auth.jwt.verify") {
             return data === TOKEN
                 ? of(USER_ID)
@@ -112,9 +119,39 @@ describe("Gateway security (e2e)", () => {
     beforeEach(() => {
         nats.sent = [];
         nats.emitted = [];
+        nats.requestIds = [];
         nats.health = {};
         nats.silent.clear();
         nats.stopped.clear();
+    });
+
+    describe("correlation id", () => {
+        it("keeps a valid X-Request-Id and sends it with the NATS messages", async () => {
+            const res = await request(app.getHttpServer())
+                .get("/flows")
+                .set("Authorization", `Bearer ${TOKEN}`)
+                .set("X-Request-Id", "trace-123")
+                .expect(200);
+            expect(res.headers["x-request-id"]).toBe("trace-123");
+            // the guard (auth.jwt.verify) and the handler (flows.get)
+            expect(nats.requestIds).toEqual(["trace-123", "trace-123"]);
+        });
+
+        it("creates an id when the client sends none or an invalid one", async () => {
+            for (const header of [undefined, "<script> not valid"]) {
+                const req = request(app.getHttpServer())
+                    .get("/flows")
+                    .set("Authorization", `Bearer ${TOKEN}`);
+                const res = await (
+                    header ? req.set("X-Request-Id", header) : req
+                ).expect(200);
+                expect(res.headers["x-request-id"]).toMatch(/^[0-9a-f-]{36}$/);
+            }
+            const [a, b, c, d] = nats.requestIds;
+            expect(a).toBe(b);
+            expect(c).toBe(d);
+            expect(a).not.toBe(c);
+        });
     });
 
     describe("flows", () => {

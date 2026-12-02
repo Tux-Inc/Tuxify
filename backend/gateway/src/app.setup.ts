@@ -4,6 +4,7 @@
 import helmet from "helmet";
 import { ValidationPipe } from "@nestjs/common";
 import { NestExpressApplication } from "@nestjs/platform-express";
+import { requestIdMiddleware } from "@tuxify/common";
 
 const DEFAULT_CORS_ORIGINS = "http://localhost:8080,https://tuxify.fr";
 
@@ -23,6 +24,8 @@ export function configureApp(app: NestExpressApplication): void {
     const proxy = trustProxy(process.env.TRUST_PROXY);
     if (proxy !== undefined) app.set("trust proxy", proxy);
 
+    // correlation id: set before the guards, which already call the services
+    app.use(requestIdMiddleware);
     app.use(helmet());
     app.useGlobalPipes(
         new ValidationPipe({
