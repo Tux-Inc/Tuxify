@@ -22,9 +22,12 @@ import fastifyCookie from "@fastify/cookie";
 import fastifyHelmet from "@fastify/helmet";
 import { ConfigService } from "@nestjs/config";
 import { ValidationPipe } from "@nestjs/common";
-import { Transport } from "@nestjs/microservices";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
-import { natsConnection } from "@tuxify/common";
+import {
+    RequestIdInterceptor,
+    ServiceLogger,
+    connectNatsMicroservice,
+} from "@tuxify/common";
 
 /**
  * The `bootstrap` function sets up a Nest.js application with Fastify as the
@@ -37,6 +40,7 @@ async function bootstrap() {
         AppModule,
         new FastifyAdapter(),
         {
+            logger: new ServiceLogger("auth"),
             // dependency graph for Nest Devtools, kept in memory: only when asked for
             snapshot: process.env.NEST_DEVTOOLS === "true",
         },
@@ -56,6 +60,8 @@ async function bootstrap() {
         credentials: true,
         origin: whitelist,
     });
+    // correlation id of the HTTP requests (sent by the client or created)
+    app.useGlobalInterceptors(new RequestIdInterceptor());
     app.useGlobalPipes(
         new ValidationPipe({
             transform: true,
@@ -75,12 +81,8 @@ async function bootstrap() {
         SwaggerModule.setup("api/docs", app, document);
     }
 
-    app.connectMicroservice({
-        transport: Transport.NATS,
-        options: {
-            ...natsConnection(),
-        },
-    });
+    // NATS microservice, with the correlation id of the incoming messages
+    connectNatsMicroservice(app);
 
     // Bring the database schema up to date before serving (one replica). The
     // tests use an in-memory SQLite database whose schema they create directly.

@@ -97,6 +97,19 @@ docker compose build
 
 Finally, you can access the application by going to the following address: http://localhost:8080/
 
+## Logs
+
+Every service logs through the same logger (`ServiceLogger` in `common`):
+
+- `LOG_LEVEL`: `fatal`, `error`, `warn`, `info` (default), `debug` or `verbose`
+- `LOG_FORMAT`: `json` (default when `NODE_ENV=production`, one object per
+  line) or `text`
+
+The gateway gives each HTTP request an id (or keeps a valid `X-Request-Id`
+sent by the client) and returns it in the `X-Request-Id` response header. The
+id travels with every NATS message as a header, and each log line written
+while handling the request carries it (`requestId` in JSON), in every service.
+
 ## Production images
 
 Images are built from the repository root so that pnpm can use the workspace
