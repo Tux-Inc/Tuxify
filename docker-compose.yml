@@ -79,7 +79,7 @@ services:
   # MongoDB Flows database
   api_flows_db:
     container_name: tuxify-api-flows-db
-    image: mongo:latest
+    image: mongo:8.0
     restart: unless-stopped
     command: --quiet
     environment:
@@ -103,7 +103,7 @@ services:
   # Redis auth cache
   api_auth_cache:
     container_name: tuxify-api-auth-cache
-    image: redis:latest
+    image: redis:8-alpine
     restart: unless-stopped
     environment:
       REDIS_PASSWORD: *redis-password
@@ -122,7 +122,7 @@ services:
   # Nest microservices NATS transport server
   api_nats:
     container_name: tuxify-api-nats
-    image: nats:latest
+    image: nats:2.15
     restart: unless-stopped
     command: ["--auth", *nats-token]
     ports:
