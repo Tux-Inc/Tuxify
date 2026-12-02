@@ -53,6 +53,10 @@ jobs:
               # the services import @tuxify/common, built first
               run: pnpm build
 
+            - name: Type check (sources and tests)
+              # Vitest does not type-check the tests
+              run: pnpm typecheck
+
             - name: Unit tests
               run: pnpm test
 
