@@ -8,7 +8,7 @@ Description: Module for auth
 Copyright (c) 2023 Tux Inc.
 */
 
-import { ActionsService } from "./actions.service";
+import { ActionsService } from "./actions.service.js";
 import { ClientProxy } from "@nestjs/microservices";
 import { Controller, Inject } from "@nestjs/common";
 import { ActionReaction } from "@tuxify/common";

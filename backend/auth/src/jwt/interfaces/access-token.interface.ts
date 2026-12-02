@@ -9,7 +9,7 @@ Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
 */
 
-import { ITokenBase } from "./token-base.interface";
+import { ITokenBase } from "./token-base.interface.js";
 
 /* The `export interface IAccessPayload` is defining an interface called
 `IAccessPayload`. This interface has a single property `id` of type `number`.

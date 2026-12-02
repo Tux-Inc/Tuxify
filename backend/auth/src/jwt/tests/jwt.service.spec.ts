@@ -10,20 +10,20 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { promisify } from "util";
-import { sign } from "jsonwebtoken";
-import { config } from "../../config";
+import jwt from "jsonwebtoken";
+import { config } from "../../config/index.js";
 import { faker } from "@faker-js/faker";
-import { JwtService } from "../jwt.service";
+import { JwtService } from "../jwt.service.js";
 import { ConfigModule } from "@nestjs/config";
 import { isJWT, isUUID } from "class-validator";
 import { Test, TestingModule } from "@nestjs/testing";
-import { TokenTypeEnum } from "../enums/token-type.enum";
-import { CommonModule } from "../../common/common.module";
-import { validationSchema } from "../../config/config.schema";
-import { IUser } from "../../users/interfaces/user.interface";
-import { IEmailToken } from "../interfaces/email-token.interface";
-import { IAccessToken } from "../interfaces/access-token.interface";
-import { IRefreshToken } from "../interfaces/refresh-token.interface";
+import { TokenTypeEnum } from "../enums/token-type.enum.js";
+import { CommonModule } from "../../common/common.module.js";
+import { validationSchema } from "../../config/config.schema.js";
+import { IUser } from "../../users/interfaces/user.interface.js";
+import { IEmailToken } from "../interfaces/email-token.interface.js";
+import { IAccessToken } from "../interfaces/access-token.interface.js";
+import { IRefreshToken } from "../interfaces/refresh-token.interface.js";
 
 describe("JwtService", () => {
     let service: JwtService;
@@ -86,7 +86,7 @@ describe("JwtService", () => {
         });
 
         it("should throw an error if the token is expired", async () => {
-            const expiredToken = sign(
+            const expiredToken = jwt.sign(
                 {
                     id: user.id,
                     version: user.credentials.version,

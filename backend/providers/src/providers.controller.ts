@@ -7,7 +7,7 @@ Description: The `ActionReactionInput` class represents an input field with prop
 Copyright (c) 2023 Tux Inc.
 */
 
-import { ProvidersService } from "./providers.service";
+import { ProvidersService } from "./providers.service.js";
 import {
     EventPattern,
     MessagePattern,
@@ -26,8 +26,8 @@ import {
     USER_DELETED,
     userIdOfDeletedEvent,
 } from "@tuxify/common";
-import { ProviderEntity } from "./entities/provider.entity";
-// import { LocalUserProviderTokens } from "./events/local-user-provider-tokens.event";
+import { ProviderEntity } from "./entities/provider.entity.js";
+// import { LocalUserProviderTokens } from "./events/local-user-provider-tokens.event.js";
 
 /* The `ProvidersController` class is a TypeScript controller that handles
 requests related to providers, such as adding a provider, retrieving provider

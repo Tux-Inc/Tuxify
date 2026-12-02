@@ -13,10 +13,10 @@ import {
     NestFastifyApplication,
 } from "@nestjs/platform-fastify";
 import { ThrottlerModule } from "@nestjs/throttler";
-import { AuthController } from "../auth.controller";
-import { AuthService } from "../auth.service";
-import { UsersService } from "../../users/users.service";
-import { FastifyThrottlerGuard } from "../guards/fastify-throttler.guard";
+import { AuthController } from "../auth.controller.js";
+import { AuthService } from "../auth.service.js";
+import { UsersService } from "../../users/users.service.js";
+import { FastifyThrottlerGuard } from "../guards/fastify-throttler.guard.js";
 
 describe("Rate limit of the auth routes", () => {
     let app: NestFastifyApplication;

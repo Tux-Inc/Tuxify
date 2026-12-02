@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2023 Tux Inc.
 
-import { mongoUri } from "../mongo-uri";
+import { mongoUri } from "../mongo-uri.js";
 
 describe("mongoUri", () => {
     const env = {

@@ -7,9 +7,9 @@ Description: Event DTO for Event DTO logic and routes definition
 Copyright (c) 2023 Tux Inc.
 */
 
-import { EventDate } from "./event-date.dto";
-import { EventAttendee } from "./event-attendee.dto";
-import { EventReminders } from "./event-reminders.dto";
+import { EventDate } from "./event-date.dto.js";
+import { EventAttendee } from "./event-attendee.dto.js";
+import { EventReminders } from "./event-reminders.dto.js";
 
 /* The Event class represents an event with properties such as summary, location,
 description, start and end dates, recurrence, attendees, and reminders. */

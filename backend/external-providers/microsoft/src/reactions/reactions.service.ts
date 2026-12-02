@@ -11,21 +11,21 @@
 import { HttpService } from "@nestjs/axios";
 import { Injectable, Logger } from "@nestjs/common";
 import { from, map, mergeMap, Observable } from "rxjs";
-import { TokensService } from "../tokens/tokens.service";
-import { TasksTodoInput } from "../dtos/tasks-todo-input.dto";
-import { TasksListInput } from "../dtos/tasks-list-input.dto";
-import { TasksTodoOutput } from "../dtos/tasks-todo-output.dto";
-import { TasksListOutput } from "../dtos/tasks-list-output.dto";
-import { OneNotePageInput } from "../dtos/onenote-page-input.dto";
-import { OneNotePageOutput } from "../dtos/onenote-page-output.dto";
-import { TasksTodoGetInput } from "../dtos/tasks-todo-get-input.dto";
-import { TasksTodoGetOutput } from "../dtos/tasks-todo-get-output.dto";
+import { TokensService } from "../tokens/tokens.service.js";
+import { TasksTodoInput } from "../dtos/tasks-todo-input.dto.js";
+import { TasksListInput } from "../dtos/tasks-list-input.dto.js";
+import { TasksTodoOutput } from "../dtos/tasks-todo-output.dto.js";
+import { TasksListOutput } from "../dtos/tasks-list-output.dto.js";
+import { OneNotePageInput } from "../dtos/onenote-page-input.dto.js";
+import { OneNotePageOutput } from "../dtos/onenote-page-output.dto.js";
+import { TasksTodoGetInput } from "../dtos/tasks-todo-get-input.dto.js";
+import { TasksTodoGetOutput } from "../dtos/tasks-todo-get-output.dto.js";
 import { CommonReactionInput, UserProviderTokens } from "@tuxify/common";
-import { TasksTodoDeleteInput } from "../dtos/tasks-todo-delete-input.dto";
-import { TasksListDeleteInput } from "../dtos/tasks-list-delete-input.dto";
-import { OutlookGetEmailInput } from "../dtos/outlook-get-email-input.dto";
-import { OutlookGetEmailOutput } from "../dtos/outlook-get-email-output.dto";
-import { OutlookSendEmailInput } from "../dtos/outlook-send-email-input.dto";
+import { TasksTodoDeleteInput } from "../dtos/tasks-todo-delete-input.dto.js";
+import { TasksListDeleteInput } from "../dtos/tasks-list-delete-input.dto.js";
+import { OutlookGetEmailInput } from "../dtos/outlook-get-email-input.dto.js";
+import { OutlookGetEmailOutput } from "../dtos/outlook-get-email-output.dto.js";
+import { OutlookSendEmailInput } from "../dtos/outlook-send-email-input.dto.js";
 
 /* The ReactionsService class is responsible for handling various reactions
 related to email, tasks, and OneNote in a Microsoft Graph API integration. */

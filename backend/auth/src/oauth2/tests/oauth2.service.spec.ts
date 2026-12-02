@@ -9,24 +9,24 @@ Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
 */
 
-import { config } from "../../config";
+import { config } from "../../config/index.js";
 import { faker } from "@faker-js/faker";
 import { isJWT } from "class-validator";
 import { HttpModule } from "@nestjs/axios";
 import { MikroORM } from "@mikro-orm/core";
 import { ConfigModule } from "@nestjs/config";
-import { JwtModule } from "../../jwt/jwt.module";
-import { Oauth2Service } from "../oauth2.service";
+import { JwtModule } from "../../jwt/jwt.module.js";
+import { Oauth2Service } from "../oauth2.service.js";
 import { MikroOrmModule } from "@mikro-orm/nestjs";
 import { CacheModule } from "@nestjs/cache-manager";
 import { Test, TestingModule } from "@nestjs/testing";
-import { UsersModule } from "../../users/users.module";
-import { UsersService } from "../../users/users.service";
-import { CommonModule } from "../../common/common.module";
-import { CommonService } from "../../common/common.service";
-import { validationSchema } from "../../config/config.schema";
-import { MikroOrmConfig } from "../../config/mikroorm.config";
-import { OAuthProvidersEnum } from "../../users/enums/oauth-providers.enum";
+import { UsersModule } from "../../users/users.module.js";
+import { UsersService } from "../../users/users.service.js";
+import { CommonModule } from "../../common/common.module.js";
+import { CommonService } from "../../common/common.service.js";
+import { validationSchema } from "../../config/config.schema.js";
+import { MikroOrmConfig } from "../../config/mikroorm.config.js";
+import { OAuthProvidersEnum } from "../../users/enums/oauth-providers.enum.js";
 
 describe("Oauth2Service", () => {
     let module: TestingModule,

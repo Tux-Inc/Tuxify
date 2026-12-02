@@ -11,7 +11,7 @@ Copyright (c) 2023 Tux Inc.
 
 import { ApiProperty } from "@nestjs/swagger";
 import { randomUUID } from "crypto";
-import { IMessage } from "../interfaces/message.interface";
+import { IMessage } from "../interfaces/message.interface.js";
 
 /* The MessageMapper class is a TypeScript class that represents a message with an
 ID and a message content. */

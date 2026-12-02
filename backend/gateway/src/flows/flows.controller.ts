@@ -23,8 +23,8 @@ import {
 } from "@nestjs/common";
 import { ClientProxy } from "@nestjs/microservices";
 import { isProviderStepName } from "@tuxify/common";
-import { AuthGuard } from "../guards/auth.guard";
-import { FlowDto } from "./dto/flow.dto";
+import { AuthGuard } from "../guards/auth.guard.js";
+import { FlowDto } from "./dto/flow.dto.js";
 
 /** Flow ids are UUIDs (see the flows service schema). */
 const FlowId = () => Param("id", new ParseUUIDPipe());

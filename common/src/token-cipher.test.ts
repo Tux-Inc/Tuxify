@@ -8,7 +8,7 @@ import {
     decryptSecret,
     encryptSecret,
     parseEncryptionKey,
-} from "./token-cipher";
+} from "./token-cipher.js";
 
 const key = randomBytes(32);
 

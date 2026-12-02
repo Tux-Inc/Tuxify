@@ -5,7 +5,7 @@ import { join } from "path";
 import { tmpdir } from "os";
 import { generateKeyPairSync } from "crypto";
 import { mkdtempSync, rmSync, writeFileSync } from "fs";
-import { loadKey } from "../utils/load-key.util";
+import { loadKey } from "../utils/load-key.util.js";
 
 describe("loadKey", () => {
     const { privateKey } = generateKeyPairSync("rsa", {

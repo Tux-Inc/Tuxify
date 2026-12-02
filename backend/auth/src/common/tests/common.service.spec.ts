@@ -2,12 +2,12 @@
 // Copyright (c) 2023 Afonso Barracha
 // Copyright (c) 2023 Tux Inc.
 
-import { EntityMock } from "./mocks/entity.mock";
-import { CommonService } from "../common.service";
+import { EntityMock } from "./mocks/entity.mock.js";
+import { CommonService } from "../common.service.js";
 import { Test, TestingModule } from "@nestjs/testing";
 import { EntityRepository } from "@mikro-orm/postgresql";
 import { InternalServerErrorException } from "@nestjs/common";
-import { EntityRepositoryMock } from "./mocks/entity-repository.mock";
+import { EntityRepositoryMock } from "./mocks/entity-repository.mock.js";
 
 describe("CommonService", () => {
     let service: CommonService;

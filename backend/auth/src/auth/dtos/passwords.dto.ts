@@ -11,7 +11,7 @@ Copyright (c) 2023 Tux Inc.
 
 import { ApiProperty } from "@nestjs/swagger";
 import { IsString, Length, Matches, MinLength } from "class-validator";
-import { PASSWORD_REGEX } from "../../common/consts/regex.const";
+import { PASSWORD_REGEX } from "../../common/consts/regex.const.js";
 
 /* The `PasswordsDto` class is a Data Transfer Object (DTO) used for validating
 and transferring password-related data. It contains two properties: */

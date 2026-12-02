@@ -11,8 +11,8 @@ Copyright (c) 2023 Tux Inc.
 
 import { ApiProperty } from "@nestjs/swagger";
 import { IsString, Length, Matches, ValidateIf } from "class-validator";
-import { NAME_REGEX, SLUG_REGEX } from "../../common/consts/regex.const";
-import { isNull, isUndefined } from "../../common/utils/validation.util";
+import { NAME_REGEX, SLUG_REGEX } from "../../common/consts/regex.const.js";
+import { isNull, isUndefined } from "../../common/utils/validation.util.js";
 
 /* The `UpdateUserDto` class is a Data Transfer Object (DTO) used for updating
 user information. It contains two properties: `username` and `name`. */

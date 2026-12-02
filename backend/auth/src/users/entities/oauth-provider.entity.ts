@@ -9,7 +9,7 @@ Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
 */
 
-import { PrimaryKeyProp } from "@mikro-orm/core";
+import { PrimaryKeyProp, type Rel } from "@mikro-orm/core";
 import {
     Entity,
     Enum,
@@ -18,9 +18,9 @@ import {
     Unique,
 } from "@mikro-orm/decorators/legacy";
 import { IsEnum } from "class-validator";
-import { UserEntity } from "./user.entity";
-import { OAuthProvidersEnum } from "../enums/oauth-providers.enum";
-import { IOAuthProvider } from "../interfaces/oauth-provider.interface";
+import { UserEntity } from "./user.entity.js";
+import { OAuthProvidersEnum } from "../enums/oauth-providers.enum.js";
+import { IOAuthProvider } from "../interfaces/oauth-provider.interface.js";
 
 /* The class OAuthProviderEntity represents an entity for storing OAuth provider
 information associated with a user. */
@@ -42,7 +42,9 @@ export class OAuthProviderEntity implements IOAuthProvider {
         primary: true,
         deleteRule: "cascade",
     })
-    public user: UserEntity;
+    // Rel<>: no runtime reference to UserEntity in the decorator metadata (the
+    // two entities import each other; the relation type comes from entity)
+    public user: Rel<UserEntity>;
 
     @Property({ onCreate: () => new Date() })
     public createdAt: Date = new Date();

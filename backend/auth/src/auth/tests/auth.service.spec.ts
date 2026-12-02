@@ -10,29 +10,29 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { Cache } from "cache-manager";
-import { config } from "../../config";
+import { config } from "../../config/index.js";
 import { faker } from "@faker-js/faker";
 import { MikroORM } from "@mikro-orm/core";
-import { AuthService } from "../auth.service";
+import { AuthService } from "../auth.service.js";
 import { ConfigModule } from "@nestjs/config";
 import { isJWT, isUUID } from "class-validator";
-import { JwtModule } from "../../jwt/jwt.module";
-import { JwtService } from "../../jwt/jwt.service";
+import { JwtModule } from "../../jwt/jwt.module.js";
+import { JwtService } from "../../jwt/jwt.service.js";
 import { MikroOrmModule } from "@mikro-orm/nestjs";
 import { ThrottlerModule } from "@nestjs/throttler";
 import { Test, TestingModule } from "@nestjs/testing";
-import { UsersModule } from "../../users/users.module";
-import { UsersService } from "../../users/users.service";
-import { CommonModule } from "../../common/common.module";
-import { CommonService } from "../../common/common.service";
-import { validationSchema } from "../../config/config.schema";
-import { MikroOrmConfig } from "../../config/mikroorm.config";
-import { UserEntity } from "../../users/entities/user.entity";
-import { IUser } from "../../users/interfaces/user.interface";
-import { ThrottlerConfig } from "../../config/throttler.config";
-import { TokenTypeEnum } from "../../jwt/enums/token-type.enum";
+import { UsersModule } from "../../users/users.module.js";
+import { UsersService } from "../../users/users.service.js";
+import { CommonModule } from "../../common/common.module.js";
+import { CommonService } from "../../common/common.service.js";
+import { validationSchema } from "../../config/config.schema.js";
+import { MikroOrmConfig } from "../../config/mikroorm.config.js";
+import { UserEntity } from "../../users/entities/user.entity.js";
+import { IUser } from "../../users/interfaces/user.interface.js";
+import { ThrottlerConfig } from "../../config/throttler.config.js";
+import { TokenTypeEnum } from "../../jwt/enums/token-type.enum.js";
 import { CACHE_MANAGER, CacheModule } from "@nestjs/cache-manager";
-import { IRefreshToken } from "../../jwt/interfaces/refresh-token.interface";
+import { IRefreshToken } from "../../jwt/interfaces/refresh-token.interface.js";
 
 describe("AuthService", () => {
     // The auth service sends emails through the mailer service over NATS.

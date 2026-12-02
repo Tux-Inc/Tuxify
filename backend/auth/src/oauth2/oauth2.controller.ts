@@ -21,23 +21,23 @@ import {
 } from "@nestjs/common";
 import { randomBytes } from "crypto";
 import { safeEqual } from "@tuxify/common";
-import { setRefreshCookie } from "../common/utils/refresh-cookie.util";
+import { setRefreshCookie } from "../common/utils/refresh-cookie.util.js";
 import {
     IFacebookUser,
     IGitHubUser,
     IGoogleUser,
     IMicrosoftUser,
-} from "./interfaces/user-response.interface";
+} from "./interfaces/user-response.interface.js";
 import { FastifyReply, FastifyRequest } from "fastify";
 import { ConfigService } from "@nestjs/config";
-import { Oauth2Service } from "./oauth2.service";
-import { OAuthFlagGuard } from "./guards/oauth-flag.guard";
-import { Public } from "../auth/decorators/public.decorator";
-import { CallbackQueryDto } from "./dtos/callback-query.dto";
-import { OAuthProvidersEnum } from "../users/enums/oauth-providers.enum";
+import { Oauth2Service } from "./oauth2.service.js";
+import { OAuthFlagGuard } from "./guards/oauth-flag.guard.js";
+import { Public } from "../auth/decorators/public.decorator.js";
+import { CallbackQueryDto } from "./dtos/callback-query.dto.js";
+import { OAuthProvidersEnum } from "../users/enums/oauth-providers.enum.js";
 import { ApiNotFoundResponse, ApiResponse, ApiTags } from "@nestjs/swagger";
-import { FastifyThrottlerGuard } from "../auth/guards/fastify-throttler.guard";
-import { IAuthResponseTokensInterface } from "./interfaces/auth-response-tokens.interface";
+import { FastifyThrottlerGuard } from "../auth/guards/fastify-throttler.guard.js";
+import { IAuthResponseTokensInterface } from "./interfaces/auth-response-tokens.interface.js";
 
 /* The `Oauth2Controller` class handles OAuth2 authentication and redirects users
 to the respective OAuth providers for login and callback. */

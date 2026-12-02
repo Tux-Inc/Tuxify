@@ -21,10 +21,10 @@ import {
     BCRYPT_HASH_OR_UNSET,
     NAME_REGEX,
     SLUG_REGEX,
-} from "../../common/consts/regex.const";
-import { IUser } from "../interfaces/user.interface";
-import { OAuthProviderEntity } from "./oauth-provider.entity";
-import { CredentialsEmbeddable } from "../embeddables/credentials.embeddable";
+} from "../../common/consts/regex.const.js";
+import { IUser } from "../interfaces/user.interface.js";
+import { OAuthProviderEntity } from "./oauth-provider.entity.js";
+import { CredentialsEmbeddable } from "../embeddables/credentials.embeddable.js";
 import { IsBoolean, IsEmail, IsString, Length, Matches } from "class-validator";
 
 /* The UserEntity class represents a user entity with various properties and

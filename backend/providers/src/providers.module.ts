@@ -10,12 +10,13 @@ Copyright (c) 2023 Tux Inc.
 import * as process from "process";
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { ProvidersService } from "./providers.service";
-import { ProviderEntity } from "./entities/provider.entity";
-import { ProvidersController } from "./providers.controller";
+import { ProvidersService } from "./providers.service.js";
+import { ProviderEntity } from "./entities/provider.entity.js";
+import { ProvidersController } from "./providers.controller.js";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { natsConnection } from "@tuxify/common";
-import { HealthController } from "./health.controller";
+import { HealthController } from "./health.controller.js";
+import { InitialSchema1764633600000 } from "./migrations/1764633600000-InitialSchema.js";
 
 @Module({
     imports: [
@@ -31,11 +32,11 @@ import { HealthController } from "./health.controller";
             password:
                 process.env.NESTSV_PROVIDERS_POSTGRES_PASSWORD || "postgres",
             database: process.env.NESTSV_PROVIDERS_POSTGRES_DB || "postgres",
-            entities: [__dirname + "/**/*.entity{.ts,.js}"],
+            entities: [ProviderEntity],
             // The schema comes from the migrations, applied at start (one replica);
             // synchronize altered the tables from the entities at every start.
             synchronize: false,
-            migrations: [__dirname + "/migrations/*{.ts,.js}"],
+            migrations: [InitialSchema1764633600000],
             migrationsRun: true,
         }),
         TypeOrmModule.forFeature([ProviderEntity]),

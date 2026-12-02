@@ -11,10 +11,10 @@ Copyright (c) 2023 Tux Inc.
 
 import { Module } from "@nestjs/common";
 import { HttpModule } from "@nestjs/axios";
-import { JwtModule } from "../jwt/jwt.module";
-import { Oauth2Service } from "./oauth2.service";
-import { UsersModule } from "../users/users.module";
-import { Oauth2Controller } from "./oauth2.controller";
+import { JwtModule } from "../jwt/jwt.module.js";
+import { Oauth2Service } from "./oauth2.service.js";
+import { UsersModule } from "../users/users.module.js";
+import { Oauth2Controller } from "./oauth2.controller.js";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { natsConnection } from "@tuxify/common";
 

@@ -12,8 +12,8 @@ import {
     FastifyAdapter,
     NestFastifyApplication,
 } from "@nestjs/platform-fastify";
-import { Oauth2Controller } from "../oauth2.controller";
-import { Oauth2Service } from "../oauth2.service";
+import { Oauth2Controller } from "../oauth2.controller.js";
+import { Oauth2Service } from "../oauth2.service.js";
 
 const COOKIE_SECRET = "cookie-secret-for-tests";
 

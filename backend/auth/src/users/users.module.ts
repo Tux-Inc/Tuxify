@@ -10,11 +10,11 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { Module } from "@nestjs/common";
-import { UsersService } from "./users.service";
+import { UsersService } from "./users.service.js";
 import { MikroOrmModule } from "@mikro-orm/nestjs";
-import { UserEntity } from "./entities/user.entity";
-import { UsersController } from "./users.controller";
-import { OAuthProviderEntity } from "./entities/oauth-provider.entity";
+import { UserEntity } from "./entities/user.entity.js";
+import { UsersController } from "./users.controller.js";
+import { OAuthProviderEntity } from "./entities/oauth-provider.entity.js";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { natsConnection } from "@tuxify/common";
 

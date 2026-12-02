@@ -9,17 +9,18 @@ Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
 */
 
+import { createRequire } from "node:module";
 import { join } from "path";
-import { UserEntity } from "../users/entities/user.entity";
-import { OAuthProviderEntity } from "../users/entities/oauth-provider.entity";
-import { CredentialsEmbeddable } from "../users/embeddables/credentials.embeddable";
-import { loadKey } from "./utils/load-key.util";
+import { UserEntity } from "../users/entities/user.entity.js";
+import { OAuthProviderEntity } from "../users/entities/oauth-provider.entity.js";
+import { CredentialsEmbeddable } from "../users/embeddables/credentials.embeddable.js";
+import { loadKey } from "./utils/load-key.util.js";
 import { LoadStrategy } from "@mikro-orm/core";
 import { ReflectMetadataProvider } from "@mikro-orm/decorators/legacy";
 import { Migrator } from "@mikro-orm/migrations";
-import { IConfig } from "./interfaces/config.interface";
-import { isUndefined } from "../common/utils/validation.util";
-import { redisUrlParser } from "./utils/redis-url-parser.util";
+import { IConfig } from "./interfaces/config.interface.js";
+import { isUndefined } from "../common/utils/validation.util.js";
+import { redisUrlParser } from "./utils/redis-url-parser.util.js";
 import { defineConfig as definePGConfig } from "@mikro-orm/postgresql";
 
 /**
@@ -32,13 +33,13 @@ import { defineConfig as definePGConfig } from "@mikro-orm/postgresql";
  * a dev dependency, loaded only here so that production images never need it.
  */
 function sqliteTestConfig(options: Record<string, unknown>) {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const require = createRequire(import.meta.url);
     const { defineConfig } = require("@mikro-orm/libsql");
     return defineConfig({ ...options, dbName: ":memory:" });
 }
 
 export function config(): IConfig {
-    const keysDir = join(__dirname, "..", "..", "keys");
+    const keysDir = join(import.meta.dirname, "..", "..", "keys");
     const publicKey = loadKey(
         "JWT_ACCESS_PUBLIC_KEY",
         join(keysDir, "public.key"),

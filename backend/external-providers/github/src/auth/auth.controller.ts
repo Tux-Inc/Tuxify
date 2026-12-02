@@ -8,7 +8,7 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { Controller } from "@nestjs/common";
-import { AuthService } from "./auth.service";
+import { AuthService } from "./auth.service.js";
 import { MessagePattern, Payload, RpcException } from "@nestjs/microservices";
 import {
     AddProvider,

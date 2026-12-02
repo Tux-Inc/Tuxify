@@ -3,7 +3,7 @@
 
 import { of, throwError } from "rxjs";
 import { REFRESH_REVOKED } from "@tuxify/common";
-import { OAuthClass } from "./classes/oauth.class";
+import { OAuthClass } from "./classes/oauth.class.js";
 
 describe("Google token refresh", () => {
     const entity = {

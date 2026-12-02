@@ -10,17 +10,17 @@
 
 import { Observable } from "rxjs";
 import { Controller, Inject } from "@nestjs/common";
-import { ReactionsService } from "./reactions.service";
+import { ReactionsService } from "./reactions.service.js";
 import { ActionReaction, CommonReactionInput } from "@tuxify/common";
-import { TasksListInput } from "../dtos/tasks-list-input.dto";
-import { TasksTodoInput } from "../dtos/tasks-todo-input.dto";
-import { TasksTodoOutput } from "../dtos/tasks-todo-output.dto";
-import { TasksListOutput } from "../dtos/tasks-list-output.dto";
-import { OneNotePageInput } from "../dtos/onenote-page-input.dto";
-import { OneNotePageOutput } from "../dtos/onenote-page-output.dto";
-import { TasksTodoDeleteInput } from "../dtos/tasks-todo-delete-input.dto";
-import { TasksListDeleteInput } from "../dtos/tasks-list-delete-input.dto";
-import { OutlookSendEmailInput } from "../dtos/outlook-send-email-input.dto";
+import { TasksListInput } from "../dtos/tasks-list-input.dto.js";
+import { TasksTodoInput } from "../dtos/tasks-todo-input.dto.js";
+import { TasksTodoOutput } from "../dtos/tasks-todo-output.dto.js";
+import { TasksListOutput } from "../dtos/tasks-list-output.dto.js";
+import { OneNotePageInput } from "../dtos/onenote-page-input.dto.js";
+import { OneNotePageOutput } from "../dtos/onenote-page-output.dto.js";
+import { TasksTodoDeleteInput } from "../dtos/tasks-todo-delete-input.dto.js";
+import { TasksListDeleteInput } from "../dtos/tasks-list-delete-input.dto.js";
+import { OutlookSendEmailInput } from "../dtos/outlook-send-email-input.dto.js";
 import { ClientProxy, MessagePattern, Payload } from "@nestjs/microservices";
 
 /** Reactions of the microsoft provider, published in its catalog (see microsoft.controller). */

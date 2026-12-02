@@ -6,8 +6,8 @@
 import { randomBytes } from "crypto";
 import { Observable, of, throwError } from "rxjs";
 import { REFRESH_REVOKED } from "@tuxify/common";
-import { ProvidersService } from "../providers.service";
-import { encryptedToken } from "../entities/token.transformer";
+import { ProvidersService } from "../providers.service.js";
+import { encryptedToken } from "../entities/token.transformer.js";
 
 const KEY = randomBytes(32).toString("base64");
 

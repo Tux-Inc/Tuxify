@@ -8,17 +8,17 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { Module } from "@nestjs/common";
-import { AuthModule } from "./auth/auth.module";
-import { GoogleService } from "./google.service";
-import { GmailModule } from "./gmail/gmail.module";
-import { TokensModule } from "./tokens/tokens.module";
-import { GoogleController } from "./google.controller";
-import { ActionsModule } from "./actions/actions.module";
-import { CalendarModule } from "./calendar/calendar.module";
-import { ReactionsModule } from "./reactions/reactions.module";
+import { AuthModule } from "./auth/auth.module.js";
+import { GoogleService } from "./google.service.js";
+import { GmailModule } from "./gmail/gmail.module.js";
+import { TokensModule } from "./tokens/tokens.module.js";
+import { GoogleController } from "./google.controller.js";
+import { ActionsModule } from "./actions/actions.module.js";
+import { CalendarModule } from "./calendar/calendar.module.js";
+import { ReactionsModule } from "./reactions/reactions.module.js";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { natsConnection } from "@tuxify/common";
-import { HealthController } from "./health.controller";
+import { HealthController } from "./health.controller.js";
 
 @Module({
     imports: [

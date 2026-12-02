@@ -8,11 +8,11 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { Controller, Inject } from "@nestjs/common";
-import { GmailService } from "../gmail/gmail.service";
+import { GmailService } from "../gmail/gmail.service.js";
 import { ActionReaction, CommonReactionInput } from "@tuxify/common";
-import { CalendarService } from "../calendar/calendar.service";
-import { AddEventInput } from "../calendar/dtos/add-event-input.dto";
-import { SendEmailInput } from "../gmail/dtos/send-email-input.dto";
+import { CalendarService } from "../calendar/calendar.service.js";
+import { AddEventInput } from "../calendar/dtos/add-event-input.dto.js";
+import { SendEmailInput } from "../gmail/dtos/send-email-input.dto.js";
 import { ClientProxy, MessagePattern, Payload } from "@nestjs/microservices";
 
 /** Reactions of the google provider, published in its catalog (see google.controller). */

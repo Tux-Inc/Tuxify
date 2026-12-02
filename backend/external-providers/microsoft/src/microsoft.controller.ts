@@ -8,9 +8,9 @@
  *
  */
 
-import { MicrosoftService } from "./microsoft.service";
-import { MICROSOFT_ACTIONS } from "./actions/actions.controller";
-import { MICROSOFT_REACTIONS } from "./reactions/reactions.controller";
+import { MicrosoftService } from "./microsoft.service.js";
+import { MICROSOFT_ACTIONS } from "./actions/actions.controller.js";
+import { MICROSOFT_REACTIONS } from "./reactions/reactions.controller.js";
 import { ActionReaction, ActionReactionService } from "@tuxify/common";
 import {
     Controller,

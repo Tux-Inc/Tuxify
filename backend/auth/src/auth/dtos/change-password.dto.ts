@@ -10,7 +10,7 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { ApiProperty } from "@nestjs/swagger";
-import { PasswordsDto } from "./passwords.dto";
+import { PasswordsDto } from "./passwords.dto.js";
 import { IsOptional, IsString } from "class-validator";
 
 /* The code is defining a TypeScript class called `ChangePasswordDto` that extends

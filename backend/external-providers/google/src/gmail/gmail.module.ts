@@ -9,10 +9,10 @@ Copyright (c) 2023 Tux Inc.
 
 import { Module } from "@nestjs/common";
 import { HttpModule } from "@nestjs/axios";
-import { GmailService } from "./gmail.service";
+import { GmailService } from "./gmail.service.js";
 import { ScheduleModule } from "@nestjs/schedule";
-import { GmailController } from "./gmail.controller";
-import { TokensService } from "../tokens/tokens.service";
+import { GmailController } from "./gmail.controller.js";
+import { TokensService } from "../tokens/tokens.service.js";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { natsConnection } from "@tuxify/common";
 

@@ -9,8 +9,8 @@ Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
 */
 
-import { ITokenBase } from "./token-base.interface";
-import { IEmailPayload } from "./email-token.interface";
+import { ITokenBase } from "./token-base.interface.js";
+import { IEmailPayload } from "./email-token.interface.js";
 
 /* The `export interface IRefreshPayload extends IEmailPayload` is creating an
 interface called `IRefreshPayload` that extends the `IEmailPayload` interface.

@@ -2,7 +2,7 @@
 // Copyright (c) 2023 Tux Inc.
 
 import { REFRESH_REVOKED } from "@tuxify/common";
-import { AuthService } from "./auth.service";
+import { AuthService } from "./auth.service.js";
 
 describe("Microsoft token refresh", () => {
     const entity = {

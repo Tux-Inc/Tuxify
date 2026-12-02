@@ -8,10 +8,10 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { auth, calendar } from "@googleapis/calendar";
-import { Event } from "./dtos/event.dto";
+import { Event } from "./dtos/event.dto.js";
 import { Injectable, Logger } from "@nestjs/common";
-import { TokensService } from "../tokens/tokens.service";
-import { AddEventInput } from "./dtos/add-event-input.dto";
+import { TokensService } from "../tokens/tokens.service.js";
+import { AddEventInput } from "./dtos/add-event-input.dto.js";
 import { CommonReactionInput, UserProviderTokens } from "@tuxify/common";
 
 /* The CalendarService class is responsible for adding events to a calendar using

@@ -9,10 +9,10 @@ Copyright (c) 2023 Tux Inc.
 
 import { Controller, Logger } from "@nestjs/common";
 import { EventPattern } from "@nestjs/microservices";
-import { CreatedUserEvent } from "./event/created-user.event";
+import { CreatedUserEvent } from "./event/created-user.event.js";
 import { MailerService } from "@nestjs-modules/mailer";
-import { SendEmailEvent } from "./event/send-email.event";
-import { UserResetPasswordEvent } from "./event/user-reset-password.event";
+import { SendEmailEvent } from "./event/send-email.event.js";
+import { UserResetPasswordEvent } from "./event/user-reset-password.event.js";
 
 /* The MailerWrapperController class is responsible for handling events related to
 sending emails, such as sending confirmation emails and reset password emails. */

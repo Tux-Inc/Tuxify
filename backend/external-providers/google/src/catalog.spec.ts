@@ -4,9 +4,9 @@
 // The catalog (actions and reactions) is static: published once at start and on
 // request, instead of every 5 seconds by three timers.
 import { expiresInSeconds } from "@tuxify/common";
-import { GoogleController } from "./google.controller";
-import { GOOGLE_ACTIONS } from "./actions/actions.controller";
-import { GOOGLE_REACTIONS } from "./reactions/reactions.controller";
+import { GoogleController } from "./google.controller.js";
+import { GOOGLE_ACTIONS } from "./actions/actions.controller.js";
+import { GOOGLE_REACTIONS } from "./reactions/reactions.controller.js";
 
 describe("Google catalog", () => {
     it("is published at start and when the providers service asks for it", () => {

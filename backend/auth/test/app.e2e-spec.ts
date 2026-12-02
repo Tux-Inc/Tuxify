@@ -17,18 +17,18 @@ import request from "supertest";
 import { faker } from "@faker-js/faker";
 import fastifyCookie from "@fastify/cookie";
 import fastifyCors from "@fastify/cors";
-import { corsOptions } from "../src/config/cors";
-import { AppModule } from "../src/app.module";
+import { corsOptions } from "../src/config/cors.js";
+import { AppModule } from "../src/app.module.js";
 import { ConfigService } from "@nestjs/config";
-import { JwtService } from "../src/jwt/jwt.service";
+import { JwtService } from "../src/jwt/jwt.service.js";
 import { Test, TestingModule } from "@nestjs/testing";
-import { UsersService } from "../src/users/users.service";
+import { UsersService } from "../src/users/users.service.js";
 import { HttpStatus, ValidationPipe } from "@nestjs/common";
 import { MikroORM } from "@mikro-orm/core";
-import { CommonService } from "../src/common/common.service";
-import { IUser } from "../src/users/interfaces/user.interface";
-import { TokenTypeEnum } from "../src/jwt/enums/token-type.enum";
-import { OAuthProvidersEnum } from "../src/users/enums/oauth-providers.enum";
+import { CommonService } from "../src/common/common.service.js";
+import { IUser } from "../src/users/interfaces/user.interface.js";
+import { TokenTypeEnum } from "../src/jwt/enums/token-type.enum.js";
+import { OAuthProvidersEnum } from "../src/users/enums/oauth-providers.enum.js";
 
 describe("AppController (e2e)", () => {
     // Emails go through the mailer service over NATS: record what would be sent.

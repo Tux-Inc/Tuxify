@@ -7,11 +7,11 @@ Description: Actions controller for Actions controller logic and routes definiti
 Copyright (c) 2023 Tux Inc.
 */
 
-import { ActionsService } from "./actions.service";
+import { ActionsService } from "./actions.service.js";
 import { Controller, Inject } from "@nestjs/common";
 import { ActionReaction } from "@tuxify/common";
 import { ClientProxy, MessagePattern, Payload } from "@nestjs/microservices";
-import { PubsubPushBody } from "./events/gmail-pubsub-publish.event";
+import { PubsubPushBody } from "./events/gmail-pubsub-publish.event.js";
 
 /** Triggers of the google provider, published in its catalog (see google.controller). */
 export const GOOGLE_ACTIONS: ActionReaction[] = [

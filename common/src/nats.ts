@@ -13,7 +13,7 @@ import {
     REQUEST_ID_HEADER,
     RequestIdInterceptor,
     currentRequestId,
-} from "./correlation";
+} from "./correlation.js";
 
 /**
  * Sends the id of the request being handled as a NATS header with every

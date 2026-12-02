@@ -11,7 +11,7 @@ Copyright (c) 2023 Tux Inc.
 
 import dayjs from "dayjs";
 import { Embeddable, Property } from "@mikro-orm/decorators/legacy";
-import { ICredentials } from "../interfaces/credentials.interface";
+import { ICredentials } from "../interfaces/credentials.interface.js";
 
 /* The `CredentialsEmbeddable` class is an implementation of the `ICredentials`
 interface with properties for version, last password, password update

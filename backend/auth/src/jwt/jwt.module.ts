@@ -10,7 +10,7 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { Module } from "@nestjs/common";
-import { JwtService } from "./jwt.service";
+import { JwtService } from "./jwt.service.js";
 
 @Module({
     providers: [JwtService],

@@ -4,6 +4,7 @@
   "description": "Accounts, sessions and sign-in with OAuth (derived from Afonso Barracha's NestJS OAuth tutorial)",
   "license": "LGPL-3.0-or-later",
   "private": true,
+  "type": "module",
   "scripts": {
     "build": "nest build",
     "start": "nest start",
@@ -59,6 +60,7 @@
   },
   "devDependencies": {
     "@faker-js/faker": "^7.6.0",
+    "@swc-node/register": "^1.12.1",
     "@mikro-orm/cli": "^7.2.13",
     "@mikro-orm/libsql": "^7.2.13",
     "@nestjs/cli": "catalog:",
@@ -71,14 +73,12 @@
     "@types/simple-oauth2": "^5.0.4",
     "@types/supertest": "catalog:",
     "supertest": "catalog:",
-    "ts-loader": "catalog:",
-    "ts-node": "catalog:",
     "typescript": "catalog:",
     "unplugin-swc": "catalog:",
     "vitest": "catalog:"
   },
   "mikro-orm": {
-    "useTsNode": true,
+    "tsLoader": "swc",
     "configPaths": [
       "./src/mikro-orm.config.ts",
       "./dist/mikro-orm.config.js"

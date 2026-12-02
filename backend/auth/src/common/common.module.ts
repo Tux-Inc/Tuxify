@@ -10,7 +10,7 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { Global, Module } from "@nestjs/common";
-import { CommonService } from "./common.service";
+import { CommonService } from "./common.service.js";
 
 @Global()
 @Module({

@@ -10,10 +10,10 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { RedisOptions } from "ioredis";
-import { IJwt } from "./jwt.interface";
-import { IOAuth2 } from "./oauth2.interface";
+import { IJwt } from "./jwt.interface.js";
+import { IOAuth2 } from "./oauth2.interface.js";
 import { ThrottlerOptions } from "@nestjs/throttler";
-import { IEmailConfig } from "./email-config.interface";
+import { IEmailConfig } from "./email-config.interface.js";
 import { MikroOrmModuleOptions } from "@mikro-orm/nestjs";
 
 /* The `export interface IConfig` is defining an interface in TypeScript. An

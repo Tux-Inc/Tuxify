@@ -10,14 +10,14 @@ Copyright (c) 2023 Tux Inc.
 import * as process from "process";
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
-import { FlowsModule } from "./flows/flows.module";
-import { GatewayController } from "./gateway.controller";
+import { FlowsModule } from "./flows/flows.module.js";
+import { GatewayController } from "./gateway.controller.js";
 import { DevtoolsModule } from "@nestjs/devtools-integration";
-import { ProvidersModule } from "./providers/providers.module";
+import { ProvidersModule } from "./providers/providers.module.js";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { APP_GUARD, APP_INTERCEPTOR } from "@nestjs/core";
-import { HealthController } from "./health.controller";
-import { NatsTimeoutInterceptor } from "./nats-timeout";
+import { HealthController } from "./health.controller.js";
+import { NatsTimeoutInterceptor } from "./nats-timeout.js";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { natsConnection } from "@tuxify/common";
 

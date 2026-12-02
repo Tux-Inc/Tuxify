@@ -11,11 +11,11 @@
 import { Module } from "@nestjs/common";
 import { HttpModule } from "@nestjs/axios";
 import { ScheduleModule } from "@nestjs/schedule";
-import { ActionsService } from "./actions.service";
-import { TokensService } from "../tokens/tokens.service";
-import { ActionsController } from "./actions.controller";
+import { ActionsService } from "./actions.service.js";
+import { TokensService } from "../tokens/tokens.service.js";
+import { ActionsController } from "./actions.controller.js";
 import { ClientsModule, Transport } from "@nestjs/microservices";
-import { ReactionsService } from "../reactions/reactions.service";
+import { ReactionsService } from "../reactions/reactions.service.js";
 import { natsConnection } from "@tuxify/common";
 
 @Module({

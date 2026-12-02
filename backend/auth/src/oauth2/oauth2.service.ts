@@ -18,18 +18,18 @@ import {
 import { AxiosError } from "axios";
 import { HttpService } from "@nestjs/axios";
 import { ConfigService } from "@nestjs/config";
-import { JwtService } from "../jwt/jwt.service";
+import { JwtService } from "../jwt/jwt.service.js";
 import { catchError, firstValueFrom } from "rxjs";
-import { OAuthClass } from "./classes/oauth.class";
+import { OAuthClass } from "./classes/oauth.class.js";
 import { ClientProxy } from "@nestjs/microservices";
-import { UsersService } from "../users/users.service";
+import { UsersService } from "../users/users.service.js";
 import { IClient } from "@tuxify/common";
-import { CommonService } from "../common/common.service";
-import { isNull } from "../common/utils/validation.util";
-import { ICallbackQuery } from "./interfaces/callback-query.interface";
-import { OAuthProvidersEnum } from "../users/enums/oauth-providers.enum";
-import { LocalUserProviderTokensDto } from "./dtos/local-user-provider-tokens.dto";
-import { IAuthResponseTokensInterface } from "./interfaces/auth-response-tokens.interface";
+import { CommonService } from "../common/common.service.js";
+import { isNull } from "../common/utils/validation.util.js";
+import { ICallbackQuery } from "./interfaces/callback-query.interface.js";
+import { OAuthProvidersEnum } from "../users/enums/oauth-providers.enum.js";
+import { LocalUserProviderTokensDto } from "./dtos/local-user-provider-tokens.dto.js";
+import { IAuthResponseTokensInterface } from "./interfaces/auth-response-tokens.interface.js";
 
 /* The `Oauth2Service` class is responsible for handling OAuth2 authentication and
 authorization for multiple providers such as Microsoft, Google, Facebook, and

@@ -30,9 +30,9 @@ import {
     Logger,
     OnApplicationBootstrap,
 } from "@nestjs/common";
-import { ProviderEntity } from "./entities/provider.entity";
+import { ProviderEntity } from "./entities/provider.entity.js";
 import { ClientProxy, RpcException } from "@nestjs/microservices";
-import { LocalUserProviderTokens } from "./events/local-user-provider-tokens.event";
+import { LocalUserProviderTokens } from "./events/local-user-provider-tokens.event.js";
 
 /* The `ProvidersService` class is responsible for managing providers, including
 retrieving provider information for a user, updating or creating provider

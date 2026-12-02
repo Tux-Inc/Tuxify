@@ -9,25 +9,25 @@ Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
 */
 
-import { config } from "./config";
+import { config } from "./config/index.js";
 import { Module } from "@nestjs/common";
 import { APP_GUARD } from "@nestjs/core";
-import { AppService } from "./app.service";
-import { JwtModule } from "./jwt/jwt.module";
+import { AppService } from "./app.service.js";
+import { JwtModule } from "./jwt/jwt.module.js";
 import { ConfigModule } from "@nestjs/config";
-import { AuthModule } from "./auth/auth.module";
-import { UsersModule } from "./users/users.module";
+import { AuthModule } from "./auth/auth.module.js";
+import { UsersModule } from "./users/users.module.js";
 import { MikroOrmModule } from "@mikro-orm/nestjs";
-import { CacheConfig } from "./config/cache.config";
+import { CacheConfig } from "./config/cache.config.js";
 import { CacheModule } from "@nestjs/cache-manager";
 import { ThrottlerModule } from "@nestjs/throttler";
-import { AuthGuard } from "./auth/guards/auth.guard";
-import { CommonModule } from "./common/common.module";
-import { Oauth2Module } from "./oauth2/oauth2.module";
-import { validationSchema } from "./config/config.schema";
-import { MikroOrmConfig } from "./config/mikroorm.config";
-import { ThrottlerConfig } from "./config/throttler.config";
-import { HealthController } from "./health.controller";
+import { AuthGuard } from "./auth/guards/auth.guard.js";
+import { CommonModule } from "./common/common.module.js";
+import { Oauth2Module } from "./oauth2/oauth2.module.js";
+import { validationSchema } from "./config/config.schema.js";
+import { MikroOrmConfig } from "./config/mikroorm.config.js";
+import { ThrottlerConfig } from "./config/throttler.config.js";
+import { HealthController } from "./health.controller.js";
 
 @Module({
     imports: [

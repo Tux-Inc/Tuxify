@@ -10,21 +10,21 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { compare } from "bcrypt";
-import { config } from "../../config";
+import { config } from "../../config/index.js";
 import { faker } from "@faker-js/faker";
 import { MikroORM } from "@mikro-orm/core";
 import { ConfigModule } from "@nestjs/config";
-import { UsersService } from "../users.service";
+import { UsersService } from "../users.service.js";
 import { MikroOrmModule } from "@mikro-orm/nestjs";
 import { CacheModule } from "@nestjs/cache-manager";
-import { UserEntity } from "../entities/user.entity";
+import { UserEntity } from "../entities/user.entity.js";
 import { Test, TestingModule } from "@nestjs/testing";
-import { CommonModule } from "../../common/common.module";
-import { CommonService } from "../../common/common.service";
-import { validationSchema } from "../../config/config.schema";
-import { MikroOrmConfig } from "../../config/mikroorm.config";
-import { OAuthProvidersEnum } from "../enums/oauth-providers.enum";
-import { OAuthProviderEntity } from "../entities/oauth-provider.entity";
+import { CommonModule } from "../../common/common.module.js";
+import { CommonService } from "../../common/common.service.js";
+import { validationSchema } from "../../config/config.schema.js";
+import { MikroOrmConfig } from "../../config/mikroorm.config.js";
+import { OAuthProvidersEnum } from "../enums/oauth-providers.enum.js";
+import { OAuthProviderEntity } from "../entities/oauth-provider.entity.js";
 
 describe("UsersService", () => {
     // user.deleted events sent to the other services

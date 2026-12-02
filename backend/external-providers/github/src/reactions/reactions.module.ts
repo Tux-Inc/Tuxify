@@ -9,9 +9,9 @@ Copyright (c) 2023 Tux Inc.
 
 import { Module } from "@nestjs/common";
 import { HttpModule } from "@nestjs/axios";
-import { ReactionsService } from "./reactions.service";
-import { TokensService } from "../tokens/tokens.service";
-import { ReactionsController } from "./reactions.controller";
+import { ReactionsService } from "./reactions.service.js";
+import { TokensService } from "../tokens/tokens.service.js";
+import { ReactionsController } from "./reactions.controller.js";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { natsConnection } from "@tuxify/common";
 

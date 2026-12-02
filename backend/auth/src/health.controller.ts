@@ -5,7 +5,7 @@ import { Controller, Get, Res } from "@nestjs/common";
 import type { FastifyReply } from "fastify";
 import { MessagePattern } from "@nestjs/microservices";
 import { healthStatusCode, healthSubject, ServiceHealth } from "@tuxify/common";
-import { Public } from "./auth/decorators/public.decorator";
+import { Public } from "./auth/decorators/public.decorator.js";
 import { MikroORM } from "@mikro-orm/core";
 
 /**

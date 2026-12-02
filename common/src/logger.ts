@@ -2,7 +2,7 @@
 // Copyright (c) 2023 Tux Inc.
 
 import { ConsoleLogger, type LogLevel } from "@nestjs/common";
-import { currentRequestId } from "./correlation";
+import { currentRequestId } from "./correlation.js";
 
 const LEVELS: LogLevel[] = [
     "fatal",

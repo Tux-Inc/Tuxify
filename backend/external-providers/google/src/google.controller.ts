@@ -7,9 +7,9 @@ Description: GoogleController for GoogleController logic and routes definition
 Copyright (c) 2023 Tux Inc.
 */
 
-import { GoogleService } from "./google.service";
-import { GOOGLE_ACTIONS } from "./actions/actions.controller";
-import { GOOGLE_REACTIONS } from "./reactions/reactions.controller";
+import { GoogleService } from "./google.service.js";
+import { GOOGLE_ACTIONS } from "./actions/actions.controller.js";
+import { GOOGLE_REACTIONS } from "./reactions/reactions.controller.js";
 import { ActionReactionService } from "@tuxify/common";
 import {
     Controller,

@@ -18,10 +18,10 @@ import {
 import { Reflector } from "@nestjs/core";
 import { isJWT } from "class-validator";
 import { FastifyRequest } from "fastify";
-import { isNull, isUndefined } from "../../common/utils/validation.util";
-import { TokenTypeEnum } from "../../jwt/enums/token-type.enum";
-import { JwtService } from "../../jwt/jwt.service";
-import { IS_PUBLIC_KEY } from "../decorators/public.decorator";
+import { isNull, isUndefined } from "../../common/utils/validation.util.js";
+import { TokenTypeEnum } from "../../jwt/enums/token-type.enum.js";
+import { JwtService } from "../../jwt/jwt.service.js";
+import { IS_PUBLIC_KEY } from "../decorators/public.decorator.js";
 
 /* The AuthGuard class is a TypeScript class that implements the CanActivate
 interface and is responsible for checking if a request is authorized to access

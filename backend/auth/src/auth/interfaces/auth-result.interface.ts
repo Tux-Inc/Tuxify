@@ -9,7 +9,7 @@ Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
 */
 
-import { IUser } from "../../users/interfaces/user.interface";
+import { IUser } from "../../users/interfaces/user.interface.js";
 
 /* The `export interface IAuthResult` is defining an interface in TypeScript
 called `IAuthResult`. This interface specifies the structure of an

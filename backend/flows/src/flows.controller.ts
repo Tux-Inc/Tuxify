@@ -8,12 +8,12 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { EventPattern, MessagePattern, Payload } from "@nestjs/microservices";
-import { Flow } from "./schemas/flow.schema";
-import { FlowsService } from "./flows.service";
-import { GetFlow } from "./events/GetFlow.event";
+import { Flow } from "./schemas/flow.schema.js";
+import { FlowsService } from "./flows.service.js";
+import { GetFlow } from "./events/GetFlow.event.js";
 import { Controller } from "@nestjs/common";
 import { USER_DELETED, userIdOfDeletedEvent } from "@tuxify/common";
-import { FlowActionData } from "./events/FlowActionData.event";
+import { FlowActionData } from "./events/FlowActionData.event.js";
 
 /* The FlowsController class is a TypeScript controller that handles various
 message and event patterns related to flows. */

@@ -4,6 +4,7 @@
   "description": "Links between users and the external services (encrypted OAuth tokens)",
   "license": "MIT",
   "private": true,
+  "type": "module",
   "scripts": {
     "build": "nest build",
     "start": "nest start",
@@ -37,7 +38,6 @@
     "@types/node": "catalog:",
     "@types/supertest": "catalog:",
     "supertest": "catalog:",
-    "ts-loader": "catalog:",
     "typescript": "catalog:",
     "unplugin-swc": "catalog:",
     "vitest": "catalog:"

@@ -13,9 +13,9 @@ import { LoadStrategy } from "@mikro-orm/core";
 import { ReflectMetadataProvider } from "@mikro-orm/decorators/legacy";
 import { Migrator } from "@mikro-orm/migrations";
 import { defineConfig as definePGConfig } from "@mikro-orm/postgresql";
-import { UserEntity } from "./users/entities/user.entity";
-import { OAuthProviderEntity } from "./users/entities/oauth-provider.entity";
-import { CredentialsEmbeddable } from "./users/embeddables/credentials.embeddable";
+import { UserEntity } from "./users/entities/user.entity.js";
+import { OAuthProviderEntity } from "./users/entities/oauth-provider.entity.js";
+import { CredentialsEmbeddable } from "./users/embeddables/credentials.embeddable.js";
 
 const baseOptions = {
     entities: [UserEntity, OAuthProviderEntity, CredentialsEmbeddable],

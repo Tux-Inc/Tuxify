@@ -7,7 +7,7 @@ import {
     isProviderName,
     isProviderStepName,
     isWebhookScope,
-} from "./providers-registry";
+} from "./providers-registry.js";
 
 test("known provider step names are accepted", () => {
     for (const name of [

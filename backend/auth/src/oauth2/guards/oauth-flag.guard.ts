@@ -20,8 +20,8 @@ import {
 import { FastifyRequest } from "fastify";
 import { ConfigService } from "@nestjs/config";
 import { IClient } from "@tuxify/common";
-import { isNull } from "../../common/utils/validation.util";
-import { OAuthProvidersEnum } from "../../users/enums/oauth-providers.enum";
+import { isNull } from "../../common/utils/validation.util.js";
+import { OAuthProvidersEnum } from "../../users/enums/oauth-providers.enum.js";
 
 /**
  * The `OAuthFlagGuard` function is a TypeScript function that returns a guard

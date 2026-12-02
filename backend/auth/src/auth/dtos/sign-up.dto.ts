@@ -11,8 +11,8 @@ Copyright (c) 2023 Tux Inc.
 
 import { ApiProperty } from "@nestjs/swagger";
 import { IsEmail, IsString, Length, Matches } from "class-validator";
-import { NAME_REGEX } from "../../common/consts/regex.const";
-import { PasswordsDto } from "./passwords.dto";
+import { NAME_REGEX } from "../../common/consts/regex.const.js";
+import { PasswordsDto } from "./passwords.dto.js";
 
 /* The code is defining a TypeScript class called `SignUpDto` that extends another
 class called `PasswordsDto`. */

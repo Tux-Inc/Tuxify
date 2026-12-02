@@ -10,10 +10,10 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { Module } from "@nestjs/common";
-import { AuthService } from "./auth.service";
-import { JwtModule } from "../jwt/jwt.module";
-import { AuthController } from "./auth.controller";
-import { UsersModule } from "../users/users.module";
+import { AuthService } from "./auth.service.js";
+import { JwtModule } from "../jwt/jwt.module.js";
+import { AuthController } from "./auth.controller.js";
+import { UsersModule } from "../users/users.module.js";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { natsConnection } from "@tuxify/common";
 

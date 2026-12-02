@@ -9,13 +9,13 @@ Copyright (c) 2023 Tux Inc.
 
 import { Model } from "mongoose";
 import { lastValueFrom } from "rxjs";
-import { Flow } from "./schemas/flow.schema";
+import { Flow } from "./schemas/flow.schema.js";
 import { InjectModel } from "@nestjs/mongoose";
-import { GetFlow } from "./events/GetFlow.event";
+import { GetFlow } from "./events/GetFlow.event.js";
 import { ClientProxy } from "@nestjs/microservices";
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { isProviderStepName } from "@tuxify/common";
-import { FlowActionData } from "./events/FlowActionData.event";
+import { FlowActionData } from "./events/FlowActionData.event.js";
 
 /** `{{ flow.step.<uuid>.<output> }}`, the reference written by the frontend. */
 const STEP_OUTPUT_REFERENCE = /^\{\{\s*flow\.step\.([\w-]+)\.(\w+)\s*\}\}$/;

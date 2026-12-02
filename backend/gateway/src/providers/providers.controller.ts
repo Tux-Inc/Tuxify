@@ -40,8 +40,8 @@ import {
     ProviderName,
     safeEqual,
 } from "@tuxify/common";
-import { AuthGuard } from "../guards/auth.guard";
-import { CallbackQueryDto } from "./dto/callback-query.dto";
+import { AuthGuard } from "../guards/auth.guard.js";
+import { CallbackQueryDto } from "./dto/callback-query.dto.js";
 import {
     callbackPath,
     checkLinkState,
@@ -50,7 +50,7 @@ import {
     LINK_STATE_COOKIE,
     LINK_STATE_TTL_SECONDS,
     readCookie,
-} from "./link-state/link-state";
+} from "./link-state/link-state.js";
 
 /** Rejects any provider that is not registered, before it reaches a NATS subject. */
 class ProviderPipe implements PipeTransform<string, ProviderName> {

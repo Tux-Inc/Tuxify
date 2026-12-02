@@ -18,12 +18,15 @@ import {
     LoggerService,
     NotFoundException,
 } from "@nestjs/common";
-import slugify from "slugify";
+import slugifyModule from "slugify";
 import { validate } from "class-validator";
 import { Dictionary } from "@mikro-orm/core";
 import { EntityRepository } from "@mikro-orm/postgresql";
-import { MessageMapper } from "./mappers/message.mapper";
-import { isNull, isUndefined } from "./utils/validation.util";
+import { MessageMapper } from "./mappers/message.mapper.js";
+import { isNull, isUndefined } from "./utils/validation.util.js";
+
+// CommonJS package whose typings declare an ES default export
+const slugify = slugifyModule.default;
 
 @Injectable()
 export class CommonService {

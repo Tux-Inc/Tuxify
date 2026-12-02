@@ -3,7 +3,7 @@
 
 import { of } from "rxjs";
 import { REFRESH_REVOKED } from "@tuxify/common";
-import { OAuthClass } from "./classes/oauth.class";
+import { OAuthClass } from "./classes/oauth.class.js";
 
 describe("GitHub token refresh", () => {
     const entity = {

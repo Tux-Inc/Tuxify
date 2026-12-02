@@ -15,8 +15,8 @@ import {
 } from "@nestjs/platform-fastify";
 import * as process from "process";
 import fastifyCors from "@fastify/cors";
-import { corsOptions } from "./config/cors";
-import { AppModule } from "./app.module";
+import { corsOptions } from "./config/cors.js";
+import { AppModule } from "./app.module.js";
 import { MikroORM } from "@mikro-orm/core";
 import { NestFactory } from "@nestjs/core";
 import fastifyCookie from "@fastify/cookie";

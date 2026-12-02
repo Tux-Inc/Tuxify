@@ -8,7 +8,7 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { ActionInfos } from "@tuxify/common";
-import { ReactionInfos } from "./reaction-infos.dto";
+import { ReactionInfos } from "./reaction-infos.dto.js";
 
 /* The ProviderInfos class represents information about a provider, including its
 name, title, image, reactions, and actions. */

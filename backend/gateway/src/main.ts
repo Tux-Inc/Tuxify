@@ -9,8 +9,8 @@ Copyright (c) 2023 Tux Inc.
 
 import { NestFactory } from "@nestjs/core";
 import { NestExpressApplication } from "@nestjs/platform-express";
-import { configureApp } from "./app.setup";
-import { GatewayModule } from "./gateway.module";
+import { configureApp } from "./app.setup.js";
+import { GatewayModule } from "./gateway.module.js";
 import { ServiceLogger } from "@tuxify/common";
 
 async function bootstrap() {

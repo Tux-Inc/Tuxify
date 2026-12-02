@@ -8,15 +8,15 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { Module } from "@nestjs/common";
-import { AuthModule } from "./auth/auth.module";
-import { GithubService } from "./github.service";
-import { TokensModule } from "./tokens/tokens.module";
-import { GithubController } from "./github.controller";
-import { ActionsModule } from "./actions/actions.module";
-import { ReactionsModule } from "./reactions/reactions.module";
+import { AuthModule } from "./auth/auth.module.js";
+import { GithubService } from "./github.service.js";
+import { TokensModule } from "./tokens/tokens.module.js";
+import { GithubController } from "./github.controller.js";
+import { ActionsModule } from "./actions/actions.module.js";
+import { ReactionsModule } from "./reactions/reactions.module.js";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { natsConnection } from "@tuxify/common";
-import { HealthController } from "./health.controller";
+import { HealthController } from "./health.controller.js";
 
 @Module({
     imports: [

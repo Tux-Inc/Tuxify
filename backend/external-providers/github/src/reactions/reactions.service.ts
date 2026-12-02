@@ -10,20 +10,20 @@
 
 import { HttpService } from "@nestjs/axios";
 import { Injectable } from "@nestjs/common";
-import { IssueInput } from "../dtos/issue-input.dto";
+import { IssueInput } from "../dtos/issue-input.dto.js";
 import { from, map, mergeMap, Observable } from "rxjs";
-import { IssueOutput } from "../dtos/issue-output.dto";
-import { TokensService } from "../tokens/tokens.service";
-import { IssueOpenInput } from "../dtos/issue-open-input.dto";
-import { IssueCloseInput } from "../dtos/issue-close-input.dto";
-import { BranchMergeInput } from "../dtos/branch-merge-input.dto";
-import { BranchMergeOutput } from "../dtos/branch-merge-output.dto";
-import { IssueCommentInput } from "../dtos/issue-comment-input.dto";
-import { IssueCommentOutput } from "../dtos/issue-comment-output.dto";
+import { IssueOutput } from "../dtos/issue-output.dto.js";
+import { TokensService } from "../tokens/tokens.service.js";
+import { IssueOpenInput } from "../dtos/issue-open-input.dto.js";
+import { IssueCloseInput } from "../dtos/issue-close-input.dto.js";
+import { BranchMergeInput } from "../dtos/branch-merge-input.dto.js";
+import { BranchMergeOutput } from "../dtos/branch-merge-output.dto.js";
+import { IssueCommentInput } from "../dtos/issue-comment-input.dto.js";
+import { IssueCommentOutput } from "../dtos/issue-comment-output.dto.js";
 import { CommonReactionInput } from "@tuxify/common";
-import { IssueCommentReactionInput } from "../dtos/issue-comment-reaction-input.dto";
-import { IssueCommentReactionOutput } from "../dtos/issue-comment-reaction-output.dto";
-import { IssueCommentReactionDeleteInput } from "../dtos/issue-comment-reaction-delete-input.dto";
+import { IssueCommentReactionInput } from "../dtos/issue-comment-reaction-input.dto.js";
+import { IssueCommentReactionOutput } from "../dtos/issue-comment-reaction-output.dto.js";
+import { IssueCommentReactionDeleteInput } from "../dtos/issue-comment-reaction-delete-input.dto.js";
 
 /* The ReactionsService class is responsible for handling various reactions
 related to GitHub issues and comments. */

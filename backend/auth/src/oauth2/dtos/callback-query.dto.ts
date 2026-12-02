@@ -10,7 +10,7 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { IsString } from "class-validator";
-import { ICallbackQuery } from "../interfaces/callback-query.interface";
+import { ICallbackQuery } from "../interfaces/callback-query.interface.js";
 
 /* The code is defining an abstract class called `CallbackQueryDto` that
 implements the `ICallbackQuery` interface. */

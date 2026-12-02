@@ -8,7 +8,7 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import { Module } from "@nestjs/common";
-import { TokensService } from "./tokens.service";
+import { TokensService } from "./tokens.service.js";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { natsConnection } from "@tuxify/common";
 
