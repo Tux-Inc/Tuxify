@@ -4,6 +4,8 @@
 # Checks of every pull request and of develop / main: formatting, lint, build,
 # unit and HTTP tests of the backend, static build of the frontend.
 # Reusable (workflow_call) so that the build workflow can run it first.
+# The iOS build only runs for main (pushes, pull requests into main, the
+# build workflow) or on demand: macOS runners are scarce and often queue.
 name: CI
 
 on:
@@ -11,6 +13,7 @@ on:
     push:
         branches: [develop, main]
     workflow_call:
+    workflow_dispatch:
 
 permissions:
     contents: read
@@ -134,6 +137,7 @@ jobs:
 
     ios:
         name: iOS (simulator build)
+        if: github.ref == 'refs/heads/main' || github.base_ref == 'main' || github.event_name == 'workflow_dispatch'
         runs-on: macos-26
         timeout-minutes: 30
         steps:
