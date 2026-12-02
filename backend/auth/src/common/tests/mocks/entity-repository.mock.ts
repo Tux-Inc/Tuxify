@@ -12,9 +12,9 @@ Copyright (c) 2023 Tux Inc.
 /* Mock of an EntityRepository, limited to what CommonService uses: the EntityManager behind the repository. */
 export class EntityRepositoryMock {
     public readonly em = {
-        persist: jest.fn(),
-        flush: jest.fn(),
-        remove: jest.fn(),
+        persist: vi.fn(),
+        flush: vi.fn(),
+        remove: vi.fn(),
     };
     getEntityManager = () => this.em;
 

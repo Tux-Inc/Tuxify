@@ -14,15 +14,19 @@
     "test": "pnpm -r --filter @tuxify/common --filter \"./backend/**\" test",
     "test:e2e": "pnpm --filter @tuxify/gateway --filter @tuxify/auth test:e2e",
     "format": "prettier --write \"{backend,common}/**/*.ts\"",
-    "format:check": "prettier --check \"{backend,common}/**/*.ts\""
+    "format:check": "prettier --check \"{backend,common}/**/*.ts\"",
+    "typecheck": "pnpm -r --filter \"./backend/**\" typecheck"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@swc/core": "catalog:",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
     "globals": "^17.15.0",
     "prettier": "^3.10.1",
     "typescript": "catalog:",
-    "typescript-eslint": "^8.74.0"
+    "typescript-eslint": "^8.74.0",
+    "unplugin-swc": "catalog:",
+    "vitest": "catalog:"
   }
 }

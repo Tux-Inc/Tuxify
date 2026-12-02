@@ -11,10 +11,12 @@ Copyright (c) 2023 Tux Inc.
 
 import { LoadStrategy, Options } from "@mikro-orm/core";
 import { defineConfig as definePGConfig } from "@mikro-orm/postgresql";
+import { UserEntity } from "./users/entities/user.entity";
+import { OAuthProviderEntity } from "./users/entities/oauth-provider.entity";
+import { CredentialsEmbeddable } from "./users/embeddables/credentials.embeddable";
 
 const baseOptions = {
-    entities: ["dist/**/*.entity.js", "dist/**/*.embeddable.js"],
-    entitiesTs: ["src/**/*.entity.ts", "src/**/*.embeddable.ts"],
+    entities: [UserEntity, OAuthProviderEntity, CredentialsEmbeddable],
     loadStrategy: LoadStrategy.JOINED,
     // The global EntityManager keeps every loaded entity forever (memory leak):
     // only the tests, which call services outside of a request, may use it.

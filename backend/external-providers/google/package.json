@@ -10,9 +10,10 @@
         "start:dev": "nest start --watch",
         "start:debug": "nest start --debug --watch",
         "start:prod": "node dist/main",
-        "test": "jest",
-        "test:watch": "jest --watch",
-        "test:cov": "jest --coverage"
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "test:cov": "vitest run --coverage",
+        "typecheck": "tsc --noEmit --declaration false -p tsconfig.json"
     },
     "dependencies": {
         "@googleapis/calendar": "^20.2.0",
@@ -34,31 +35,14 @@
         "@nestjs/cli": "catalog:",
         "@nestjs/schematics": "catalog:",
         "@nestjs/testing": "catalog:",
+        "@swc/core": "catalog:",
         "@types/express": "catalog:",
-        "@types/jest": "catalog:",
         "@types/node": "catalog:",
         "@types/supertest": "catalog:",
-        "jest": "catalog:",
         "supertest": "catalog:",
-        "ts-jest": "catalog:",
         "ts-loader": "catalog:",
-        "typescript": "catalog:"
-    },
-    "jest": {
-        "moduleFileExtensions": [
-            "js",
-            "json",
-            "ts"
-        ],
-        "rootDir": "src",
-        "testRegex": ".*\\.spec\\.ts$",
-        "transform": {
-            "^.+\\.ts$": "ts-jest"
-        },
-        "collectCoverageFrom": [
-            "**/*.(t|j)s"
-        ],
-        "coverageDirectory": "../coverage",
-        "testEnvironment": "node"
+        "typescript": "catalog:",
+        "unplugin-swc": "catalog:",
+        "vitest": "catalog:"
     }
 }

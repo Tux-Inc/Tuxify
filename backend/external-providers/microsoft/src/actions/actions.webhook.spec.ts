@@ -9,8 +9,8 @@ describe("ActionsService webhooks (signed clientState)", () => {
     const secret = "webhook-secret";
     let emitted: { pattern: string; data: any }[];
     let service: ActionsService;
-    const getEmail = jest.fn(() => of({ subject: "Hello" }));
-    const getTask = jest.fn(() => of({ title: "Task" }));
+    const getEmail = vi.fn(() => of({ subject: "Hello" }));
+    const getTask = vi.fn(() => of({ title: "Task" }));
 
     beforeEach(() => {
         process.env.MICROSOFT_WEBHOOK_SECRET = secret;

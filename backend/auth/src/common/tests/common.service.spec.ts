@@ -21,24 +21,24 @@ describe("CommonService", () => {
     });
 
     describe("entity validation", () => {
-        it("should throw a BadRequestException with one error", () => {
+        it("should throw a BadRequestException with one error", async () => {
             const invalidEntity = new EntityMock("a!_a9{");
-            expect(service.validateEntity(invalidEntity)).rejects.toThrow(
+            await expect(service.validateEntity(invalidEntity)).rejects.toThrow(
                 "name must not have special characters",
             );
         });
 
-        it("should throw a BadRequestException with multiple", () => {
+        it("should throw a BadRequestException with multiple", async () => {
             const invalidEntity = new EntityMock("a!");
             invalidEntity.id = "invalid id";
-            expect(service.validateEntity(invalidEntity)).rejects.toThrow(
+            await expect(service.validateEntity(invalidEntity)).rejects.toThrow(
                 "id must be a UUID,\nname must not have special characters,\nname must be longer than or equal to 3 characters",
             );
         });
 
-        it("should not throw a BadRequestException", () => {
+        it("should not throw a BadRequestException", async () => {
             const validEntity = new EntityMock("Valid Name");
-            expect(
+            await expect(
                 service.validateEntity(validEntity),
             ).resolves.toBeUndefined();
         });

@@ -48,8 +48,9 @@ the services talk to fake NATS clients.
 
 ```bash
 pnpm build      # the services import @tuxify/common
-pnpm test       # unit tests of common and every backend service
+pnpm test       # unit tests of common and every backend service (Vitest)
 pnpm test:e2e   # HTTP tests of the gateway and the auth service
+pnpm typecheck  # type check of the services, tests included
 ```
 
 ## Usage

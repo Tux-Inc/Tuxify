@@ -4,5 +4,11 @@
         "rootDir": "./",
         "outDir": "./dist",
         "esModuleInterop": true
-    }
+    },
+    "exclude": [
+        "node_modules",
+        "dist",
+        "vitest.config.mts",
+        "vitest.e2e.config.mts"
+    ]
 }

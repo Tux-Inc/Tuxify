@@ -27,7 +27,7 @@ const stateCookieOf = (res: {
 
 describe("OAuth login state", () => {
     let app: NestFastifyApplication;
-    const getUserData = jest.fn(async () => ({
+    const getUserData = vi.fn(async () => ({
         name: "Jane",
         email: "jane@example.com",
         tokens: { accessToken: "a", refreshToken: "r" },
@@ -36,7 +36,7 @@ describe("OAuth login state", () => {
         getAuthorizationUrl: (_provider: string, state: string) =>
             `https://accounts.example.com/authorize?state=${encodeURIComponent(state)}`,
         getUserData,
-        login: jest.fn(async () => ["access-token", "refresh-token"]),
+        login: vi.fn(async () => ["access-token", "refresh-token"]),
     };
     const config: Record<string, unknown> = {
         domain: "http://localhost:8080",

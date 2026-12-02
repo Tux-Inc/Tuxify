@@ -30,7 +30,7 @@ import { AuthResponseUserMapper } from "../../auth/mappers/auth-response-user.ma
 
 describe("UsersController", () => {
     // user.deleted events sent to the other services
-    const natsClient = { emit: jest.fn() };
+    const natsClient = { emit: vi.fn() };
     let module: TestingModule,
         service: UsersService,
         controller: UsersController,

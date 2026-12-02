@@ -16,6 +16,6 @@
         "allowSyntheticDefaultImports": true,
         "strict": false,
         "forceConsistentCasingInFileNames": true,
-        "types": ["node", "jest"]
+        "types": ["node", "vitest/globals"]
     }
 }

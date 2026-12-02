@@ -36,17 +36,17 @@ const refreshCookieOf = (res: {
 describe("Session cookie", () => {
     let app: NestFastifyApplication;
     const authService = {
-        signIn: jest.fn(async () => ({
+        signIn: vi.fn(async () => ({
             user,
             accessToken: "access-1",
             refreshToken: "refresh-1",
         })),
-        refreshTokenAccess: jest.fn(async () => ({
+        refreshTokenAccess: vi.fn(async () => ({
             user,
             accessToken: "access-2",
             refreshToken: "refresh-2",
         })),
-        logout: jest.fn(async () => ({
+        logout: vi.fn(async () => ({
             id: "x",
             message: "Logout successful",
         })),
@@ -86,7 +86,7 @@ describe("Session cookie", () => {
         await app.close();
     });
 
-    beforeEach(() => jest.clearAllMocks());
+    beforeEach(() => vi.clearAllMocks());
 
     async function signIn() {
         return app.inject({

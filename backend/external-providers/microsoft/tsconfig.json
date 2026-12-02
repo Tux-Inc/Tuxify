@@ -3,5 +3,11 @@
     "compilerOptions": {
         "rootDir": "./",
         "outDir": "./dist"
-    }
+    },
+    "exclude": [
+        "node_modules",
+        "dist",
+        "vitest.config.mts",
+        "vitest.e2e.config.mts"
+    ]
 }

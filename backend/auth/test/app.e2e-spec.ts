@@ -32,8 +32,8 @@ import { OAuthProvidersEnum } from "../src/users/enums/oauth-providers.enum";
 
 describe("AppController (e2e)", () => {
     // Emails go through the mailer service over NATS: record what would be sent.
-    const mailerClient = { emit: jest.fn(), send: jest.fn() };
-    const natsClient = { emit: jest.fn(), send: jest.fn() };
+    const mailerClient = { emit: vi.fn(), send: vi.fn() };
+    const natsClient = { emit: vi.fn(), send: vi.fn() };
     const emitted = (pattern: string) =>
         mailerClient.emit.mock.calls.filter(([subject]) => subject === pattern)
             .length;

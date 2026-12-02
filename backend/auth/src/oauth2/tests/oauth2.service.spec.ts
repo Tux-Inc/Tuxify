@@ -65,7 +65,7 @@ describe("Oauth2Service", () => {
                 // the service publishes oauth2.user.connected over NATS
                 {
                     provide: "NATS_CLIENT",
-                    useValue: { emit: jest.fn(), send: jest.fn() },
+                    useValue: { emit: vi.fn(), send: vi.fn() },
                 },
             ],
         }).compile();

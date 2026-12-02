@@ -9,7 +9,7 @@ process.env.GMAIL_PUSH_TOKEN = "gmail-push-token";
 process.env.PROVIDER_STATE_SECRET = "provider-state-secret";
 process.env.NATS_REQUEST_TIMEOUT_MS = "300";
 
-import request = require("supertest");
+import request from "supertest";
 import { NEVER, Observable, of, throwError } from "rxjs";
 import { Test } from "@nestjs/testing";
 import { RpcException } from "@nestjs/microservices";

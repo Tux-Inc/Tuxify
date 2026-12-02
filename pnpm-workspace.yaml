@@ -8,6 +8,8 @@ packages:
 allowBuilds:
   '@nestjs/core': false
   '@parcel/watcher': false
+  # prebuilt binaries come as optional dependencies
+  '@swc/core': false
   # swagger-ui telemetry
   '@scarf/scarf': false
   bcrypt: true
@@ -34,23 +36,23 @@ catalog:
   '@nestjs/testing': ^11.2.12
   '@nestjs/throttler': ^6.8.0
   '@nestjs/typeorm': ^11.0.3
+  '@swc/core': ^1.16.22
   '@types/express': ^5.0.6
-  '@types/jest': ^30.0.0
   '@types/node': ^24.19.4
   '@types/supertest': ^7.2.1
   axios: ^1.21.1
   class-transformer: ^0.5.1
   class-validator: ^0.14.2
-  jest: ^30.5.2
   nats: ^2.29.3
   reflect-metadata: ^0.2.2
   rxjs: ^7.8.2
   simple-oauth2: ^5.1.0
   supertest: ^7.3.2
-  ts-jest: ^29.4.15
   ts-loader: ^9.6.2
   ts-node: ^10.9.2
   typescript: ~6.0.3
+  unplugin-swc: ^2.0.0
+  vitest: ^5.1.2
 
 minimumReleaseAgeExclude:
   - globals@17.15.0
