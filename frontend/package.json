@@ -9,7 +9,9 @@
         "dev": "nuxt dev",
         "generate": "nuxt generate",
         "preview": "nuxt preview",
-        "postinstall": "nuxt prepare"
+        "postinstall": "nuxt prepare",
+        "build:mobile": "NUXT_IS_CAPACITOR=true nuxt generate && cap sync",
+        "mobile:assets": "capacitor-assets generate --android --ios"
     },
     "devDependencies": {
         "@nuxtjs/device": "^3.2.4",
@@ -25,11 +27,11 @@
         "vue-i18n": "^11.4.24"
     },
     "dependencies": {
-        "@capacitor/android": "^5.4.0",
-        "@capacitor/assets": "^3.0.1",
-        "@capacitor/cli": "^5.4.0",
-        "@capacitor/core": "^5.4.0",
-        "@capacitor/ios": "^5.4.0",
+        "@capacitor/android": "^9.0.0",
+        "@capacitor/assets": "^4.0.0",
+        "@capacitor/cli": "^9.0.0",
+        "@capacitor/core": "^9.0.0",
+        "@capacitor/ios": "^9.0.0",
         "@iconify-json/mdi": "^1.2.3",
         "@nuxt/image": "^1.11.2",
         "@nuxt/ui": "^2.22.3",

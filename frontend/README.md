@@ -111,9 +111,26 @@ docker build -f frontend/Dockerfile -t tuxify \
 
 ## Mobile
 
-`capacitor.config.ts` (app id `com.tuxinc.tuxify`) opens the site in a web
-view (`server.url`). Capacitor is still on version 5; moving to the current
-version also means updating the Android SDK, Gradle and Java.
+Capacitor 9, app id `com.tuxinc.tuxify`. The native projects are versioned:
+`android/` (minimum Android 8, target API 37) and `ios/` (iOS 16,
+Swift Package Manager). Icons and splash screens are generated from
+`assets/` (`pnpm mobile:assets`).
+
+```bash
+pnpm --filter @tuxify/frontend build:mobile   # site for the app + cap sync
+pnpm --filter @tuxify/frontend exec cap open android   # Android Studio (Java 21)
+pnpm --filter @tuxify/frontend exec cap open ios       # Xcode
+```
+
+By default the app shows the production site (`server.url`). With
+`CAPACITOR_SERVER_URL=` (empty) at `cap sync`, it embeds the generated site
+instead; this choice is still open.
+
+Release builds take their version from the pipeline:
+`./gradlew bundleRelease -PversionCode=42 -PversionName=1.2.0` (signed with the
+upload key when `ANDROID_UPLOAD_KEYSTORE_PATH` and its passwords are set),
+`xcodebuild ... MARKETING_VERSION=1.2.0 CURRENT_PROJECT_VERSION=42`. Every
+pull request builds both apps (CI jobs *Android* and *iOS*).
 
 ## License
 

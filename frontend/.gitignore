@@ -31,6 +31,3 @@ logs
 .env.*
 !.env.example
 
-# Apps
-ios
-android
