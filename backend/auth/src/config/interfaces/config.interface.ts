@@ -9,7 +9,6 @@ Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
 */
 
-import { RedisOptions } from "ioredis";
 import { IJwt } from "./jwt.interface.js";
 import { IOAuth2 } from "./oauth2.interface.js";
 import { ThrottlerOptions } from "@nestjs/throttler";
@@ -25,7 +24,7 @@ export interface IConfig {
     readonly port: number;
     readonly domain: string;
     readonly db: MikroOrmModuleOptions;
-    readonly redis: RedisOptions;
+    readonly natsKv: boolean;
     readonly jwt: IJwt;
     readonly emailService: IEmailConfig;
     readonly throttler: ThrottlerOptions;

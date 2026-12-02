@@ -2,7 +2,7 @@
 
 Accounts, email confirmation, password reset, sign-in with a password or with Google, Microsoft and GitHub, and the sessions (access token, refresh token in an httpOnly cookie). It also answers the other services over NATS (`auth.jwt.verify` and the health check).
 
-Storage: Postgres (MikroORM, migrations in `src/migrations`), Redis (revoked refresh tokens, rate limit counters).
+Storage: Postgres (MikroORM, migrations in `src/migrations`), NATS KV, i.e. JetStream key-value buckets `auth-revoked-tokens` and `auth-rate-limit` (revoked refresh tokens, rate limit counters, shared by the replicas; in memory in the unit tests).
 
 ## Development
 
