@@ -84,6 +84,15 @@ const currentYear = new Date().getFullYear();
                         class="text-sm text-gray-500 dark:text-gray-400"
                         v-html="i18n.t('landing.footer.publishedWith')"
                     />
+                    <span class="text-sm text-gray-500 dark:text-gray-400 mx-2"
+                        >·</span
+                    >
+                    <NuxtLink
+                        to="/privacy"
+                        class="text-sm text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                    >
+                        {{ i18n.t("landing.footer.privacy") }}
+                    </NuxtLink>
                 </div>
                 <div
                     class="lg:flex-1 flex items-center justify-center lg:justify-start gap-x-1.5 lg:order-1"

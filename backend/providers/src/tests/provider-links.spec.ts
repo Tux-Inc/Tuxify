@@ -97,6 +97,12 @@ describe("provider links", () => {
             service.removeProvider({ provider: "github", userId: 7 }),
         ).rejects.toThrow(/No github account/);
     });
+
+    it("removes every link of a deleted account, with its tokens", async () => {
+        affected = 3;
+        await expect(service.removeUserLinks(7)).resolves.toBe(3);
+        expect(deleted).toEqual([{ userId: 7 }]);
+    });
 });
 
 describe("find a link by account", () => {

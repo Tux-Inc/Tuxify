@@ -99,6 +99,24 @@ export const useAuth = () => {
         }
     }
 
+    /**
+     * Deletes the account (password, or the email typed again for an account
+     * created with an external provider), then forgets the session. The other
+     * services delete its flows and linked services.
+     */
+    async function deleteAccount(confirmation: {
+        password?: string;
+        email?: string;
+    }) {
+        await $fetch(`${config.public.API_AUTH_BASE_URL}/api/users`, {
+            method: "DELETE",
+            body: confirmation,
+            credentials: "include",
+            headers: { Authorization: `Bearer ${accessToken.value}` },
+        });
+        clearSession();
+    }
+
     return {
         accessToken: readonly(accessToken),
         user: readonly(user),
@@ -107,5 +125,6 @@ export const useAuth = () => {
         refresh,
         restore,
         signOut,
+        deleteAccount,
     };
 };

@@ -38,10 +38,12 @@ describe("FlowsService", () => {
     let found: any[];
     let lastFind: any;
     let service: FlowsService;
+    let deletedFilters: any[] = [];
 
     beforeEach(() => {
         sent = [];
         emitted = [];
+        deletedFilters = [];
         updates = [];
         found = [];
         replies = {};
@@ -52,6 +54,10 @@ describe("FlowsService", () => {
         model.find = (filter: any) => (
             (lastFind = filter),
             Object.assign(Promise.resolve(found), { lean: async () => found })
+        );
+        model.deleteMany = async (filter: any) => (
+            deletedFilters.push(filter),
+            { deletedCount: 2 }
         );
         model.updateOne = async (filter: any, update: any) =>
             updates.push({ filter, update });
@@ -250,5 +256,10 @@ describe("FlowsService", () => {
             userId: 42,
         });
         expect(result.update.updatedAt).toBeInstanceOf(Date);
+    });
+
+    it("deletes every flow of a deleted account", async () => {
+        await expect(service.deleteUserFlows(42)).resolves.toBe(2);
+        expect(deletedFilters).toEqual([{ userId: 42 }]);
     });
 });

@@ -72,6 +72,7 @@ const { isMobile } = useDevice();
             <AccountSettings />
             <DebitCard />
             <UserPreferences />
+            <DeleteAccount />
         </div>
         <div class="mt-10 flex items-center justify-between">
             <UButton type="button" label="Cancel" />

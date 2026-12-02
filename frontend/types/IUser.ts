@@ -18,4 +18,6 @@ export interface User {
     email: string;
     createdAt: string;
     updatedAt: string;
+    /** false for an account created with Google, Microsoft or GitHub */
+    hasPassword?: boolean;
 }

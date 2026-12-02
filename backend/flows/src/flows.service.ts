@@ -359,4 +359,11 @@ export class FlowsService {
             })
             .lean();
     }
+
+    /** Deletes every flow of a user (account deleted). */
+    async deleteUserFlows(userId: number): Promise<number> {
+        const { deletedCount } = await this.flowModel.deleteMany({ userId });
+        this.logger.log(`Deleted ${deletedCount} flow(s) of user ${userId}`);
+        return deletedCount;
+    }
 }

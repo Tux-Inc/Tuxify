@@ -30,7 +30,6 @@ import {
 import { FastifyReply } from "fastify";
 import { UsersService } from "./users.service";
 import { ConfigService } from "@nestjs/config";
-import { PasswordDto } from "./dtos/password.dto";
 import { UpdateUserDto } from "./dtos/update-user.dto";
 import { GetUserParams } from "./dtos/get-user.params";
 import { ChangeEmailDto } from "./dtos/change-email.dto";
@@ -40,6 +39,7 @@ import { IResponseUser } from "./interfaces/response-user.interface";
 import { CurrentUser } from "../auth/decorators/current-user.decorator";
 import { AuthResponseUserMapper } from "../auth/mappers/auth-response-user.mapper";
 import { IAuthResponseUser } from "../auth/interfaces/auth-response-user.interface";
+import { DeleteAccountDto } from "./dtos/delete-account.dto";
 
 /* The UsersController class is a controller for handling user-related API
 endpoints, such as retrieving user information, updating user details, changing
@@ -192,7 +192,7 @@ export class UsersController {
      */
     public async deleteUser(
         @CurrentUser() id: number,
-        @Body() dto: PasswordDto,
+        @Body() dto: DeleteAccountDto,
         @Res() res: FastifyReply,
     ): Promise<void> {
         await this.usersService.delete(id, dto);

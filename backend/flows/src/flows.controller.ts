@@ -12,6 +12,7 @@ import { Flow } from "./schemas/flow.schema";
 import { FlowsService } from "./flows.service";
 import { GetFlow } from "./events/GetFlow.event";
 import { Controller } from "@nestjs/common";
+import { USER_DELETED, userIdOfDeletedEvent } from "@tuxify/common";
 import { FlowActionData } from "./events/FlowActionData.event";
 
 /* The FlowsController class is a TypeScript controller that handles various
@@ -112,5 +113,14 @@ export class FlowsController {
         @Payload() flowActionData: FlowActionData,
     ): Promise<string> {
         return this.flowsService.handleActions(flowActionData);
+    }
+
+    /** An account was deleted (auth): delete the flows of that user. */
+    @EventPattern(USER_DELETED)
+    async handleUserDeleted(@Payload() event: unknown): Promise<void> {
+        const userId = userIdOfDeletedEvent(event);
+        if (userId !== undefined) {
+            await this.flowsService.deleteUserFlows(userId);
+        }
     }
 }

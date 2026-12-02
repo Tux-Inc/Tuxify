@@ -15,9 +15,21 @@ import { MikroOrmModule } from "@mikro-orm/nestjs";
 import { UserEntity } from "./entities/user.entity";
 import { UsersController } from "./users.controller";
 import { OAuthProviderEntity } from "./entities/oauth-provider.entity";
+import { ClientsModule, Transport } from "@nestjs/microservices";
+import { natsConnection } from "@tuxify/common";
 
 @Module({
-    imports: [MikroOrmModule.forFeature([UserEntity, OAuthProviderEntity])],
+    imports: [
+        MikroOrmModule.forFeature([UserEntity, OAuthProviderEntity]),
+        // user.deleted: the other services delete the data of the user
+        ClientsModule.register([
+            {
+                name: "NATS_CLIENT",
+                transport: Transport.NATS,
+                options: { ...natsConnection() },
+            },
+        ]),
+    ],
     providers: [UsersService],
     exports: [UsersService],
     controllers: [UsersController],

@@ -27,6 +27,8 @@ import { OAuthProvidersEnum } from "../enums/oauth-providers.enum";
 import { OAuthProviderEntity } from "../entities/oauth-provider.entity";
 
 describe("UsersService", () => {
+    // user.deleted events sent to the other services
+    const natsClient = { emit: jest.fn() };
     let module: TestingModule,
         service: UsersService,
         commonService: CommonService,
@@ -51,7 +53,11 @@ describe("UsersService", () => {
                 MikroOrmModule.forFeature([UserEntity, OAuthProviderEntity]),
                 CommonModule,
             ],
-            providers: [UsersService, CommonModule],
+            providers: [
+                UsersService,
+                CommonModule,
+                { provide: "NATS_CLIENT", useValue: natsClient },
+            ],
         }).compile();
 
         service = module.get<UsersService>(UsersService);
@@ -310,10 +316,47 @@ describe("UsersService", () => {
         });
 
         it("should delete a user", async () => {
+            natsClient.emit.mockClear();
             await service.delete(1, { password });
             await expect(service.findOneById(1)).rejects.toThrow(
                 "User not found",
             );
+            // the other services delete the flows and links of the user
+            expect(natsClient.emit).toHaveBeenCalledWith("user.deleted", {
+                userId: 1,
+            });
+        });
+
+        it("requires the password of an account that has one", async () => {
+            const user = await service.findOneByEmail(email2);
+            await expect(
+                service.delete(user.id, { email: email2 }),
+            ).rejects.toThrow("Wrong password");
+        });
+
+        it("deletes an account created with a provider when its email is typed again", async () => {
+            const oauthEmail = "oauth.only@example.com";
+            const user = await service.create(
+                OAuthProvidersEnum.GOOGLE,
+                oauthEmail,
+                "Oauth Only",
+            );
+            expect(user.password).toBe("UNSET");
+            await expect(
+                service.delete(user.id, { email: "other@example.com" }),
+            ).rejects.toThrow("Type the email of the account to confirm");
+            await expect(service.delete(user.id, {})).rejects.toThrow(
+                "Type the email of the account to confirm",
+            );
+
+            natsClient.emit.mockClear();
+            await service.delete(user.id, { email: oauthEmail.toUpperCase() });
+            await expect(service.findOneById(user.id)).rejects.toThrow(
+                "User not found",
+            );
+            expect(natsClient.emit).toHaveBeenCalledWith("user.deleted", {
+                userId: user.id,
+            });
         });
     });
 
