@@ -30,7 +30,7 @@ let isHovering = ref(false);
 <template>
     <button
         @click.prevent="props.onClick"
-        class="relative flex items-center justify-start gap-2 text-md rounded-lg cursor-pointer transition duration-50 ease-in-out text-dark dark:text-light hover:bg-primary-500 hover:bg-opacity-10 dark:hover:bg-primary-500 dark:hover:bg-opacity-10"
+        class="relative flex items-center justify-start gap-2 text-md rounded-lg cursor-pointer transition duration-50 ease-in-out text-dark dark:text-light hover:bg-primary-500/10 dark:hover:bg-primary-500/10"
         :class="buttonSizeStyleMap[props.size] + ' ' + props.customClass"
         @pointerenter="isHovering = true"
         @pointerleave="isHovering = false"

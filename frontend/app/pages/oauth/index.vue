@@ -19,7 +19,7 @@ const auth = useAuth();
 onMounted(async () => {
     if (await auth.refresh()) {
         toast.add({
-            color: "green",
+            color: "success",
             icon: "i-heroicons-check-circle",
             title: "Success",
             description: "You are now logged in",
@@ -27,7 +27,7 @@ onMounted(async () => {
         await navigateTo("/app");
     } else {
         toast.add({
-            color: "red",
+            color: "error",
             icon: "i-heroicons-exclamation-triangle",
             title: "Error",
             description: "The login failed, please try again",

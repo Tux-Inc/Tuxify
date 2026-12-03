@@ -54,8 +54,8 @@ const i18n = useI18n();
                             size="lg"
                             to="https://github.com/tux-inc/Tuxify"
                             target="_blank"
-                            color="white"
-                            variant="solid"
+                            color="neutral"
+                            variant="outline"
                             >{{ i18n.t("landing.home.hero.viewOnGitHub") }}
                         </UButton>
                     </div>

@@ -30,14 +30,14 @@ function showLinkingResult() {
     const { linked, error } = route.query;
     if (typeof linked === "string") {
         toast.add({
-            color: "green",
+            color: "success",
             icon: "i-heroicons-check-circle",
             title: "Success",
             description: `${linked} is now connected`,
         });
     } else if (typeof error === "string") {
         toast.add({
-            color: "red",
+            color: "error",
             icon: "i-heroicons-exclamation-circle",
             title: "Error",
             description: `${error} could not be connected, please try again`,

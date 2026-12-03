@@ -12,7 +12,7 @@ Copyright (c) 2023 Tux Inc.
 import { useI18n } from "vue-i18n";
 import type { IRadioProps } from "~/types/IRadioProps";
 import type { IDebitCardProps } from "~/types/IDebitCardProps";
-import type { FormError, FormSubmitEvent } from "#ui/types";
+import type { FormError, FormSubmitEvent } from "@nuxt/ui";
 
 const state = ref<IDebitCardProps>({
     card: "visa",
@@ -26,12 +26,12 @@ const i18n = useI18n();
 
 const validate = (state: any): FormError[] => {
     const errors = [];
-    if (!state.cardName) errors.push({ path: "cardName", message: "Required" });
+    if (!state.cardName) errors.push({ name: "cardName", message: "Required" });
     if (!state.cardNumber)
-        errors.push({ path: "cardNumber", message: "Required" });
+        errors.push({ name: "cardNumber", message: "Required" });
     if (!state.cardExpiry)
-        errors.push({ path: "cardExpiry", message: "Required" });
-    if (!state.cardCvc) errors.push({ path: "cardCvc", message: "Required" });
+        errors.push({ name: "cardExpiry", message: "Required" });
+    if (!state.cardCvc) errors.push({ name: "cardCvc", message: "Required" });
     return errors;
 };
 
@@ -80,23 +80,15 @@ const cardSelected = ref<IRadioProps>(
         <span class="text-center text-dark dark:text-light font-bold text-2xl">
             {{ i18n.t("app.settings.billing.title") }}
         </span>
-        <div
-            class="grid sm:grid-cols-2 md:grid-cols-4 my-2"
-        >
-            <URadio
-                v-for="(card, index) in cardTypes"
-                :class="`col-start-${index % 2 === 1 ? 2 : 1} md:col-start-${
-                    index % 2 === 1 ? 3 : 2
-                }`"
-                v-model="cardSelected.value"
-                :key="index"
-                :name="card.name"
-                :label="card.label"
-                :value="card.value"
-            />
-        </div>
+        <!-- Nuxt UI 4: one URadioGroup instead of a URadio per card -->
+        <URadioGroup
+            v-model="cardSelected.value"
+            class="my-2"
+            orientation="horizontal"
+            :items="cardTypes"
+        />
         <div class="md:grid md:grid-cols-2 gap-8">
-            <UFormGroup
+            <UFormField
                 class="my-5"
                 :label="i18n.t('app.settings.billing.labels.cardName')"
             >
@@ -106,8 +98,8 @@ const cardSelected = ref<IRadioProps>(
                         i18n.t('app.settings.billing.placeholders.cardName')
                     "
                 />
-            </UFormGroup>
-            <UFormGroup
+            </UFormField>
+            <UFormField
                 class="my-5"
                 :label="i18n.t('app.settings.billing.labels.cardNumber')"
             >
@@ -117,10 +109,10 @@ const cardSelected = ref<IRadioProps>(
                         i18n.t('app.settings.billing.placeholders.cardNumber')
                     "
                 />
-            </UFormGroup>
+            </UFormField>
         </div>
         <div class="md:grid md:grid-cols-2 gap-8">
-            <UFormGroup
+            <UFormField
                 class="my-5"
                 :label="i18n.t('app.settings.billing.labels.cardExpiry')"
             >
@@ -130,8 +122,8 @@ const cardSelected = ref<IRadioProps>(
                         i18n.t('app.settings.billing.placeholders.cardExpiry')
                     "
                 />
-            </UFormGroup>
-            <UFormGroup
+            </UFormField>
+            <UFormField
                 class="my-5"
                 :label="i18n.t('app.settings.billing.labels.cardCvc')"
             >
@@ -141,7 +133,7 @@ const cardSelected = ref<IRadioProps>(
                         i18n.t('app.settings.billing.placeholders.cardCvc')
                     "
                 />
-            </UFormGroup>
+            </UFormField>
         </div>
     </UForm>
 </template>

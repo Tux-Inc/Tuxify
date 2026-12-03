@@ -38,7 +38,7 @@ for (const locale of availableLocales.value) {
         {
             label: i18n.t(`locales.${locale}`),
             icon: "i-heroicons-globe-alt",
-            click: () => (i18n.locale.value = locale),
+            onSelect: () => (i18n.locale.value = locale),
         },
     ]);
 }
@@ -46,15 +46,15 @@ for (const locale of availableLocales.value) {
 
 <template>
     <header
-        class="fixed w-full top-0 z-50 border-b border-gray-200 dark:border-gray-800 bg-gray-50/75 dark:bg-base-dark/75 dark:bg-opacity-60 backdrop-blur"
+        class="fixed w-full top-0 z-50 border-b border-gray-200 dark:border-gray-800 bg-gray-50/75 dark:bg-base-dark/75 backdrop-blur-sm"
     >
         <div
-            class="flex items-center gap-3 h-[--header-height] mx-auto px-4 md:px-6 lg:px-8 max-w-7xl"
+            class="flex items-center gap-3 h-(--header-height) mx-auto px-4 md:px-6 lg:px-8 max-w-7xl"
         >
             <div class="flex gap-4">
                 <UButton
                     aria-label="Menu"
-                    color="gray"
+                    color="neutral"
                     icon="i-heroicons-bars-4-20-solid"
                     variant="ghost"
                     @click="emit('setOpened')"
@@ -67,7 +67,7 @@ for (const locale of availableLocales.value) {
                                 : 'i-heroicons-sun-20-solid'
                         "
                         aria-label="Theme"
-                        color="gray"
+                        color="neutral"
                         variant="ghost"
                         @click="isDark = !isDark"
                     />
@@ -87,19 +87,21 @@ for (const locale of availableLocales.value) {
             </NuxtLink>
             <div class="flex gap-2">
                 <ClientOnly>
-                    <UDropdown
+                    <UDropdownMenu
                         :items="localesItems"
-                        :popper="{ placement: 'bottom-start' }"
-                        :ui="{ item: { disabled: 'cursor-text select-text' } }"
+                        :content="{ side: 'bottom', align: 'start' }"
+                        :ui="{
+                            item: 'data-disabled:cursor-text data-disabled:select-text',
+                        }"
                         class="ml-2.5"
                     >
                         <UButton
                             aria-label="Language"
-                            color="gray"
+                            color="neutral"
                             icon="i-heroicons-language"
                             variant="ghost"
                         />
-                    </UDropdown>
+                    </UDropdownMenu>
                     <UButton
                         :aria-label="i18n.t('auth.signIn')"
                         color="primary"
@@ -128,7 +130,7 @@ for (const locale of availableLocales.value) {
             >
                 <UButton
                     class="my-5 justify-center"
-                    color="gray"
+                    color="neutral"
                     icon="i-heroicons-home"
                     size="xl"
                     to="/"
@@ -139,7 +141,7 @@ for (const locale of availableLocales.value) {
                 <UButton
                     :label="i18n.t('landing.navbar.pricing')"
                     class="my-3 justify-center"
-                    color="gray"
+                    color="neutral"
                     icon="i-heroicons-currency-dollar"
                     size="xl"
                     to="/pricing"
@@ -149,7 +151,7 @@ for (const locale of availableLocales.value) {
                 <UButton
                     :label="i18n.t('landing.navbar.aboutUs')"
                     class="my-3 justify-center"
-                    color="gray"
+                    color="neutral"
                     icon="i-heroicons-question-mark-circle"
                     size="xl"
                     to="/about-us"
@@ -159,7 +161,7 @@ for (const locale of availableLocales.value) {
                 <UButton
                     :label="i18n.t('landing.navbar.changelog')"
                     class="my-3 justify-center"
-                    color="gray"
+                    color="neutral"
                     icon="i-heroicons-book-open"
                     size="xl"
                     to="https://github.com/tux-inc/Tuxify/releases"
@@ -169,7 +171,7 @@ for (const locale of availableLocales.value) {
                 <UButton
                     :label="i18n.t('landing.navbar.documentation')"
                     class="my-3 justify-center"
-                    color="gray"
+                    color="neutral"
                     icon="i-heroicons-information-circle"
                     size="xl"
                     to="https://github.com/tux-inc/Tuxify/wiki"
@@ -179,7 +181,7 @@ for (const locale of availableLocales.value) {
                 <UButton
                     :label="i18n.t('landing.navbar.integration')"
                     class="my-3 justify-center"
-                    color="gray"
+                    color="neutral"
                     icon="i-heroicons-bars-4-20-solid"
                     size="xl"
                     to="/integration"
@@ -189,7 +191,7 @@ for (const locale of availableLocales.value) {
                 <UButton
                     :label="i18n.t('landing.navbar.contact')"
                     class="my-3 justify-center"
-                    color="gray"
+                    color="neutral"
                     icon="i-heroicons-user"
                     size="xl"
                     to="/contact"

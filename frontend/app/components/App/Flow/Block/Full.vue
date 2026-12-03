@@ -59,7 +59,7 @@ const contextualItems = [
         {
             label: "Delete",
             icon: "i-heroicons-trash",
-            click: async () => {
+            onSelect: async () => {
                 if (props.currentBlock.uuid != null) {
                     emit("flow-remove-block", props.currentBlock.uuid);
                 }
@@ -97,16 +97,16 @@ const contextualItems = [
                         />
                     </UTooltip>
                 </div>
-                <UDropdown
+                <UDropdownMenu
                     :items="contextualItems"
-                    :popper="{ placement: 'bottom-start' }"
+                    :content="{ side: 'bottom', align: 'start' }"
                 >
                     <UButton
                         size="md"
-                        color="white"
+                        color="neutral" variant="outline"
                         trailing-icon="i-heroicons-ellipsis-vertical"
                     />
-                </UDropdown>
+                </UDropdownMenu>
             </div>
         </div>
         <div class="flex flex-col">

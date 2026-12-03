@@ -27,7 +27,7 @@ async function signOut() {
     isLoading.value = true;
     await auth.signOut();
     toast.add({
-        color: "green",
+        color: "success",
         icon: "i-heroicons-check",
         title: "Success",
         description: "You are now logged out",
@@ -61,7 +61,7 @@ const { isMobile } = useDevice();
             </div>
             <UButton
                 icon="i-heroicons-arrow-left-on-rectangle"
-                color="red"
+                color="error"
                 variant="solid"
                 @click="signOut"
                 :loading="isLoading"

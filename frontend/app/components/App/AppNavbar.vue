@@ -17,7 +17,8 @@ const i18n = useI18n();
 const localesItems: any = [];
 const { $event } = useNuxtApp();
 const colorMode = useColorMode();
-const { metaSymbol } = useShortcuts();
+const { getKbdKey } = useKbd();
+const metaSymbol = computed(() => getKbdKey("meta"));
 const { user, signOut } = useAuth();
 const sendEvent = (event: string) => $event(event);
 const availableLocales = computed(() => i18n.availableLocales);
@@ -36,7 +37,7 @@ for (const locale of availableLocales.value) {
         {
             label: i18n.t(`locales.${locale}`),
             icon: "i-heroicons-globe-alt",
-            click: () => (i18n.locale.value = locale),
+            onSelect: () => (i18n.locale.value = locale),
         },
     ]);
 }
@@ -81,7 +82,7 @@ const items = computed(() => [
             label: "Sign out",
             icon: "i-heroicons-arrow-left-on-rectangle",
             // revoke the session on the server, not only leave the app
-            click: async () => {
+            onSelect: async () => {
                 await signOut();
                 await navigateTo("/auth/sign-in");
             },
@@ -110,10 +111,10 @@ function getUserAlt() {
 
 <template>
     <header
-        class="fixed w-full top-0 z-50 border-b border-gray-200 dark:border-gray-800 bg-gray-50/75 dark:bg-base-dark/75 dark:bg-opacity-60 backdrop-blur"
+        class="fixed w-full top-0 z-50 border-b border-gray-200 dark:border-gray-800 bg-gray-50/75 dark:bg-base-dark/75 backdrop-blur-sm"
     >
         <div
-            class="flex items-center justify-between gap-3 h-[--header-height] px-6"
+            class="flex items-center justify-between gap-3 h-(--header-height) px-6"
         >
             <div class="flex items-center justify-start gap-4">
                 <NuxtLink to="/app" aria-label="Go back to home page">
@@ -138,7 +139,7 @@ function getUserAlt() {
                 <UButton
                     icon="i-heroicons-command-line"
                     @click="sendEvent('app:commandPalette')"
-                    color="gray"
+                    color="neutral"
                     variant="ghost"
                     aria-label="Open palette shortcut ({{ metaSymbol }} + K)"
                 >
@@ -153,34 +154,38 @@ function getUserAlt() {
                                 ? 'i-heroicons-moon-20-solid'
                                 : 'i-heroicons-sun-20-solid'
                         "
-                        color="gray"
+                        color="neutral"
                         variant="ghost"
                         aria-label="Theme"
                         @click="isDark = !isDark"
                     />
-                    <UDropdown
+                    <UDropdownMenu
                         class="ml-2.5"
                         :items="localesItems"
-                        :ui="{ item: { disabled: 'cursor-text select-text' } }"
-                        :popper="{ placement: 'bottom-start' }"
+                        :ui="{
+                            item: 'data-disabled:cursor-text data-disabled:select-text',
+                        }"
+                        :content="{ side: 'bottom', align: 'start' }"
                     >
                         <UButton
                             icon="i-heroicons-language"
-                            color="gray"
+                            color="neutral"
                             variant="ghost"
                             aria-label="Language"
                         />
-                    </UDropdown>
-                    <UDropdown
+                    </UDropdownMenu>
+                    <UDropdownMenu
                         class="ml-2.5"
                         :items="items"
-                        :ui="{ item: { disabled: 'cursor-text select-text' } }"
-                        :popper="{ placement: 'bottom-start' }"
+                        :ui="{
+                            item: 'data-disabled:cursor-text data-disabled:select-text',
+                        }"
+                        :content="{ side: 'bottom', align: 'start' }"
                     >
                         <UAvatar
                             :src="getUserImage()"
                             :alt="getUserAlt()"
-                            class="flex-shrink-0 h-8 w-8 bg-base-dark dark:bg-base-light"
+                            class="shrink-0 h-8 w-8 bg-base-dark dark:bg-base-light"
                         />
                         <template #account="{ item }">
                             <div class="text-left w-full">
@@ -196,10 +201,10 @@ function getUserAlt() {
                             <span class="truncate">{{ item.label }}</span>
                             <UIcon
                                 :name="item.icon"
-                                class="flex-shrink-0 h-4 w-4 text-gray-400 dark:text-gray-500 ms-auto"
+                                class="shrink-0 h-4 w-4 text-gray-400 dark:text-gray-500 ms-auto"
                             />
                         </template>
-                    </UDropdown>
+                    </UDropdownMenu>
                 </ClientOnly>
             </div>
         </div>
