@@ -63,6 +63,13 @@ jobs:
             - name: Unit tests
               run: pnpm test
 
+            - name: API client up to date
+              # openapi.json and the client types are generated from the
+              # gateway schemas: run "pnpm api:generate" after changing them
+              run: |
+                  pnpm api:generate
+                  git diff --exit-code -- api-client
+
             - name: HTTP tests (gateway, auth)
               run: pnpm test:e2e
 

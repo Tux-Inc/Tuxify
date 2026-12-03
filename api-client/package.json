@@ -1,0 +1,28 @@
+{
+    "name": "@tuxify/api-client",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "description": "Typed client of the Tuxify gateway API, generated from its OpenAPI document",
+    "license": "MIT",
+    "main": "dist/index.js",
+    "types": "dist/index.d.ts",
+    "files": [
+        "dist",
+        "openapi.json"
+    ],
+    "scripts": {
+        "generate": "openapi-typescript openapi.json -o src/schema.d.ts && prettier --write src/schema.d.ts",
+        "build": "tsc -p tsconfig.json",
+        "prepare": "tsc -p tsconfig.json",
+        "test": "tsc -p tsconfig.test.json && node --test --test-reporter=spec \"dist-test/**/*.test.js\""
+    },
+    "dependencies": {
+        "openapi-fetch": "catalog:"
+    },
+    "devDependencies": {
+        "@types/node": "catalog:",
+        "openapi-typescript": "catalog:",
+        "typescript": "catalog:"
+    }
+}

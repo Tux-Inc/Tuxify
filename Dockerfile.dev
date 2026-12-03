@@ -16,6 +16,7 @@ WORKDIR /repo
 
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json tsconfig.base.json ./
 COPY common/package.json common/
+COPY api-client/package.json api-client/
 COPY frontend/package.json frontend/
 COPY backend/auth/package.json backend/auth/
 COPY backend/gateway/package.json backend/gateway/
