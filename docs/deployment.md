@@ -152,6 +152,34 @@ The databases are created on first start: Postgres with the `tuxify` and
 `providers` databases and users, MongoDB with the flows user; auth and
 providers apply their migrations when they start.
 
+## Mobile beta (Google Play, TestFlight)
+
+`.github/workflows/mobile.yaml` builds the signed apps and uploads them to the
+test tracks, on a `v*` tag (`git tag v1.2.0 && git push origin v1.2.0`, the
+version shown in the stores) or by hand (Actions → Mobile beta). The build
+number is the run number of the workflow. Each job checks its secrets first
+and stops with a notice when they are missing.
+
+Secrets of the GitHub environment **`stores`**:
+
+| Secret | Store | How to get it |
+| --- | --- | --- |
+| `ANDROID_UPLOAD_KEYSTORE_BASE64` | Play | `base64 -i upload.jks` of the **upload** key (`keytool -genkeypair -v -keystore upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`) |
+| `ANDROID_UPLOAD_KEYSTORE_PASSWORD`, `ANDROID_UPLOAD_KEY_ALIAS`, `ANDROID_UPLOAD_KEY_PASSWORD` | Play | chosen with `keytool` |
+| `PLAY_SERVICE_ACCOUNT_JSON` | Play | Google Cloud service account (JSON key), invited in the Play Console with the release permission |
+| `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` | App Store | App Store Connect → Users and Access → Integrations: API key with the **Admin** role (Xcode cloud signing creates the distribution certificate), content of the `.p8` |
+
+Variables: `APP_ID` (default `com.tuxinc.tuxify`), `APPLE_TEAM_ID`,
+`PLAY_TRACK` (default `internal`), `PLAY_RELEASE_STATUS` (default `draft`:
+roll out from the Play Console), `TESTFLIGHT_GROUPS` (external tester groups,
+comma separated; empty: internal testers only). The lanes are in
+`frontend/fastlane/Fastfile` (fastlane 2.242).
+
+First upload: Google Play only accepts uploads through its API once the app
+exists in the Play Console with one bundle uploaded by hand (the AAB is kept
+as an artifact of the run); App Store Connect needs the app created with its
+bundle id.
+
 ## Operations
 
 ```bash

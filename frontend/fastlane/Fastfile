@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2023 Tux Inc.
+#
+# Restricted beta on both stores (see .github/workflows/mobile.yaml):
+#   fastlane android beta aab:<path>   -> Google Play, internal track
+#   fastlane ios beta                  -> TestFlight
+# Every value comes from the environment (GitHub Secrets and Variables).
+
+default_platform(:android)
+
+platform :android do
+  desc "Upload a signed AAB to a Google Play test track (internal by default)"
+  lane :beta do |options|
+    upload_to_play_store(
+      package_name: ENV.fetch("APP_ID"),
+      json_key_data: ENV.fetch("PLAY_SERVICE_ACCOUNT_JSON"),
+      aab: options.fetch(:aab),
+      track: ENV.fetch("PLAY_TRACK", "internal"),
+      # draft: the release waits in the Play Console until someone rolls it out
+      release_status: ENV.fetch("PLAY_RELEASE_STATUS", "draft"),
+      skip_upload_metadata: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+end
+
+platform :ios do
+  desc "Build, sign (Xcode automatic signing) and upload to TestFlight"
+  lane :beta do |options|
+    key_path = File.expand_path("AuthKey.p8", Dir.pwd)
+    File.write(key_path, ENV.fetch("ASC_KEY_P8"))
+    api_key = app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_filepath: key_path
+    )
+    app_id = ENV.fetch("APP_ID")
+    build_app(
+      project: "ios/App/App.xcodeproj",
+      scheme: "App",
+      configuration: "Release",
+      export_method: "app-store",
+      output_directory: "build/ios",
+      # signing managed by Xcode with the App Store Connect key (cloud signing)
+      xcargs: [
+        "-allowProvisioningUpdates",
+        "-authenticationKeyPath #{key_path}",
+        "-authenticationKeyID #{ENV.fetch('ASC_KEY_ID')}",
+        "-authenticationKeyIssuerID #{ENV.fetch('ASC_ISSUER_ID')}",
+        "DEVELOPMENT_TEAM=#{ENV.fetch('APPLE_TEAM_ID')}",
+        "PRODUCT_BUNDLE_IDENTIFIER=#{app_id}",
+        "MARKETING_VERSION=#{options.fetch(:version)}",
+        "CURRENT_PROJECT_VERSION=#{options.fetch(:build)}"
+      ].join(" "),
+      export_options: { signingStyle: "automatic", teamID: ENV.fetch("APPLE_TEAM_ID") }
+    )
+    groups = ENV.fetch("TESTFLIGHT_GROUPS", "").split(",").map(&:strip).reject(&:empty?)
+    upload_to_testflight(
+      api_key: api_key,
+      app_identifier: app_id,
+      # internal testers get the build as soon as Apple has processed it;
+      # external groups (if any) need the Beta App Review of each version
+      skip_waiting_for_build_processing: groups.empty?,
+      distribute_external: !groups.empty?,
+      groups: groups.empty? ? nil : groups
+    )
+  ensure
+    File.delete(key_path) if key_path && File.exist?(key_path)
+  end
+end
