@@ -17,6 +17,8 @@ import {
     jetstreamManager,
 } from "@nats-io/jetstream";
 import { nanos } from "@nats-io/transport-node";
+import { type Span, SpanKind, SpanStatusCode, trace } from "@opentelemetry/api";
+import { flowMetrics } from "./flow-metrics.js";
 import {
     FLOW_DEAD_SUBJECT,
     FLOW_EVENTS_STREAM,
@@ -28,6 +30,8 @@ import {
     closeJetStreamConnection,
     correlationHeaders,
     ensureFlowStreams,
+    extractTraceContext,
+    tracer,
     jetStreamConnection,
     requestIdFrom,
     runWithRequestId,
@@ -184,46 +188,100 @@ export class FlowRunsService
 
     /** A trigger: starts one run per flow of the user that begins with it. */
     async handleTrigger(msg: JsMsg): Promise<void> {
-        try {
-            const trigger = msg.json<FlowTrigger>();
-            if (
-                !Number.isInteger(trigger?.userId) ||
-                typeof trigger?.actionName !== "string"
-            ) {
-                throw new PermanentStepError("Malformed trigger");
+        return this.traced(msg, "flow trigger", async (span) => {
+            try {
+                const trigger = msg.json<FlowTrigger>();
+                if (
+                    !Number.isInteger(trigger?.userId) ||
+                    typeof trigger?.actionName !== "string"
+                ) {
+                    throw new PermanentStepError("Malformed trigger");
+                }
+                span.setAttribute("tuxify.flow.action", trigger.actionName);
+                flowMetrics.trigger(trigger.actionName);
+                const flows = await this.flowsService.findFlowsForUserAction(
+                    trigger.userId,
+                    trigger.actionName,
+                );
+                this.logger.log(
+                    `Trigger ${trigger.actionName} of user ${trigger.userId}: ${flows.length} flow(s)`,
+                );
+                const runs = startRuns(
+                    flows,
+                    trigger,
+                    `t${msg.info.streamSequence}`,
+                );
+                for (const run of runs) await this.publishStep(run);
+                msg.ack();
+            } catch (error) {
+                await this.fail(msg, "trigger", error);
             }
-            const flows = await this.flowsService.findFlowsForUserAction(
-                trigger.userId,
-                trigger.actionName,
-            );
-            this.logger.log(
-                `Trigger ${trigger.actionName} of user ${trigger.userId}: ${flows.length} flow(s)`,
-            );
-            const runs = startRuns(
-                flows,
-                trigger,
-                `t${msg.info.streamSequence}`,
-            );
-            for (const run of runs) await this.publishStep(run);
-            msg.ack();
-        } catch (error) {
-            await this.fail(msg, "trigger", error);
-        }
+        });
     }
 
     /** A step of a run: runs it, then publishes the next one. */
     async handleStep(msg: JsMsg): Promise<void> {
-        try {
-            const run = msg.json<FlowRunMessage>();
-            if (!run?.runId || !Array.isArray(run.steps)) {
-                throw new PermanentStepError("Malformed step message");
+        return this.traced(msg, "flow step", async (span) => {
+            try {
+                const run = msg.json<FlowRunMessage>();
+                if (!run?.runId || !Array.isArray(run.steps)) {
+                    throw new PermanentStepError("Malformed step message");
+                }
+                const stepName = run.steps[run.index]?.name;
+                span.setAttributes({
+                    "tuxify.flow.id": run.flowId,
+                    "tuxify.run.id": run.runId,
+                    "tuxify.step.index": run.index,
+                    ...(stepName ? { "tuxify.step.name": stepName } : {}),
+                });
+                if (stepName) span.updateName(`flow step ${stepName}`);
+                const started = performance.now();
+                const next = await this.runner.runStep(run);
+                if (stepName) {
+                    flowMetrics.step(
+                        stepName,
+                        "ok",
+                        performance.now() - started,
+                    );
+                }
+                if (next) await this.publishStep(next);
+                else flowMetrics.run("done");
+                msg.ack();
+            } catch (error) {
+                await this.fail(msg, "step", error);
             }
-            const next = await this.runner.runStep(run);
-            if (next) await this.publishStep(next);
-            msg.ack();
-        } catch (error) {
-            await this.fail(msg, "step", error);
-        }
+        });
+    }
+
+    /**
+     * Runs the handling of a message in a span that continues the trace of
+     * the message (headers), e.g. the request that triggered the flow.
+     */
+    private traced(
+        msg: JsMsg,
+        name: string,
+        handle: (span: Span) => Promise<void>,
+    ): Promise<void> {
+        return tracer().startActiveSpan(
+            name,
+            {
+                kind: SpanKind.CONSUMER,
+                attributes: {
+                    "messaging.system": "nats",
+                    ...(msg.subject
+                        ? { "messaging.destination.name": msg.subject }
+                        : {}),
+                },
+            },
+            extractTraceContext(msg.headers),
+            async (span) => {
+                try {
+                    await handle(span);
+                } finally {
+                    span.end();
+                }
+            },
+        );
     }
 
     /** The id deduplicates a step published again after a redelivery. */
@@ -242,18 +300,28 @@ export class FlowRunsService
     ): Promise<void> {
         const reason = describeError(error);
         const deliveries = msg.info.deliveryCount;
+        const span = trace.getActiveSpan();
+        span?.recordException(error as Error);
+        span?.setStatus({ code: SpanStatusCode.ERROR, message: reason });
+        const failedStep =
+            kind === "step" ? stepNameOf(safeJson(msg)) : undefined;
         const delay =
             error instanceof PermanentStepError ? null : retryDelay(deliveries);
         if (delay !== null) {
             this.logger.warn(
                 `${kind} failed (attempt ${deliveries}/${MAX_DELIVERIES}): ${reason}; retrying in ${delay / 1000} s`,
             );
+            if (kind === "step") flowMetrics.step(failedStep, "retry");
             msg.nak(delay);
             return;
         }
         this.logger.error(
             `${kind} abandoned after ${deliveries} attempt(s): ${reason}`,
         );
+        if (kind === "step") {
+            flowMetrics.step(failedStep, "dead");
+            flowMetrics.run("dead");
+        }
         const deadLetter: DeadLetter = {
             kind,
             reason,
@@ -294,6 +362,11 @@ export function describeError(error: unknown): string {
         }
     }
     return String(error);
+}
+
+function stepNameOf(message: unknown): string | undefined {
+    const run = message as Partial<FlowRunMessage> | undefined;
+    return run?.steps?.[run.index ?? -1]?.name;
 }
 
 function safeJson(msg: JsMsg): unknown {
