@@ -49,4 +49,8 @@ export const validationSchema = Joi.object({
     GH_CLIENT_ID: Joi.string().optional(),
     GH_CLIENT_SECRET: Joi.string().optional(),
     OAUTH_APP_REDIRECT: Joi.string().uri().optional(),
+    APPLE_CLIENT_ID: Joi.string().optional(),
+    APPLE_TEAM_ID: Joi.string().optional(),
+    APPLE_KEY_ID: Joi.string().optional(),
+    APPLE_PRIVATE_KEY: Joi.string().optional(),
 });

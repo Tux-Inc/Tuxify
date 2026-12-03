@@ -105,6 +105,7 @@ required reviewers.
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | auth, google | for Google | Google Cloud console |
 | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` | auth, microsoft | for Microsoft | Microsoft Entra |
 | `GH_CLIENT_ID`, `GH_CLIENT_SECRET` | auth, github | for GitHub | GitHub OAuth app |
+| `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` | auth | for Sign in with Apple (required on the App Store) | Apple Developer: Services ID, Team ID, Sign in with Apple key (`.p8`, in one line with `\n`) |
 | `GMAIL_PUSH_TOKEN` | gateway | for the Gmail trigger | `openssl rand -hex 32` |
 | `MICROSOFT_WEBHOOK_SECRET` | gateway, microsoft | for the Microsoft triggers | `openssl rand -hex 32` |
 | `NESTSV_MAILER_SMTP_PASSWORD` | mailer | for the account emails | SMTP provider |

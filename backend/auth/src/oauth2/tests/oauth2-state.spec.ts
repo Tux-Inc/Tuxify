@@ -12,7 +12,7 @@ import {
     FastifyAdapter,
     NestFastifyApplication,
 } from "@nestjs/platform-fastify";
-import { Oauth2Controller } from "../oauth2.controller.js";
+import { APPLE_SIGN_IN, Oauth2Controller } from "../oauth2.controller.js";
 import { Oauth2Service } from "../oauth2.service.js";
 import { createHash } from "node:crypto";
 import { APP_EXCHANGE_STORE, MemoryAppExchangeStore } from "../app-exchange.js";
@@ -30,6 +30,16 @@ const stateCookieOf = (res: {
 describe("OAuth login state", () => {
     let app: NestFastifyApplication;
     const exchanges = new MemoryAppExchangeStore();
+    const appleIdentify = vi.fn(async (_body: Record<string, unknown>) => ({
+        email: "jane@privaterelay.appleid.com",
+        name: "Jane",
+        tokens: { accessToken: "a", refreshToken: "r" },
+    }));
+    const apple = {
+        authorizationUrl: (state: string) =>
+            `https://appleid.apple.com/auth/authorize?state=${encodeURIComponent(state)}`,
+        identify: appleIdentify,
+    };
     const getUserData = vi.fn(async () => ({
         name: "Jane",
         email: "jane@example.com",
@@ -48,6 +58,12 @@ describe("OAuth login state", () => {
         testing: true,
         "oauth2.google": { id: "id", secret: "secret" },
         "oauth2.github": { id: "id", secret: "secret" },
+        "oauth2.apple": {
+            clientId: "c",
+            teamId: "t",
+            keyId: "k",
+            privateKey: "p",
+        },
     };
 
     beforeAll(async () => {
@@ -61,6 +77,7 @@ describe("OAuth login state", () => {
             providers: [
                 { provide: Oauth2Service, useValue: oauth2Service },
                 { provide: APP_EXCHANGE_STORE, useValue: exchanges },
+                { provide: APPLE_SIGN_IN, useValue: apple },
                 {
                     provide: ConfigService,
                     useValue: { get: (key: string) => config[key] ?? null },
@@ -264,6 +281,82 @@ describe("OAuth login state", () => {
             const { state, cookie } = await start();
             const res = await callback(state, cookie);
             expect(res.headers.location).toBe("http://localhost:8080/oauth");
+        });
+    });
+
+    describe("Sign in with Apple (form_post callback)", () => {
+        /** Apple posts the code as a form, with the state. */
+        const applePost = (fields: Record<string, string>, cookie?: string) =>
+            app.inject({
+                method: "POST",
+                url: "/api/auth/ext/apple/callback",
+                headers: {
+                    "content-type": "application/x-www-form-urlencoded",
+                    ...(cookie ? { cookie } : {}),
+                },
+                payload: new URLSearchParams(fields).toString(),
+            });
+
+        beforeEach(() => appleIdentify.mockClear());
+
+        it("redirects to Apple and accepts its posted callback", async () => {
+            const { state, cookie, setCookie } = await start("apple");
+            expect(setCookie).toMatch(/Path=\/api\/auth\/ext\/apple\/callback/);
+            const res = await applePost(
+                {
+                    code: "apple-code",
+                    state,
+                    user: '{"name":{"firstName":"Jane"}}',
+                },
+                cookie,
+            );
+            expect(res.statusCode).toBe(302);
+            expect(res.headers.location).toBe("http://localhost:8080/oauth");
+            expect(appleIdentify).toHaveBeenCalledWith(
+                expect.objectContaining({ code: "apple-code", state }),
+            );
+            expect(oauth2Service.login).toHaveBeenLastCalledWith(
+                "apple",
+                "jane@privaterelay.appleid.com",
+                "Jane",
+                { accessToken: "a", refreshToken: "r" },
+            );
+        });
+
+        it("refuses a posted callback whose state does not match", async () => {
+            const { cookie } = await start("apple");
+            const res = await applePost({ code: "c", state: "forged" }, cookie);
+            expect(res.statusCode).toBe(401);
+            expect(appleIdentify).not.toHaveBeenCalled();
+        });
+
+        it("answers 401 when Apple refuses the code", async () => {
+            const { state, cookie } = await start("apple");
+            appleIdentify.mockRejectedValueOnce(new Error("invalid_grant"));
+            expect(
+                (await applePost({ code: "c", state }, cookie)).statusCode,
+            ).toBe(401);
+        });
+
+        it("works from the mobile app too (one-time code)", async () => {
+            const verifier = "x".repeat(43);
+            const challenge = createHash("sha256")
+                .update(verifier)
+                .digest("base64url");
+            const res = await app.inject({
+                method: "GET",
+                url: `/api/auth/ext/apple?client=app&code_challenge=${challenge}`,
+            });
+            const state = new URL(
+                res.headers.location as string,
+            ).searchParams.get("state");
+            const cookie = ([res.headers["set-cookie"]].flat() as string[])
+                .map((c) => c.split(";")[0])
+                .join("; ");
+            const cb = await applePost({ code: "c", state }, cookie);
+            expect(new URL(cb.headers.location as string).pathname).toBe(
+                "/oauth/app",
+            );
         });
     });
 });

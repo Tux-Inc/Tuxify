@@ -24,6 +24,8 @@ import {
     MemoryAppExchangeStore,
     NatsKvAppExchangeStore,
 } from "./app-exchange.js";
+import { AppleSignIn, type AppleConfig } from "./apple.js";
+import { APPLE_SIGN_IN } from "./oauth2.controller.js";
 
 /** NATS KV bucket of the one-time codes of the mobile app logins. */
 export const APP_EXCHANGE_BUCKET = "auth-oauth-exchange";
@@ -49,6 +51,20 @@ export const APP_EXCHANGE_BUCKET = "auth-oauth-exchange";
     controllers: [Oauth2Controller],
     providers: [
         Oauth2Service,
+        {
+            // null unless the four APPLE_* variables are set
+            provide: APPLE_SIGN_IN,
+            inject: [ConfigService],
+            useFactory: (config: ConfigService) => {
+                const apple = config.get<AppleConfig | null>("oauth2.apple");
+                return apple
+                    ? new AppleSignIn(
+                          apple,
+                          `${config.get<string>("url")}/api/auth/ext/apple/callback`,
+                      )
+                    : null;
+            },
+        },
         {
             // shared by the replicas in NATS KV; in memory for the unit tests
             provide: APP_EXCHANGE_STORE,

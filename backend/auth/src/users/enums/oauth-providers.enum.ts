@@ -18,4 +18,5 @@ export enum OAuthProvidersEnum {
     GOOGLE = "google",
     FACEBOOK = "facebook",
     GITHUB = "github",
+    APPLE = "apple",
 }
