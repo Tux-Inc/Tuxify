@@ -182,7 +182,7 @@ pull request builds both apps (CI jobs *Android* and *iOS*).
 The restricted beta goes through `.github/workflows/mobile.yaml`: on a `v*`
 tag or by hand, it builds the signed apps and uploads them to the Google Play
 internal track and to TestFlight with fastlane (`fastlane/Fastfile`). Secrets
-and variables: `docs/deployment.md`, "Mobile beta".
+and variables: `docs/en/Deployment.md`, "Mobile beta".
 
 ## License
 

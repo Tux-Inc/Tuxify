@@ -5,7 +5,7 @@ name: Deploy to Kubernetes
 
 # Runs after a successful image build on main.
 # One-time setup (namespace, deploy account, TLS, GitHub Secrets and
-# Variables): see docs/deployment.md.
+# Variables): see docs/en/Deployment.md.
 on:
     workflow_run:
         workflows: ["Build and push the images"]
@@ -61,7 +61,7 @@ jobs:
                   missing=0
                   for secret in "$APP-tls-com" "$APP-tls-fr"; do
                     if ! kubectl -n "$NAMESPACE" get secret "$secret" > /dev/null 2>&1; then
-                      echo "::error::Secret $secret is missing in $NAMESPACE (docs/deployment.md)"
+                      echo "::error::Secret $secret is missing in $NAMESPACE (docs/en/Deployment.md)"
                       missing=1
                     fi
                   done

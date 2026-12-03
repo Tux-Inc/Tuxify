@@ -1,3 +1,5 @@
+[Français](../fr/Deploiement.md) · **English**
+
 # Deployment
 
 Tuxify runs on a k3s cluster (Traefik) behind Cloudflare. Every push to
@@ -142,7 +144,8 @@ Microsoft Graph subscriptions are created by the service with
 
 ## First deployment
 
-Merge into `main` (or re-run the last "Build and push the images"). Then:
+Merge into `main` (or re-run the last "Build and push the images"), as
+described in [Release process](Release-process.md). Then:
 
 ```bash
 kubectl -n tuxify-prod get pods                 # 13 pods Running 1/1
