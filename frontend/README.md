@@ -8,10 +8,10 @@ build their flows.
 
 ## Stack
 
-- [Nuxt 3](https://nuxt.com) with Vue 3 and TypeScript, pre-rendered as a
+- [Nuxt 4](https://nuxt.com) with Vue 3 and TypeScript, pre-rendered as a
   static site (`nuxt generate`)
 - [Nuxt UI 2](https://ui.nuxt.com) and Tailwind CSS 3, light and dark themes
-- vue-i18n: English and French (`locales/`)
+- vue-i18n: English and French (`app/locales/`)
 - [Capacitor](https://capacitorjs.com) for the Android and iOS application
 
 ## Screenshots
@@ -71,27 +71,32 @@ service.
 
 ## Sessions
 
-The access token only lives in memory (`composables/useAuth.ts`). The refresh
+The access token only lives in memory (`app/composables/useAuth.ts`). The refresh
 token is an httpOnly cookie set by the auth service, so a reload restores the
 session through `/api/auth/refresh-access`
-(`middleware/auth.global.ts`), which also protects `/app` and sends signed-in
+(`app/middleware/auth.global.ts`), which also protects `/app` and sends signed-in
 users away from `/auth`. API calls go through `useApiRequest`, which adds the
 access token; when the gateway refuses it (401/403), the token is refreshed
 once and the call retried, otherwise the user goes back to the sign-in page.
 
 ## Project structure
 
+The application code is in `app/` (Nuxt 4 layout); configuration, static
+files and the native projects stay at the root.
+
 | Folder | Content |
 | --- | --- |
-| `pages/` | Routes: public pages, `auth/` (sign in, sign up, password reset, email confirmation), `app/` (home, flows, services, settings), `oauth/` (return from the OAuth providers) |
-| `components/` | Site components; `App/` for the app (navigation, flow blocks and editor) |
-| `layouts/` | `default`, `navigation` (public site), `app-navigation` (app, with the command palette, ⌘ K) |
-| `composables/` | `useAuth` (session), `useApiRequest` (gateway calls) |
-| `middleware/` | Session and route protection, mobile entry point |
-| `plugins/` | i18n, event bus |
-| `locales/` | English and French translations |
-| `types/` | TypeScript interfaces of the flows, blocks and components |
+| `app/pages/` | Routes: public pages, `auth/` (sign in, sign up, password reset, email confirmation), `app/` (home, flows, services, settings), `oauth/` (return from the OAuth providers) |
+| `app/components/` | Site components; `App/` for the app (navigation, flow blocks and editor) |
+| `app/layouts/` | `default`, `navigation` (public site), `app-navigation` (app, with the command palette, ⌘ K) |
+| `app/composables/` | `useAuth` (session), `useApiRequest` (gateway calls) |
+| `app/middleware/` | Session and route protection, mobile entry point |
+| `app/plugins/` | i18n, event bus |
+| `app/locales/` | English and French translations |
+| `app/types/` | TypeScript interfaces of the flows, blocks and components |
+| `app/assets/css/` | Global styles (Tailwind) |
 | `public/` | Static files (landing page images, favicon) |
+| `assets/` | Sources of the mobile icons and splash screens (`pnpm mobile:assets`) |
 
 ## Production
 

@@ -11,6 +11,7 @@ Copyright (c) 2023 Tux Inc.
 import { existsSync, readFileSync } from "node:fs";
 
 export default defineNuxtConfig({
+    compatibilityDate: "2026-12-03",
     ssr: true,
     // routeRules: {
     //     "/_nuxt/**": {
