@@ -11,10 +11,10 @@ Cloudflare (proxy, TLS)
    │  https://tuxify.tux-inc.com
    ▼
 Traefik (k3s) ── tuxify.tux-inc.fr, www.* ──► 301 vers tuxify.tux-inc.com
-   ├─ /api/auth/*  ─► auth        (Fastify)          ─┐
-   ├─ /api/*       ─► gateway     (préfixe retiré)   ─┤ NATS (jeton)
-   └─ /*           ─► web         (site statique, nginx)
-                                                      │
+   ├─ /api/auth/*, /api/users/*  ─► auth     (Fastify)          ─┐
+   ├─ /api/*                     ─► gateway  (préfixe retiré)   ─┤ NATS (jeton)
+   └─ /*                         ─► web      (site statique, nginx)
+                                                                 │
    providers · flows · mailer · google · github · microsoft
    Postgres (tuxify + providers) · MongoDB (flows) · NATS JetStream (KV de l'auth, exécutions des flows)
 ```
@@ -166,7 +166,7 @@ l'auth et providers appliquent leurs migrations au démarrage.
 ## Bêta mobile (Google Play, TestFlight)
 
 `.github/workflows/mobile.yaml` construit les applications signées et les
-envoie sur les pistes de test, sur un tag `v*`
+envoie sur les pistes de test, sur un tag `vX.Y.Z`
 (`git tag v1.2.0 && git push origin v1.2.0`, la version affichée dans les
 stores) ou à la main (Actions → Mobile beta). Le numéro de build est le
 numéro du run du workflow. Chaque job vérifie d'abord ses secrets et s'arrête

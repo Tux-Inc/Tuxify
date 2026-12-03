@@ -81,7 +81,7 @@ adb shell pm get-app-links com.tuxinc.tuxify   # expect "verified"
 
 ## Restricted beta (Google Play, TestFlight)
 
-`.github/workflows/mobile.yaml`, on a `v*` tag or by hand: it builds the
+`.github/workflows/mobile.yaml`, on a `vX.Y.Z` tag or by hand: it builds the
 signed apps and uploads them to the Google Play internal track and to
 TestFlight with fastlane (`frontend/fastlane/Fastfile`). The build number is
 the run number. Secrets and the first upload are described in

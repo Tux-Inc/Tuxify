@@ -10,10 +10,10 @@ Cloudflare (proxy, TLS)
    │  https://tuxify.tux-inc.com
    ▼
 Traefik (k3s) ── tuxify.tux-inc.fr, www.* ──► 301 to tuxify.tux-inc.com
-   ├─ /api/auth/*  ─► auth        (Fastify)        ─┐
-   ├─ /api/*       ─► gateway     (prefix removed) ─┤ NATS (token)
-   └─ /*           ─► web         (static site, nginx)
-                                                    │
+   ├─ /api/auth/*, /api/users/*  ─► auth     (Fastify)        ─┐
+   ├─ /api/*                     ─► gateway  (prefix removed) ─┤ NATS (token)
+   └─ /*                         ─► web      (static site, nginx)
+                                                               │
    providers · flows · mailer · google · github · microsoft
    Postgres (tuxify + providers) · MongoDB (flows) · NATS JetStream (auth KV, flow runs)
 ```
@@ -160,7 +160,7 @@ providers apply their migrations when they start.
 ## Mobile beta (Google Play, TestFlight)
 
 `.github/workflows/mobile.yaml` builds the signed apps and uploads them to the
-test tracks, on a `v*` tag (`git tag v1.2.0 && git push origin v1.2.0`, the
+test tracks, on a `vX.Y.Z` tag (`git tag v1.2.0 && git push origin v1.2.0`, the
 version shown in the stores) or by hand (Actions → Mobile beta). The build
 number is the run number of the workflow. Each job checks its secrets first
 and stops with a notice when they are missing.

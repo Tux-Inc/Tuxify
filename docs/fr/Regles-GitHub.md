@@ -67,7 +67,7 @@ Git pour construire et déployer le logiciel à chaque commit sur `main`.
 
 **Dans Tuxify**, c'est devenu réel : chaque push sur `main` construit les
 images et les déploie (`.github/workflows/build.yaml`, puis `deploy.yaml`), et
-un tag `v*` envoie les applications mobiles sur les pistes de test. Voir
+un tag `vX.Y.Z` envoie les applications mobiles sur les pistes de test. Voir
 [Processus de release](Processus-de-release.md).
 
 #### Branches de support

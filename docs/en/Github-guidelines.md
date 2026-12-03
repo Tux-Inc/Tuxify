@@ -68,7 +68,7 @@ theoretically use a Git hook to build and roll out the software every time
 there was a commit on `main`.
 
 **In Tuxify**, this is now real: every push to `main` builds the images and
-deploys them (`.github/workflows/build.yaml`, then `deploy.yaml`), and a `v*`
+deploys them (`.github/workflows/build.yaml`, then `deploy.yaml`), and a `vX.Y.Z`
 tag uploads the mobile apps to the test tracks. See
 [Release process](Release-process.md).
 
