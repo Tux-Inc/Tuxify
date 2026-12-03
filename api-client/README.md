@@ -38,7 +38,7 @@ if (error) console.log(error.message); // 400: one message per problem
 ```
 
 The frontend does not use it yet: its hand-written types
-(`frontend/types/I*.ts`) are meant to be replaced by the ones exported here
+(`frontend/app/types/I*.ts`) are meant to be replaced by the ones exported here
 (`Flow`, `FlowBody`, `FlowStep`, `ProviderCatalogEntry`...).
 
 Sign-in and accounts belong to the auth service (`/api/auth`), not covered by
