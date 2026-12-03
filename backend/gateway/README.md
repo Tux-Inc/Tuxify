@@ -2,6 +2,8 @@
 
 Public HTTP API used by the frontend. It checks the access token and forwards each request to the right service over NATS. `GET /health` reports the state of every service.
 
+Requests are validated with the Zod schemas of `@tuxify/common` (`ZodValidationPipe`); the same schemas generate the OpenAPI document, served on `GET /openapi.json` and written to [`api-client/openapi.json`](../../api-client) by `pnpm api:generate`.
+
 Storage: none (NATS only).
 
 ## Development

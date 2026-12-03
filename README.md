@@ -9,7 +9,9 @@ GitHub issue...) with the data of the previous steps.
 - `backend/`: NestJS microservices that talk over NATS: `gateway` (public
   API), `auth`, `flows`, `providers`, `mailer` and one service per
   external provider (`external-providers/google`, `github`, `microsoft`)
-- `common/`: types and helpers shared by the services
+- `common/`: types, schemas (Zod) and helpers shared by the services
+- `api-client/`: typed client of the gateway API, generated from its OpenAPI
+  document (`pnpm api:generate`)
 - data: Postgres (auth, providers), MongoDB (flows), NATS JetStream KV (auth: revoked tokens, rate limit)
 
 It started in 2023 as an Epitech project, built in about two months.
@@ -36,6 +38,7 @@ Useful commands from the repository root:
 | `pnpm build` | Build every backend service |
 | `pnpm build:frontend` | Generate the static frontend |
 | `pnpm test` | Run the backend unit tests |
+| `pnpm api:generate` | Regenerate the OpenAPI document and the typed API client |
 | `pnpm lint` | Lint the backend and `common` (one ESLint config at the root) |
 | `pnpm format` | Format the backend and `common` with Prettier |
 | `pnpm --filter @tuxify/auth start:dev` | Run one service in watch mode |

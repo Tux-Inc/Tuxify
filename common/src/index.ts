@@ -7,6 +7,8 @@ export * from "./oauth.js";
 export * from "./providers-registry.js";
 export * from "./providers/define-provider.js";
 export * from "./providers/catalog.js";
+export * from "./schemas/api.js";
+export * from "./schemas/step-inputs.js";
 export * from "./providers/google.js";
 export * from "./providers/github.js";
 export * from "./providers/microsoft.js";

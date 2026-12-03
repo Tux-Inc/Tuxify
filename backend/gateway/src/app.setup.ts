@@ -2,7 +2,6 @@
 // Copyright (c) 2023 Tux Inc.
 
 import helmet from "helmet";
-import { ValidationPipe } from "@nestjs/common";
 import { NestExpressApplication } from "@nestjs/platform-express";
 import { requestIdMiddleware, trustProxySetting } from "@tuxify/common";
 
@@ -16,13 +15,8 @@ export function configureApp(app: NestExpressApplication): void {
     // correlation id: set before the guards, which already call the services
     app.use(requestIdMiddleware);
     app.use(helmet());
-    app.useGlobalPipes(
-        new ValidationPipe({
-            // Undeclared fields are stripped, so clients cannot set userId, _id...
-            whitelist: true,
-            transform: true,
-        }),
-    );
+    // Bodies and queries are validated by ZodValidationPipe on each route, with
+    // the schemas of @tuxify/common (unknown fields removed).
     app.enableCors({
         // Needed for the provider linking cookie (see providers/link-state).
         credentials: true,

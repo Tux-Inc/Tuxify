@@ -34,6 +34,8 @@ import {
     ActionReactionService,
     AddProvider,
     AddProviderCallback,
+    type CallbackQuery,
+    CallbackQuerySchema,
     isProviderName,
     RemoveProvider,
     isWebhookScope,
@@ -41,7 +43,7 @@ import {
     safeEqual,
 } from "@tuxify/common";
 import { AuthGuard } from "../guards/auth.guard.js";
-import { CallbackQueryDto } from "./dto/callback-query.dto.js";
+import { ZodValidationPipe } from "../zod-validation.pipe.js";
 import {
     callbackPath,
     checkLinkState,
@@ -127,7 +129,8 @@ export class ProvidersController {
     @Get(":provider/callback")
     async addProviderCallback(
         @Param("provider", ProviderPipe) provider: ProviderName,
-        @Query() cbQuery: CallbackQueryDto,
+        @Query(new ZodValidationPipe(CallbackQuerySchema))
+        cbQuery: CallbackQuery,
         @Req() req: any,
         @Res() res: any,
     ): Promise<void> {

@@ -8,13 +8,14 @@
     "node": ">=24.11 <25"
   },
   "scripts": {
-    "build": "pnpm -r --filter @tuxify/common --filter \"./backend/**\" build",
+    "build": "pnpm -r --filter @tuxify/common --filter @tuxify/api-client --filter \"./backend/**\" build",
     "build:frontend": "pnpm --filter @tuxify/frontend generate",
     "lint": "eslint backend common",
-    "test": "pnpm -r --filter @tuxify/common --filter \"./backend/**\" test",
+    "test": "pnpm -r --filter @tuxify/common --filter @tuxify/api-client --filter \"./backend/**\" test",
     "test:e2e": "pnpm --filter @tuxify/gateway --filter @tuxify/auth test:e2e",
     "format": "prettier --write \"{backend,common}/**/*.ts\"",
     "format:check": "prettier --check \"{backend,common}/**/*.ts\"",
+    "api:generate": "pnpm --filter @tuxify/gateway openapi && pnpm --filter @tuxify/api-client generate",
     "typecheck": "pnpm -r --filter \"./backend/**\" typecheck"
   },
   "devDependencies": {

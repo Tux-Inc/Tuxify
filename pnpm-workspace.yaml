@@ -3,6 +3,7 @@ packages:
   - backend/external-providers/*
   - frontend
   - common
+  - api-client
 
 # Only these dependencies may run install scripts (native builds).
 allowBuilds:
@@ -47,12 +48,15 @@ catalog:
   class-transformer: ^0.5.1
   class-validator: ^0.14.2
   reflect-metadata: ^0.2.2
+  openapi-fetch: ^0.17.0
+  openapi-typescript: ^7.13.0
   rxjs: ^7.8.2
   simple-oauth2: ^5.1.0
   supertest: ^7.3.2
   typescript: ~6.0.3
   unplugin-swc: ^2.0.0
   vitest: ^5.1.2
+  zod: ^4.6.7
 
 minimumReleaseAgeExclude:
   - globals@17.15.0

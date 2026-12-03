@@ -11,6 +11,7 @@ import { GITHUB_PROVIDER } from "./providers/github.js";
 import { GOOGLE_PROVIDER } from "./providers/google.js";
 import { MICROSOFT_PROVIDER } from "./providers/microsoft.js";
 import type { ProviderManifest } from "./providers/define-provider.js";
+import type { ActionReaction } from "./action-reaction.js";
 
 /** Manifests of every provider (see providers/): the single source of truth. */
 export const PROVIDERS = [
@@ -37,14 +38,19 @@ export function providerManifest(name: unknown): ProviderManifest | undefined {
     return PROVIDERS.find((provider) => provider.name === name);
 }
 
-/** Type of every declared step, by NATS subject. */
-const STEP_TYPES = new Map<string, "action" | "reaction">(
+/** Every declared step, by NATS subject. */
+const DECLARED_STEPS = new Map<string, ActionReaction>(
     PROVIDERS.flatMap((provider) =>
         [...provider.actions, ...provider.reactions].map(
-            (step) => [step.name, step.type] as const,
+            (step) => [step.name, step] as const,
         ),
     ),
 );
+
+/** Declaration of an action or a reaction (inputs, outputs), if any. */
+export function declaredStep(name: unknown): ActionReaction | undefined {
+    return typeof name === "string" ? DECLARED_STEPS.get(name) : undefined;
+}
 
 /**
  * True when `name` is an action or a reaction declared by a provider
@@ -55,8 +61,10 @@ export function isProviderStepName(
     type?: "action" | "reaction",
 ): name is string {
     if (typeof name !== "string") return false;
-    const declared = STEP_TYPES.get(name);
-    return declared !== undefined && (type === undefined || declared === type);
+    const declared = DECLARED_STEPS.get(name);
+    return (
+        declared !== undefined && (type === undefined || declared.type === type)
+    );
 }
 
 /** Webhook scopes accepted on `POST /providers/:provider/action/:scope`. */

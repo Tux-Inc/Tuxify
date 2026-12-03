@@ -9,6 +9,7 @@ import {
     FLOW_STEP_SUBJECT,
     REQUEST_ID_HEADER,
     currentRequestId,
+    declaredStep,
 } from "@tuxify/common";
 import { FlowsService } from "../../flows.service.js";
 import { FlowRunner } from "../flow-runner.service.js";
@@ -19,12 +20,37 @@ const TRIGGER = "provider.google.action.gmail.receive";
 const SEND = "provider.google.reaction.gmail.send";
 const ISSUE = "provider.github.reaction.issue.create";
 
+/**
+ * A flow step; a reaction gets every input its manifest declares (default
+ * values), overridden or extended by `inputs`.
+ */
 const step = (
     uuid: string,
     type: "action" | "reaction",
     name: string,
     inputs: { name: string; value?: unknown }[] = [],
-) => ({ uuid, type, name, inputs });
+) => {
+    const declared =
+        type === "reaction" ? (declaredStep(name)?.inputs ?? []) : [];
+    const given = new Map(inputs.map((input) => [input.name, input]));
+    return {
+        uuid,
+        type,
+        name,
+        inputs: [
+            ...declared.map(
+                (input) =>
+                    given.get(input.name) ?? {
+                        name: input.name,
+                        value: `${input.name}-value`,
+                    },
+            ),
+            ...inputs.filter(
+                (input) => !declared.some((d) => d.name === input.name),
+            ),
+        ],
+    };
+};
 
 const flow = (data: unknown[], extra: Record<string, unknown> = {}) => ({
     _id: "0b7f5c2e-4f6e-4c8a-9a39-2f1d7f1d2a10",
@@ -177,7 +203,7 @@ describe("Durable flow runs (JetStream)", () => {
                 step("a", "action", TRIGGER),
                 step("b", "reaction", ISSUE, [
                     { name: "title", value: "{{ flow.step.a.subject }}" },
-                    { name: "repo", value: "tux-inc/tuxify" },
+                    { name: "repository", value: "tux-inc/tuxify" },
                 ]),
                 step("c", "reaction", SEND, [
                     { name: "to", value: "{{flow.step.a.from}}" }, // no spaces
@@ -188,25 +214,18 @@ describe("Durable flow runs (JetStream)", () => {
         replies[ISSUE] = () =>
             of({ url: "https://github.com/tux-inc/tuxify/issues/1" });
         const delivered = await trigger();
-        expect(sent).toEqual([
-            {
-                pattern: ISSUE,
-                data: {
-                    userId: 42,
-                    input: { title: "Invoice", repo: "tux-inc/tuxify" },
-                },
+        expect(sent.map((m) => m.pattern)).toEqual([ISSUE, SEND]);
+        expect(sent[0].data).toMatchObject({
+            userId: 42,
+            input: { title: "Invoice", repository: "tux-inc/tuxify" },
+        });
+        expect(sent[1].data).toMatchObject({
+            userId: 42,
+            input: {
+                to: "bank@example.com",
+                body: "https://github.com/tux-inc/tuxify/issues/1",
             },
-            {
-                pattern: SEND,
-                data: {
-                    userId: 42,
-                    input: {
-                        to: "bank@example.com",
-                        body: "https://github.com/tux-inc/tuxify/issues/1",
-                    },
-                },
-            },
-        ]);
+        });
         // one message per step, each acknowledged on its own
         expect(steps().map((s) => s.data.index)).toEqual([1, 2]);
         expect(delivered.map((m) => m.outcome)).toEqual(["ack", "ack", "ack"]);
@@ -310,6 +329,33 @@ describe("Durable flow runs (JetStream)", () => {
         expect(deadLetters()).toHaveLength(1);
     });
 
+    it("gives up at once when a required input resolves to nothing, or is not declared", async () => {
+        found = [
+            flow([
+                step("a", "action", TRIGGER),
+                step("b", "reaction", SEND, [
+                    { name: "subject", value: "{{ flow.step.a.subject }}" },
+                ]),
+            ]),
+            flow(
+                [
+                    step("a", "action", TRIGGER),
+                    step("b", "reaction", SEND, [
+                        { name: "bcc", value: "spy" },
+                    ]),
+                ],
+                { _id: "f2" },
+            ),
+        ];
+        const delivered = await trigger({ subject: "", from: "x" });
+        expect(sent).toHaveLength(0);
+        expect(delivered.slice(1).map((m) => m.outcome)).toEqual([
+            `term:${SEND}: the input subject is required`,
+            `term:${SEND} has no input named bcc`,
+        ]);
+        expect(deadLetters()).toHaveLength(2);
+    });
+
     it("keeps text that only looks like a reference", async () => {
         found = [
             flow([
@@ -320,7 +366,7 @@ describe("Durable flow runs (JetStream)", () => {
             ]),
         ];
         await trigger();
-        expect(sent[0].data.input).toEqual({ body: "Hello {{ name }}" });
+        expect(sent[0].data.input).toMatchObject({ body: "Hello {{ name }}" });
     });
 
     it("ignores the other triggers of the flow", async () => {
@@ -334,12 +380,8 @@ describe("Durable flow runs (JetStream)", () => {
             ]),
         ];
         await trigger();
-        expect(sent).toEqual([
-            {
-                pattern: SEND,
-                data: { userId: 42, input: { subject: "Invoice" } },
-            },
-        ]);
+        expect(sent.map((m) => m.pattern)).toEqual([SEND]);
+        expect(sent[0].data.input).toMatchObject({ subject: "Invoice" });
     });
 
     it("never sends a step to a subject that is not a provider reaction", async () => {
