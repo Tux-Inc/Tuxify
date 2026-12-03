@@ -114,6 +114,27 @@ sent by the client) and returns it in the `X-Request-Id` response header. The
 id travels with every NATS message as a header, and each log line written
 while handling the request carries it (`requestId` in JSON), in every service.
 
+## Traces and metrics (OpenTelemetry)
+
+Off unless `OTEL_EXPORTER_OTLP_ENDPOINT` is set. The services then send
+traces and metrics over OTLP/HTTP: one trace follows a request from the
+gateway through NATS (the trace context travels in the message headers, like
+the request id) to the flows, the providers and the databases; JSON log lines
+carry `traceId` and `spanId`. Business metrics: `tuxify.flow.triggers`,
+`tuxify.flow.steps` (by provider and outcome), `tuxify.flow.step.duration`,
+`tuxify.flow.runs`.
+
+In development, Grafana with Tempo, Prometheus and Loki in one container:
+
+```bash
+echo "OTEL_EXPORTER_OTLP_ENDPOINT=http://tuxify-otel:4318" >> .env
+docker compose --profile observability up -d
+# http://localhost:3001 (admin / admin), Explore -> Tempo
+```
+
+The services load it with `NODE_OPTIONS="--import @tuxify/common/telemetry"`
+(set in `docker-compose.yml` and the production image).
+
 ## Production images
 
 Images are built from the repository root so that pnpm can use the workspace
