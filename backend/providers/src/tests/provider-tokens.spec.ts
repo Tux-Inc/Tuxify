@@ -209,9 +209,4 @@ describe("token expiry (no refresh while the access token is valid)", () => {
         await service.getTokens({ provider: "google", userId: 7 });
         expect(sent).toEqual(["provider.google.refresh"]);
     });
-
-    it("asks the provider services for their catalog when it starts", () => {
-        service.onApplicationBootstrap();
-        expect(sent).toEqual(["providers.catalog.request"]);
-    });
 });

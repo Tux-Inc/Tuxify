@@ -9,63 +9,13 @@
  */
 
 import { ActionsService } from "./actions.service.js";
-import { ClientProxy, EventPattern, Payload } from "@nestjs/microservices";
-import { Controller, Inject } from "@nestjs/common";
-import { ActionReaction } from "@tuxify/common";
+import { EventPattern, Payload } from "@nestjs/microservices";
+import { Controller } from "@nestjs/common";
 import { TodoNotification } from "./dtos/todo-notification.dto.js";
 import { SubscribeTodoInput } from "./dtos/subscribe-todo-input.dto.js";
 import { CommonSubscribeInput } from "./dtos/common-subscribe-input.dto.js";
 import { SubscribeOutlookInput } from "./dtos/subscribe-outlook-input.dto.js";
 import { OutlookMessageNotification } from "./dtos/outlook-message-notification.dto.js";
-
-/** Triggers of the microsoft provider, published in its catalog (see microsoft.controller). */
-export const MICROSOFT_ACTIONS: ActionReaction[] = [
-    {
-        name: "provider.microsoft.action.outlook",
-        type: "action",
-        title: "New email",
-        description: "Trigger when a new email arrives",
-        inputs: [],
-        outputs: [
-            {
-                name: "from",
-                title: "From",
-            },
-            {
-                name: "subject",
-                title: "Subject",
-            },
-            {
-                name: "body",
-                title: "Body",
-            },
-        ],
-    },
-    {
-        name: "provider.microsoft.action.todo",
-        type: "action",
-        title: "New task",
-        description: "Trigger when a new task is created",
-        inputs: [
-            {
-                name: "taskListId",
-                title: "Task list ID",
-                placeholder: "Enter the task list ID",
-                required: true,
-            },
-        ],
-        outputs: [
-            {
-                name: "title",
-                title: "Title",
-            },
-            {
-                name: "body",
-                title: "Body",
-            },
-        ],
-    },
-];
 
 /* The ActionsController class is responsible for handling actions and
 subscriptions related to Microsoft services such as Outlook and Todo. */
@@ -77,14 +27,8 @@ export class ActionsController {
      * @param {ActionsService} actionsService - The `actionsService` parameter is
      * of type `ActionsService`. It is a service that provides methods for
      * performing actions related to the application's functionality.
-     * @param {ClientProxy} natsClient - The `natsClient` parameter is of type
-     * `ClientProxy` and is injected using the `@Inject` decorator. It is used to
-     * emit a heartbeat event to the NATS server with the available actions.
      */
-    constructor(
-        public readonly actionsService: ActionsService,
-        @Inject("NATS_CLIENT") private readonly natsClient: ClientProxy,
-    ) {}
+    constructor(public readonly actionsService: ActionsService) {}
 
     @EventPattern("provider.microsoft.subscribe.outlook")
     /**

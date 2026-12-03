@@ -27,6 +27,7 @@ import {
     userIdOfDeletedEvent,
 } from "@tuxify/common";
 import { ProviderEntity } from "./entities/provider.entity.js";
+import { CatalogService } from "./catalog.service.js";
 // import { LocalUserProviderTokens } from "./events/local-user-provider-tokens.event.js";
 
 /* The `ProvidersController` class is a TypeScript controller that handles
@@ -34,8 +35,6 @@ requests related to providers, such as adding a provider, retrieving provider
 information, and getting tokens for a provider. */
 @Controller()
 export class ProvidersController {
-    public availableProviders: ActionReactionService[] = [];
-
     /**
      * The constructor function takes in an instance of the ProvidersService class
      * as a parameter and assigns it to the providersService property.
@@ -45,7 +44,10 @@ export class ProvidersController {
      * it is assigned a value. It is likely that this parameter is used to inject an
      * instance of the
      */
-    constructor(private readonly providersService: ProvidersService) {}
+    constructor(
+        private readonly providersService: ProvidersService,
+        private readonly catalogService: CatalogService,
+    ) {}
 
     // While we still use the OAuth2 module from auth,
     // we don't automatically assign the newly connected user as a liked user of the provider (e.g. Google)
@@ -58,22 +60,6 @@ export class ProvidersController {
     //     return await this.providersService.updateOrCreate(localUserProviderTokens);
     // }
 
-    @EventPattern("heartbeat.providers.*")
-    /**
-     * The function updates the availableProviders array by removing the provider
-     * with the same name as the providerInfos name and then adding the
-     * providerInfos object to the array.
-     * @param {ActionReactionService} providerInfos - The `providerInfos` parameter
-     * is of type `ActionReactionService`.
-     */
-    setProvidersInfos(@Payload() providerInfos: ActionReactionService): void {
-        const providerName: string = providerInfos.name;
-        this.availableProviders = this.availableProviders.filter(
-            (availableProvider) => availableProvider.name !== providerName,
-        );
-        this.availableProviders.push(providerInfos);
-    }
-
     @MessagePattern("infos.providers")
     /**
      * The function returns an array of ActionReactionService objects representing
@@ -82,7 +68,7 @@ export class ProvidersController {
      * `ActionReactionService` objects.
      */
     getAllAvailableProviders(): ActionReactionService[] {
-        return this.availableProviders;
+        return this.catalogService.entries();
     }
 
     @MessagePattern("providers")
@@ -100,7 +86,7 @@ export class ProvidersController {
         try {
             return await this.providersService.getProvidersForUser(
                 userId,
-                this.availableProviders,
+                this.catalogService.entries(),
             );
         } catch (e) {
             throw new RpcException(e);
