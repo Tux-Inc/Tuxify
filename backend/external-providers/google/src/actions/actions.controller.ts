@@ -9,35 +9,8 @@ Copyright (c) 2023 Tux Inc.
 
 import { ActionsService } from "./actions.service.js";
 import { Controller, Inject } from "@nestjs/common";
-import { ActionReaction } from "@tuxify/common";
 import { ClientProxy, MessagePattern, Payload } from "@nestjs/microservices";
 import { PubsubPushBody } from "./events/gmail-pubsub-publish.event.js";
-
-/** Triggers of the google provider, published in its catalog (see google.controller). */
-export const GOOGLE_ACTIONS: ActionReaction[] = [
-    {
-        name: "provider.google.action.gmail.receive",
-        type: "action",
-        title: "Receive an email",
-        description:
-            "Triggered when a new email is received on your Gmail account",
-        inputs: [],
-        outputs: [
-            {
-                name: "from",
-                title: "From",
-            },
-            {
-                name: "subject",
-                title: "Subject",
-            },
-            {
-                name: "body",
-                title: "Body",
-            },
-        ],
-    },
-];
 
 /* The ActionsController class is responsible for handling actions related to
 receiving emails from a Gmail account and emitting available actions to a NATS

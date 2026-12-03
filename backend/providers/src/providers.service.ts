@@ -24,12 +24,7 @@ import {
     RemoveProvider,
     isRefreshRevoked,
 } from "@tuxify/common";
-import {
-    Inject,
-    Injectable,
-    Logger,
-    OnApplicationBootstrap,
-} from "@nestjs/common";
+import { Inject, Injectable, Logger } from "@nestjs/common";
 import { ProviderEntity } from "./entities/provider.entity.js";
 import { ClientProxy, RpcException } from "@nestjs/microservices";
 import { LocalUserProviderTokens } from "./events/local-user-provider-tokens.event.js";
@@ -39,7 +34,7 @@ retrieving provider information for a user, updating or creating provider
 tokens, refreshing tokens, adding new providers, and handling provider
 callbacks. */
 @Injectable()
-export class ProvidersService implements OnApplicationBootstrap {
+export class ProvidersService {
     private readonly logger: Logger = new Logger(ProvidersService.name);
 
     /**
@@ -59,14 +54,6 @@ export class ProvidersService implements OnApplicationBootstrap {
         private providersRepository: Repository<ProviderEntity>,
         @Inject("NATS_CLIENT") private readonly natsClient: ClientProxy,
     ) {}
-
-    /**
-     * The provider services publish their catalog when they start; ask for it
-     * too, in case they started before this service.
-     */
-    onApplicationBootstrap(): void {
-        this.natsClient.emit("providers.catalog.request", {});
-    }
 
     /**
      * The function retrieves the providers associated with a user and returns an

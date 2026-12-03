@@ -16,6 +16,7 @@ import { ProvidersController } from "./providers.controller.js";
 import { ClientsModule, Transport } from "@nestjs/microservices";
 import { natsConnection } from "@tuxify/common";
 import { HealthController } from "./health.controller.js";
+import { CatalogService } from "./catalog.service.js";
 import { InitialSchema1764633600000 } from "./migrations/1764633600000-InitialSchema.js";
 
 @Module({
@@ -51,7 +52,7 @@ import { InitialSchema1764633600000 } from "./migrations/1764633600000-InitialSc
         ]),
     ],
     controllers: [HealthController, ProvidersController],
-    providers: [ProvidersService],
+    providers: [ProvidersService, CatalogService],
 })
 
 /* The ProvidersModule class is exported. */

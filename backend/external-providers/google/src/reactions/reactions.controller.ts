@@ -7,89 +7,13 @@ Description: ReactionsController for ReactionsController logic and routes defini
 Copyright (c) 2023 Tux Inc.
 */
 
-import { Controller, Inject } from "@nestjs/common";
+import { Controller } from "@nestjs/common";
 import { GmailService } from "../gmail/gmail.service.js";
-import { ActionReaction, CommonReactionInput } from "@tuxify/common";
+import { CommonReactionInput } from "@tuxify/common";
 import { CalendarService } from "../calendar/calendar.service.js";
 import { AddEventInput } from "../calendar/dtos/add-event-input.dto.js";
 import { SendEmailInput } from "../gmail/dtos/send-email-input.dto.js";
-import { ClientProxy, MessagePattern, Payload } from "@nestjs/microservices";
-
-/** Reactions of the google provider, published in its catalog (see google.controller). */
-export const GOOGLE_REACTIONS: ActionReaction[] = [
-    {
-        name: "provider.google.reaction.gmail.send",
-        type: "reaction",
-        title: "Send an email",
-        description: "Send a new email from your Gmail account",
-        inputs: [
-            {
-                name: "from",
-                title: "From",
-                placeholder: "john.doe@example.com",
-                required: true,
-            },
-            {
-                name: "to",
-                title: "To",
-                placeholder: "john.doe@example.com",
-                required: true,
-            },
-            {
-                name: "subject",
-                title: "Subject",
-                placeholder: "Example subject",
-                required: true,
-            },
-            {
-                name: "body",
-                title: "Body",
-                placeholder: "Example email body...",
-                required: true,
-            },
-        ],
-        outputs: [],
-    },
-    {
-        name: "provider.google.reaction.calendar.event.add",
-        type: "reaction",
-        title: "Add an event",
-        description: "Add an event to your Google Calendar",
-        inputs: [
-            {
-                name: "calendarId",
-                title: "Calendar ID",
-                placeholder: "primary",
-                required: true,
-            },
-            {
-                name: "summary",
-                title: "Summary",
-                placeholder: "Example summary",
-                required: true,
-            },
-            {
-                name: "description",
-                title: "Description",
-                placeholder: "Example description...",
-                required: true,
-            },
-            {
-                name: "start",
-                title: "Start",
-                placeholder: "2021-01-01T00:00:00-00:00",
-                required: true,
-            },
-            {
-                name: "end",
-                title: "End",
-                placeholder: "2021-01-01T00:00:00-00:00",
-                required: true,
-            },
-        ],
-        outputs: [],
-    },
-];
+import { MessagePattern, Payload } from "@nestjs/microservices";
 
 /* The ReactionsController class is responsible for handling reactions related to
 Gmail and Google Calendar services. */
@@ -104,16 +28,10 @@ export class ReactionsController {
      * is an instance of the `CalendarService` class. It is used to interact with
      * the Google Calendar API and perform operations such as adding events to the
      * calendar.
-     * @param {ClientProxy} natsClient - The `natsClient` parameter is of type
-     * `ClientProxy` and is injected using the `@Inject` decorator. It is used to
-     * emit a heartbeat event to the NATS server every 5 seconds. The emitted
-     * event contains an array of available reactions that can be triggered by the
-     * Google provider
      */
     constructor(
         public readonly gmailService: GmailService,
         public readonly calendarService: CalendarService,
-        @Inject("NATS_CLIENT") private readonly natsClient: ClientProxy,
     ) {}
 
     @MessagePattern("provider.google.reaction.gmail.send")
