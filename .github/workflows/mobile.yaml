@@ -1,0 +1,194 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2023 Tux Inc.
+
+# Restricted beta of the mobile app: a signed build for each store, uploaded
+# to its test track (Google Play internal track, TestFlight). On a v* tag (the
+# version of the stores comes from it) or by hand. Each job needs its secrets
+# (environment "stores", see docs/deployment.md): without them it stops with
+# a notice instead of failing.
+name: Mobile beta
+
+on:
+    push:
+        tags: ["v*"]
+    workflow_dispatch:
+        inputs:
+            platforms:
+                description: Stores to upload to
+                type: choice
+                options: [both, android, ios]
+                default: both
+            version:
+                description: Version shown in the stores (e.g. 1.2.0)
+                required: true
+                default: 0.1.0
+
+permissions:
+    contents: read
+
+# one upload at a time: build numbers must keep increasing
+concurrency:
+    group: mobile-beta
+    cancel-in-progress: false
+
+env:
+    # tag v1.2.0 -> 1.2.0; by hand: the input
+    VERSION: ${{ github.event_name == 'push' && github.ref_name || inputs.version }}
+    # increases with every run of this workflow (versionCode / build number)
+    BUILD_NUMBER: ${{ github.run_number }}
+    APP_ID: ${{ vars.APP_ID || 'com.tuxinc.tuxify' }}
+    API_BASE_URL: ${{ vars.PUBLIC_SITE_URL && format('{0}/api', vars.PUBLIC_SITE_URL) || '' }}
+    API_AUTH_BASE_URL: ${{ vars.PUBLIC_SITE_URL }}
+
+jobs:
+    android:
+        name: Android (Google Play)
+        if: github.event_name == 'push' || inputs.platforms != 'ios'
+        runs-on: ubuntu-latest
+        environment: stores
+        timeout-minutes: 30
+        env:
+            HAS_UPLOAD_KEY: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 != '' }}
+            HAS_PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+        steps:
+            - name: Check the secrets
+              if: env.HAS_UPLOAD_KEY != 'true'
+              run: |
+                  echo "::notice::No upload key (ANDROID_UPLOAD_KEYSTORE_BASE64): no signed build, see docs/deployment.md"
+
+            - name: Checkout
+              if: env.HAS_UPLOAD_KEY == 'true'
+              uses: actions/checkout@v7
+
+            - name: Set up pnpm
+              if: env.HAS_UPLOAD_KEY == 'true'
+              uses: pnpm/action-setup@v6
+
+            - name: Set up Node.js
+              if: env.HAS_UPLOAD_KEY == 'true'
+              uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: pnpm
+
+            - name: Install dependencies
+              if: env.HAS_UPLOAD_KEY == 'true'
+              run: pnpm install --frozen-lockfile
+
+            - name: Generate the site and copy it into the app
+              if: env.HAS_UPLOAD_KEY == 'true'
+              working-directory: frontend
+              env:
+                  NUXT_IS_CAPACITOR: "true"
+              run: pnpm exec nuxt generate && pnpm exec cap sync android
+
+            - name: Set up Java
+              if: env.HAS_UPLOAD_KEY == 'true'
+              uses: actions/setup-java@v6
+              with:
+                  distribution: temurin
+                  java-version: "21"
+                  cache: gradle
+
+            - name: Upload key
+              if: env.HAS_UPLOAD_KEY == 'true'
+              env:
+                  KEYSTORE: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+              run: |
+                  echo "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+                  echo "ANDROID_UPLOAD_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+
+            - name: Build the signed bundle (AAB)
+              if: env.HAS_UPLOAD_KEY == 'true'
+              working-directory: frontend/android
+              env:
+                  ANDROID_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
+                  ANDROID_UPLOAD_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+                  ANDROID_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+              run: |
+                  ./gradlew --no-daemon bundleRelease \
+                    -PversionCode="$BUILD_NUMBER" -PversionName="${VERSION#v}" \
+                    -PappId="$APP_ID"
+
+            - name: Keep the bundle
+              if: env.HAS_UPLOAD_KEY == 'true'
+              uses: actions/upload-artifact@v7
+              with:
+                  name: android-${{ env.BUILD_NUMBER }}
+                  path: frontend/android/app/build/outputs/bundle/release/app-release.aab
+                  retention-days: 30
+
+            - name: Set up fastlane
+              if: env.HAS_UPLOAD_KEY == 'true' && env.HAS_PLAY == 'true'
+              run: sudo gem install fastlane -v 2.242.0 --no-document
+
+            - name: Upload to Google Play
+              if: env.HAS_UPLOAD_KEY == 'true' && env.HAS_PLAY == 'true'
+              working-directory: frontend
+              env:
+                  PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+                  PLAY_TRACK: ${{ vars.PLAY_TRACK || 'internal' }}
+                  PLAY_RELEASE_STATUS: ${{ vars.PLAY_RELEASE_STATUS || 'draft' }}
+              run: fastlane android beta aab:"$PWD/android/app/build/outputs/bundle/release/app-release.aab"
+
+            - name: No Play upload
+              if: env.HAS_UPLOAD_KEY == 'true' && env.HAS_PLAY != 'true'
+              run: |
+                  echo "::notice::No PLAY_SERVICE_ACCOUNT_JSON: the bundle is kept as an artifact, not uploaded (the first one goes to the Play Console by hand anyway)"
+
+    ios:
+        name: iOS (TestFlight)
+        if: github.event_name == 'push' || inputs.platforms != 'android'
+        runs-on: macos-26
+        environment: stores
+        timeout-minutes: 45
+        env:
+            HAS_ASC: ${{ secrets.ASC_KEY_P8 != '' && secrets.ASC_KEY_ID != '' && secrets.ASC_ISSUER_ID != '' && vars.APPLE_TEAM_ID != '' }}
+        steps:
+            - name: Check the secrets
+              if: env.HAS_ASC != 'true'
+              run: |
+                  echo "::notice::No App Store Connect key (ASC_KEY_P8, ASC_KEY_ID, ASC_ISSUER_ID) or APPLE_TEAM_ID: nothing to sign, see docs/deployment.md"
+
+            - name: Checkout
+              if: env.HAS_ASC == 'true'
+              uses: actions/checkout@v7
+
+            - name: Set up pnpm
+              if: env.HAS_ASC == 'true'
+              uses: pnpm/action-setup@v6
+
+            - name: Set up Node.js
+              if: env.HAS_ASC == 'true'
+              uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: pnpm
+
+            - name: Install dependencies
+              if: env.HAS_ASC == 'true'
+              run: pnpm install --frozen-lockfile
+
+            - name: Generate the site and copy it into the app
+              if: env.HAS_ASC == 'true'
+              working-directory: frontend
+              env:
+                  NUXT_IS_CAPACITOR: "true"
+              run: pnpm exec nuxt generate && pnpm exec cap sync ios
+
+            - name: Set up fastlane
+              if: env.HAS_ASC == 'true'
+              run: gem install fastlane -v 2.242.0 --no-document --user-install
+
+            - name: Build, sign and upload to TestFlight
+              if: env.HAS_ASC == 'true'
+              working-directory: frontend
+              env:
+                  ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+                  ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+                  ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+                  APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+                  TESTFLIGHT_GROUPS: ${{ vars.TESTFLIGHT_GROUPS }}
+              run: |
+                  export PATH="$(ruby -r rubygems -e 'puts Gem.user_dir')/bin:$PATH"
+                  fastlane ios beta version:"${VERSION#v}" build:"$BUILD_NUMBER"

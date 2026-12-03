@@ -31,3 +31,11 @@ logs
 .env.*
 !.env.example
 
+
+# fastlane output (lanes in fastlane/Fastfile)
+fastlane/README.md
+fastlane/report.xml
+fastlane/*.p8
+*.aab
+*.ipa
+*.dSYM.zip
