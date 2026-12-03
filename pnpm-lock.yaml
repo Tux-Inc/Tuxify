@@ -1140,9 +1140,15 @@ importers:
       '@capacitor/android':
         specifier: ^9.0.0
         version: 9.0.0(@capacitor/core@9.0.0)
+      '@capacitor/app':
+        specifier: ^9.0.2
+        version: 9.0.2(@capacitor/core@9.0.0)
       '@capacitor/assets':
         specifier: ^4.0.0
         version: 4.0.0(@swc/core@1.16.22(@swc/helpers@0.5.24))(@types/node@24.19.4)(encoding@0.1.13)(supports-color@5.5.0)(typescript@6.0.3)
+      '@capacitor/browser':
+        specifier: ^9.0.2
+        version: 9.0.2(@capacitor/core@9.0.0)
       '@capacitor/cli':
         specifier: ^9.0.0
         version: 9.0.0(supports-color@5.5.0)
@@ -1397,10 +1403,20 @@ packages:
     peerDependencies:
       '@capacitor/core': ^9.0.0
 
+  '@capacitor/app@9.0.2':
+    resolution: {integrity: sha512-uTlqFQC+bEBcTyH04CuxlObCEpM4vckKTsydJmt7jZViKv/+j1unhqIRI85EPB7DBnEDq+mfJBKksvdEEfJMqA==}
+    peerDependencies:
+      '@capacitor/core': '>=9.0.0'
+
   '@capacitor/assets@4.0.0':
     resolution: {integrity: sha512-6fi6bYunaawAZ9kkbJheB1Kon7AbqS3AYblQ2ocAnHGyO7YQX3gsgcH7hptklrpbcLT8B6KMyuBZqfDgChCyrw==}
     engines: {node: '>=20.9.0'}
     hasBin: true
+
+  '@capacitor/browser@9.0.2':
+    resolution: {integrity: sha512-de2tcCwO1f9ITlTJ1oK8kO4zdyMHuvR39g4gMXC3jTeuazg4ckUnU3k8CgPnGAUsZSrkIA4LYmdIECQggilDvQ==}
+    peerDependencies:
+      '@capacitor/core': '>=9.0.0'
 
   '@capacitor/cli@9.0.0':
     resolution: {integrity: sha512-TrhLREreSMRntQeQd2vNJRgj8JkI6oELhjvSYQihA9Otjek76gd+gbG248+xKUBXwb0q6YDm+eRceC+KnFDbIg==}
@@ -10706,6 +10722,10 @@ snapshots:
     dependencies:
       '@capacitor/core': 9.0.0
 
+  '@capacitor/app@9.0.2(@capacitor/core@9.0.0)':
+    dependencies:
+      '@capacitor/core': 9.0.0
+
   '@capacitor/assets@4.0.0(@swc/core@1.16.22(@swc/helpers@0.5.24))(@types/node@24.19.4)(encoding@0.1.13)(supports-color@5.5.0)(typescript@6.0.3)':
     dependencies:
       '@ionic/cli-framework-output': 2.2.8(supports-color@5.5.0)
@@ -10727,6 +10747,10 @@ snapshots:
       - encoding
       - supports-color
       - typescript
+
+  '@capacitor/browser@9.0.2(@capacitor/core@9.0.0)':
+    dependencies:
+      '@capacitor/core': 9.0.0
 
   '@capacitor/cli@9.0.0(supports-color@5.5.0)':
     dependencies:

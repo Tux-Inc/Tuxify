@@ -25,9 +25,15 @@
             "confirmNewPassword": "Confirmation du nouveau mot de passe",
             "name": "Nom complet"
         },
+        "appLink": {
+            "title": "Continuer dans l'application Tuxify",
+            "description": "Cette connexion a été lancée depuis l'application Tuxify : elle se termine dans l'application. Si elle ne s'est pas ouverte, reconnectez-vous depuis l'application ou sur ce site.",
+            "signIn": "Se connecter sur le site"
+        },
         "sso": {
             "google": "Se connecter avec Google",
             "github": "Se connecter avec GitHub",
+            "apple": "Se connecter avec Apple",
             "slack": "Se connecter avec Slack"
         },
         "password": {

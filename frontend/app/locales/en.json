@@ -25,9 +25,15 @@
             "confirmNewPassword": "Confirm new Password",
             "name": "Full name"
         },
+        "appLink": {
+            "title": "Continue in the Tuxify app",
+            "description": "This sign-in was started in the Tuxify app: it finishes there. If the app did not open, sign in again from the app or on this site.",
+            "signIn": "Sign in on the site"
+        },
         "sso": {
             "google": "Sign in with Google",
             "github": "Sign in with GitHub",
+            "apple": "Sign in with Apple",
             "slack": "Sign in with Slack"
         },
         "password": {

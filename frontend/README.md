@@ -148,6 +148,31 @@ API_BASE_URL=http://localhost:3000 API_AUTH_BASE_URL=http://localhost:3010 \
 adb reverse tcp:3000 tcp:3000 && adb reverse tcp:3010 tcp:3010
 ```
 
+### Sign-in in the app (Google, GitHub, Apple)
+
+The provider pages open in the **system browser** (Custom Tabs,
+SFSafariViewController: Google refuses embedded web views), which does not
+share its cookies with the app. `useNativeOAuth` sends `client=app` and a PKCE
+challenge; at the end, the auth service redirects to
+`https://<site>/oauth/app?code=…`, an **App Link / Universal Link** that opens
+the app (`plugins/app-links.client.ts`), which exchanges the code with its
+verifier for the session. On the web nothing changes; `/oauth/app` only shows
+a "continue in the app" page when the link opens in a browser.
+
+The link only opens the app once the site proves it belongs to it:
+
+| Build variable (site image) | File generated | Value |
+| --- | --- | --- |
+| `APP_ID` | both | application id / bundle id (default `com.tuxinc.tuxify`) |
+| `ANDROID_CERT_SHA256` | `/.well-known/assetlinks.json` | SHA-256 fingerprints of the signing certificates (comma separated) |
+| `APPLE_TEAM_ID` | `/.well-known/apple-app-site-association` | Team ID of the Apple developer account |
+
+Each file is generated only when its value is set. The apps declare the host:
+`appLinkHost` / `APP_LINK_HOST` (Android, default `tuxify.tux-inc.com`;
+`-PappId=` also sets the application id) and the `APP_LINK_HOST` build
+setting of the iOS target (Associated Domains entitlement, `App.entitlements`,
+which needs a paid Apple developer account to sign).
+
 Release builds take their version from the pipeline:
 `./gradlew bundleRelease -PversionCode=42 -PversionName=1.2.0` (signed with the
 upload key when `ANDROID_UPLOAD_KEYSTORE_PATH` and its passwords are set),
