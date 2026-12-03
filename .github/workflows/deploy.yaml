@@ -224,6 +224,10 @@ jobs:
                     sleep 10
                   done
                   curl -fsS --max-time 10 -o /dev/null "$site/api/auth/health"
+                  # /api/users belongs to auth too (account deletion): without a
+                  # token auth answers 401, the gateway would answer 404
+                  status=$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' -X DELETE "$site/api/users")
+                  [ "$status" = 401 ] || { echo "::error::DELETE $site/api/users answers $status, expected 401 from the auth service (ingress routes)"; exit 1; }
                   # the site, and a security header of the API (helmet)
                   curl -fsS --max-time 10 -o /dev/null "$site/"
                   curl -fsS -D - -o /dev/null --max-time 10 "$site/api/health" | grep -qi '^x-content-type-options: nosniff' \

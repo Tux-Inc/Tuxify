@@ -13,8 +13,10 @@ metadata:
 spec:
   entryPoints: [websecure]
   routes:
-    # the longest rule wins: /api/auth before /api, /api before the site
-    - match: Host(`tuxify.tux-inc.com`) && PathPrefix(`/api/auth`)
+    # the longest rule wins: auth before /api, /api before the site.
+    # The auth service has two prefixes: /api/auth (sessions, OAuth) and
+    # /api/users (account: profile, email, deletion).
+    - match: Host(`tuxify.tux-inc.com`) && (PathPrefix(`/api/auth`) || PathPrefix(`/api/users`))
       kind: Rule
       services:
         - name: tuxify-auth
