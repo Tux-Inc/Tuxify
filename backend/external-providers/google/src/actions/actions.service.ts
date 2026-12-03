@@ -7,9 +7,12 @@ Description: Actions service for Actions service logic and routes definition
 Copyright (c) 2023 Tux Inc.
 */
 
+import {
+    FLOW_EVENTS_PUBLISHER,
+    type FlowTriggerPublisher,
+} from "@tuxify/common";
 import { lastValueFrom } from "rxjs";
 import { HttpService } from "@nestjs/axios";
-import { ClientProxy } from "@nestjs/microservices";
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { TokensService } from "../tokens/tokens.service.js";
 import {
@@ -42,7 +45,8 @@ export class ActionsService {
     private readonly lastMessageByUser = new Map<number, string>();
 
     constructor(
-        @Inject("NATS_CLIENT") private readonly natsClient: ClientProxy,
+        @Inject(FLOW_EVENTS_PUBLISHER)
+        private readonly flowEvents: FlowTriggerPublisher,
         private readonly httpService: HttpService,
         private readonly tokensService: TokensService,
     ) {}
@@ -75,11 +79,21 @@ export class ActionsService {
         if (!message || this.lastMessageByUser.get(link.userId) === message.id)
             return;
         this.lastMessageByUser.set(link.userId, message.id);
-        this.natsClient.emit("flows.actions", {
-            userId: link.userId,
-            actionName: GMAIL_RECEIVE_ACTION,
-            data: ActionsService.toReceivedEmail(message),
-        });
+        try {
+            // the message id deduplicates a notification Google sends twice
+            await this.flowEvents.publishTrigger(
+                {
+                    userId: link.userId,
+                    actionName: GMAIL_RECEIVE_ACTION,
+                    data: ActionsService.toReceivedEmail(message),
+                },
+                `gmail.${link.userId}.${message.id}`,
+            );
+        } catch (error) {
+            this.logger.error(
+                `Could not store the Gmail trigger of user ${link.userId}: ${error?.message ?? error}`,
+            );
+        }
     }
 
     private static decode(

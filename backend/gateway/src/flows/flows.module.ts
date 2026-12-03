@@ -10,7 +10,11 @@ Copyright (c) 2023 Tux Inc.
 import { Module } from "@nestjs/common";
 import { FlowsController } from "./flows.controller.js";
 import { ClientsModule, Transport } from "@nestjs/microservices";
-import { natsConnection } from "@tuxify/common";
+import {
+    FLOW_EVENTS_PUBLISHER,
+    FlowEventsPublisher,
+    natsConnection,
+} from "@tuxify/common";
 
 @Module({
     imports: [
@@ -25,6 +29,9 @@ import { natsConnection } from "@tuxify/common";
         ]),
     ],
     controllers: [FlowsController],
+    providers: [
+        { provide: FLOW_EVENTS_PUBLISHER, useValue: new FlowEventsPublisher() },
+    ],
 })
 
 /* The FlowsModule class is exported as a module in TypeScript. */

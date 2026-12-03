@@ -16,6 +16,7 @@
         "test": "tsc -p tsconfig.test.json && node --test --test-reporter=spec \"dist-test/**/*.test.js\""
     },
     "devDependencies": {
+        "@nats-io/jetstream": "catalog:",
         "@nats-io/kv": "catalog:",
         "@nestjs/common": "catalog:",
         "@nestjs/core": "catalog:",
@@ -27,6 +28,7 @@
         "typescript": "catalog:"
     },
     "peerDependencies": {
+        "@nats-io/jetstream": "^3.0.0",
         "@nats-io/kv": "^3.0.0",
         "@nestjs/common": "^12.0.0",
         "@nestjs/microservices": "^12.0.0",

@@ -23,7 +23,7 @@ describe("Microsoft subscriptions", () => {
     it("B5: asks for the task in its own list", async () => {
         const getTask = vi.fn(() => of({ title: "Task" }));
         const service = new ActionsService(
-            { emit: () => undefined } as any,
+            { publishTrigger: async () => undefined } as any,
             { getTask } as any,
             {} as any,
             {} as any,
