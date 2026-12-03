@@ -8,7 +8,8 @@ import {
     Transport,
 } from "@nestjs/microservices";
 import { NatsRecordSerializer } from "@nestjs/microservices/serializers/index.js";
-import { headers as natsHeaders } from "@nats-io/transport-node";
+import { type MsgHdrs, headers as natsHeaders } from "@nats-io/transport-node";
+import { injectTraceContext } from "./telemetry/propagation.js";
 import {
     REQUEST_ID_HEADER,
     RequestIdInterceptor,
@@ -16,30 +17,35 @@ import {
 } from "./correlation.js";
 
 /**
- * Sends the id of the request being handled as a NATS header with every
- * message (requests and events), so the receiving service logs it too.
+ * Adds the correlation headers to outgoing NATS headers: the id of the
+ * request being handled and the trace context (OpenTelemetry). Returns false
+ * when there is nothing to add.
+ */
+export function addCorrelationHeaders(headers: MsgHdrs): boolean {
+    const requestId = currentRequestId();
+    if (requestId && !headers.has(REQUEST_ID_HEADER)) {
+        headers.set(REQUEST_ID_HEADER, requestId);
+    }
+    injectTraceContext(headers);
+    return headers.keys().length > 0;
+}
+
+/**
+ * Sends the id of the request being handled and the trace context as NATS
+ * headers with every message (requests and events), so the receiving
+ * service logs the same id and continues the same trace.
  */
 export class CorrelationSerializer extends NatsRecordSerializer {
     serialize(packet: any): any {
-        const requestId = currentRequestId();
-        if (!requestId) return super.serialize(packet);
-        if (packet?.data instanceof NatsRecord) {
-            const headers = packet.data.headers ?? natsHeaders();
-            if (!headers.has(REQUEST_ID_HEADER)) {
-                headers.set(REQUEST_ID_HEADER, requestId);
-            }
-            return super.serialize({
-                ...packet,
-                data: new NatsRecordBuilder(packet.data.data)
-                    .setHeaders(headers)
-                    .build(),
-            });
-        }
-        const headers = natsHeaders();
-        headers.set(REQUEST_ID_HEADER, requestId);
+        const isRecord = packet?.data instanceof NatsRecord;
+        const headers: MsgHdrs =
+            (isRecord ? packet.data.headers : undefined) ?? natsHeaders();
+        if (!addCorrelationHeaders(headers)) return super.serialize(packet);
         return super.serialize({
             ...packet,
-            data: new NatsRecordBuilder(packet?.data)
+            data: new NatsRecordBuilder(
+                isRecord ? packet.data.data : packet?.data,
+            )
                 .setHeaders(headers)
                 .build(),
         });

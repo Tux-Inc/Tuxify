@@ -11,11 +11,15 @@ x-dev-build: &dev-build
   context: .
   dockerfile: Dockerfile.dev
 
-# Credentials of NATS. Set NATS_TOKEN in .env to override the local
-# development default.
+# Environment of every Node service: NATS credentials (set NATS_TOKEN in .env
+# to override the local development default) and OpenTelemetry, off unless
+# OTEL_EXPORTER_OTLP_ENDPOINT is set (e.g. http://tuxify-otel:4318 with the
+# "observability" profile below).
 x-infra-secrets: &infra-secrets
   # Local development defaults, not secrets: each one is written only here. # ggignore
   NATS_TOKEN: &nats-token ${NATS_TOKEN:-tuxify-local-dev-nats} # ggignore
+  NODE_OPTIONS: --import @tuxify/common/telemetry
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
 
 services:
   # PostgreSQL auth database
@@ -95,6 +99,19 @@ services:
       - "127.0.0.1:4222:4222"
       - "127.0.0.1:8222:8222"
       - "127.0.0.1:6222:6222"
+    networks:
+      - tuxify-network
+
+  # Traces, metrics and logs in Grafana (Tempo, Prometheus, Loki), for
+  # development only: docker compose --profile observability up -d otel
+  # then http://localhost:3001 (admin / admin)
+  otel:
+    container_name: tuxify-otel
+    image: grafana/otel-lgtm:0.41.2
+    profiles: [observability]
+    ports:
+      - "127.0.0.1:3001:3000"
+      - "127.0.0.1:4318:4318"
     networks:
       - tuxify-network
 

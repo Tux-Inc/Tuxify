@@ -94,6 +94,7 @@ required reviewers.
 | `KUBE_CONFIG` | workflow | yes | `k8s/rbac/make-kubeconfig.sh` |
 | `GHCR_PULL_TOKEN` (+ `GHCR_PULL_USER`) | workflow | if the packages are private | classic PAT, `read:packages` only |
 | `NATS_TOKEN` | every service, NATS | yes | `openssl rand -hex 32` |
+| `OTEL_EXPORTER_OTLP_HEADERS` | every service | if the telemetry backend needs a token | e.g. `Authorization=Basic <base64>` (given by the backend) |
 | `POSTGRES_PASSWORD` | Postgres, auth | yes | `openssl rand -hex 24` |
 | `NESTSV_PROVIDERS_POSTGRES_PASSWORD` | Postgres, providers | yes | `openssl rand -hex 24` |
 | `NESTSV_FLOWS_MONGO_PASSWORD` | MongoDB, flows | yes | `openssl rand -hex 24` |
@@ -121,6 +122,7 @@ component). Optional secrets left empty keep their feature off.
 | `GMAIL_PUBSUB_TOPIC` | for the Gmail trigger | `projects/<project>/topics/<topic>` |
 | `CORS_ORIGINS` | no | default: `PUBLIC_SITE_URL` |
 | `LOG_LEVEL` | no | `info` (default), `debug`... |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | no | OTLP/HTTP endpoint of a telemetry backend (traces, metrics); empty: OpenTelemetry off |
 | `NESTSV_AUTH_THROTTLE_TTL`, `NESTSV_AUTH_THROTTLE_LIMIT` | no | rate limit of the auth routes (default 20 requests / 60 s) |
 | `IMAGE_PLATFORMS` | no | `linux/amd64` (default); `linux/amd64,linux/arm64` for ARM nodes |
 

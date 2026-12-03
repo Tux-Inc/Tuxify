@@ -100,6 +100,7 @@ jobs:
                   LOG_LEVEL: ${{ vars.LOG_LEVEL }}
                   NESTSV_AUTH_THROTTLE_TTL: ${{ vars.NESTSV_AUTH_THROTTLE_TTL }}
                   NESTSV_AUTH_THROTTLE_LIMIT: ${{ vars.NESTSV_AUTH_THROTTLE_LIMIT }}
+                  OTEL_EXPORTER_OTLP_ENDPOINT: ${{ vars.OTEL_EXPORTER_OTLP_ENDPOINT }}
               run: |
                   if [ -z "$PUBLIC_SITE_URL" ]; then
                     echo "::error::Variable PUBLIC_SITE_URL is required (https://tuxify.tux-inc.com)"
@@ -117,7 +118,8 @@ jobs:
                   )
                   for name in NESTSV_MAILER_FROM NESTSV_MAILER_SMTP_HOST NESTSV_MAILER_SMTP_PORT \
                       NESTSV_MAILER_SMTP_USER GMAIL_PUBSUB_TOPIC LOG_LEVEL \
-                      NESTSV_AUTH_THROTTLE_TTL NESTSV_AUTH_THROTTLE_LIMIT; do
+                      NESTSV_AUTH_THROTTLE_TTL NESTSV_AUTH_THROTTLE_LIMIT \
+                      OTEL_EXPORTER_OTLP_ENDPOINT; do
                     if [ -n "${!name}" ]; then
                       args+=(--from-literal="$name=${!name}")
                     fi
@@ -128,6 +130,7 @@ jobs:
             - name: Application secrets (GitHub Secrets)
               env:
                   NATS_TOKEN: ${{ secrets.NATS_TOKEN }}
+                  OTEL_EXPORTER_OTLP_HEADERS: ${{ secrets.OTEL_EXPORTER_OTLP_HEADERS }}
                   POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
                   NESTSV_PROVIDERS_POSTGRES_PASSWORD: ${{ secrets.NESTSV_PROVIDERS_POSTGRES_PASSWORD }}
                   NESTSV_FLOWS_MONGO_PASSWORD: ${{ secrets.NESTSV_FLOWS_MONGO_PASSWORD }}
@@ -172,7 +175,7 @@ jobs:
                     kubectl -n "$NAMESPACE" create secret generic "$APP-$name" "${args[@]}" \
                       --dry-run=client -o yaml | kubectl apply -f -
                   }
-                  secret infra "NATS_TOKEN" ""
+                  secret infra "NATS_TOKEN" "OTEL_EXPORTER_OTLP_HEADERS"
                   secret postgres "POSTGRES_PASSWORD NESTSV_PROVIDERS_POSTGRES_PASSWORD" ""
                   secret mongo "NESTSV_FLOWS_MONGO_PASSWORD" ""
                   secret auth "COOKIE_SECRET JWT_ACCESS_PRIVATE_KEY JWT_ACCESS_PUBLIC_KEY JWT_REFRESH_SECRET JWT_CONFIRMATION_SECRET JWT_RESET_PASSWORD_SECRET" \

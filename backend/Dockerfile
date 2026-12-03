@@ -27,6 +27,9 @@ RUN pnpm --filter "./${SERVICE}" deploy --prod --legacy /prod
 FROM node:${NODE_VERSION}-alpine AS production
 ARG SERVICE
 ENV NODE_ENV=production
+# OpenTelemetry, loaded before the service; inactive unless
+# OTEL_EXPORTER_OTLP_ENDPOINT is set (see common/src/telemetry/register.ts)
+ENV NODE_OPTIONS="--import @tuxify/common/telemetry"
 WORKDIR /app
 COPY --from=build --chown=node:node /prod ./
 COPY --from=build --chown=node:node /repo/${SERVICE}/dist ./dist

@@ -9,7 +9,7 @@ import {
     StorageType,
 } from "@nats-io/jetstream";
 import { headers, nanos, type MsgHdrs } from "@nats-io/transport-node";
-import { REQUEST_ID_HEADER, currentRequestId } from "./correlation.js";
+import { addCorrelationHeaders } from "./nats.js";
 import { jetStreamConnection } from "./jetstream.js";
 
 /**
@@ -79,13 +79,10 @@ export async function ensureFlowStreams(jsm: JetStreamManager): Promise<void> {
     }
 }
 
-/** Headers of a JetStream message: the id of the current request, if any. */
+/** Headers of a JetStream message: request id and trace context, if any. */
 export function correlationHeaders(): MsgHdrs | undefined {
-    const requestId = currentRequestId();
-    if (!requestId) return undefined;
     const result = headers();
-    result.set(REQUEST_ID_HEADER, requestId);
-    return result;
+    return addCorrelationHeaders(result) ? result : undefined;
 }
 
 /**
