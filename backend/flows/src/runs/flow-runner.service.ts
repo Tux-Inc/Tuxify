@@ -6,7 +6,7 @@ import { InjectModel } from "@nestjs/mongoose";
 import { ClientProxy } from "@nestjs/microservices";
 import { Model } from "mongoose";
 import { lastValueFrom, timeout } from "rxjs";
-import { isProviderStepName } from "@tuxify/common";
+import { isProviderStepName, resolvedInputIssues } from "@tuxify/common";
 import { Flow } from "../schemas/flow.schema.js";
 import {
     type FlowRunMessage,
@@ -47,6 +47,9 @@ export class FlowRunner {
             );
         }
         const input = resolveStepInputs(run.results, step.inputs);
+        // checked against the manifest once the references are resolved
+        const issues = resolvedInputIssues(step.name, input);
+        if (issues.length > 0) throw new PermanentStepError(issues.join("; "));
         this.logger.log(
             `Run ${run.runId}: step ${step.uuid} (${step.name}) of flow ${run.flowId}`,
         );

@@ -15,6 +15,7 @@
         "test:watch": "vitest",
         "test:cov": "vitest run --coverage",
         "test:e2e": "vitest run --config vitest.e2e.config.mts",
+        "openapi": "nest build && node dist/openapi.cli.js ../../api-client/openapi.json",
         "typecheck": "tsc --noEmit --declaration false -p tsconfig.json"
     },
     "dependencies": {
@@ -26,12 +27,11 @@
         "@nestjs/platform-express": "catalog:",
         "@nestjs/throttler": "catalog:",
         "@tuxify/common": "workspace:*",
-        "class-transformer": "catalog:",
-        "class-validator": "catalog:",
         "helmet": "^8.3.0",
         "@nats-io/transport-node": "catalog:",
         "reflect-metadata": "catalog:",
-        "rxjs": "catalog:"
+        "rxjs": "catalog:",
+        "zod": "catalog:"
     },
     "devDependencies": {
         "@nestjs/cli": "catalog:",

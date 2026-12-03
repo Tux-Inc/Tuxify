@@ -26,11 +26,13 @@ import {
 import { ClientProxy } from "@nestjs/microservices";
 import {
     FLOW_EVENTS_PUBLISHER,
+    type FlowBody,
+    FlowBodySchema,
     type FlowTriggerPublisher,
     isProviderStepName,
 } from "@tuxify/common";
 import { AuthGuard } from "../guards/auth.guard.js";
-import { FlowDto } from "./dto/flow.dto.js";
+import { ZodValidationPipe } from "../zod-validation.pipe.js";
 
 /** Flow ids are UUIDs (see the flows service schema). */
 const FlowId = () => Param("id", new ParseUUIDPipe());
@@ -50,7 +52,10 @@ export class FlowsController {
     }
 
     @Post()
-    async createFlow(@Req() req: any, @Body() flow: FlowDto): Promise<any> {
+    async createFlow(
+        @Req() req: any,
+        @Body(new ZodValidationPipe(FlowBodySchema)) flow: FlowBody,
+    ): Promise<any> {
         return this.natsClient.send("flow.create", {
             ...flow,
             userId: req.user,
@@ -66,7 +71,7 @@ export class FlowsController {
     async updateFlow(
         @FlowId() id: string,
         @Req() req: any,
-        @Body() flow: FlowDto,
+        @Body(new ZodValidationPipe(FlowBodySchema)) flow: FlowBody,
     ): Promise<any> {
         return this.natsClient.send("flow.update", {
             ...flow,

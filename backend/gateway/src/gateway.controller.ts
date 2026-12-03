@@ -7,15 +7,25 @@ Description: Controller for gateway file
 Copyright (c) 2023 Tux Inc.
 */
 
+import { buildOpenApiDocument } from "./openapi.js";
 import { lastValueFrom } from "rxjs";
 import { ClientProxy } from "@nestjs/microservices";
 import { Controller, Get, Inject, Req } from "@nestjs/common";
 
 @Controller()
 export class GatewayController {
+    private openApiDocument?: object;
+
     constructor(
         @Inject("NATS_CLIENT") private readonly natsClient: ClientProxy,
     ) {}
+
+    /** OpenAPI document of this API (generated from the shared schemas). */
+    @Get("/openapi.json")
+    openApi(): object {
+        this.openApiDocument ??= buildOpenApiDocument();
+        return this.openApiDocument;
+    }
 
     @Get("/about.json")
     async sendAboutJson(@Req() req: any) {

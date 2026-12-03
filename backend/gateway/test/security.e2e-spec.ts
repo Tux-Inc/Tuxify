@@ -85,13 +85,20 @@ class FakeNatsClient {
     close = async () => undefined;
 }
 
-const step = (name: string, type: "action" | "reaction") => ({
+const step = (
+    name: string,
+    type: "action" | "reaction",
+    inputs: { name: string; title?: string; value?: string }[] = type ===
+    "reaction"
+        ? [{ name: "to", title: "To", value: "a@b.c" }]
+        : [],
+) => ({
     uuid: "s1",
     type,
     name,
     title: "Step",
     service: { name: "google", image: "https://example.com/g.svg" },
-    inputs: [{ name: "to", title: "To", value: "a@b.c" }],
+    inputs,
     outputs: [{ name: "id", title: "Id" }],
 });
 
@@ -163,6 +170,22 @@ describe("Gateway security (e2e)", () => {
         });
     });
 
+    describe("OpenAPI", () => {
+        it("serves the document generated from the shared schemas", async () => {
+            const res = await request(app.getHttpServer())
+                .get("/openapi.json")
+                .expect(200);
+            expect(res.body.openapi).toBe("3.1.0");
+            expect(Object.keys(res.body.paths)).toContain("/flows/{id}");
+            // the step name rule lives in the schema, not in a hand-written DTO
+            expect(
+                res.body.components.schemas.FlowBody.properties.data.items
+                    .properties.name.maxLength,
+            ).toBe(200);
+            expect(nats.sent).toHaveLength(0);
+        });
+    });
+
     describe("flows", () => {
         it("requires a valid bearer token", async () => {
             await request(app.getHttpServer()).get("/flows").expect(401);
@@ -199,6 +222,41 @@ describe("Gateway security (e2e)", () => {
                     ],
                 })
                 .expect(400);
+        });
+
+        it("checks the inputs of the steps against the provider manifests", async () => {
+            const send = (inputs: { name: string; value?: string }[]) =>
+                step("provider.google.reaction.gmail.send", "reaction", inputs);
+            // an input the reaction does not declare
+            const unknown = await request(app.getHttpServer())
+                .post("/flows")
+                .set(auth)
+                .send({
+                    name: "f",
+                    data: [send([{ name: "bcc", value: "x" }])],
+                })
+                .expect(400);
+            expect(unknown.body.message).toEqual([
+                "data.0.inputs: provider.google.reaction.gmail.send has no input named bcc",
+            ]);
+            // a draft may miss values, an enabled flow may not
+            await request(app.getHttpServer())
+                .post("/flows")
+                .set(auth)
+                .send({ name: "draft", data: [send([{ name: "to" }])] })
+                .expect(201);
+            const enabled = await request(app.getHttpServer())
+                .post("/flows")
+                .set(auth)
+                .send({
+                    name: "on",
+                    enabled: true,
+                    data: [send([{ name: "to", value: "a@b.c" }])],
+                })
+                .expect(400);
+            expect(enabled.body.message).toContain(
+                "data.0.inputs: provider.google.reaction.gmail.send: the input subject is required",
+            );
         });
 
         it("creates a flow for the authenticated user only, without client-set fields", async () => {
