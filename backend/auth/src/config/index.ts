@@ -127,6 +127,22 @@ export function config(): IConfig {
         oauth2: {
             // default: <domain>/oauth/app (see Oauth2Controller)
             appRedirect: process.env.OAUTH_APP_REDIRECT || undefined,
+            apple:
+                process.env.APPLE_CLIENT_ID &&
+                process.env.APPLE_TEAM_ID &&
+                process.env.APPLE_KEY_ID &&
+                process.env.APPLE_PRIVATE_KEY
+                    ? {
+                          clientId: process.env.APPLE_CLIENT_ID,
+                          teamId: process.env.APPLE_TEAM_ID,
+                          keyId: process.env.APPLE_KEY_ID,
+                          // a .p8 key in one line: "\n" escapes become new lines
+                          privateKey: process.env.APPLE_PRIVATE_KEY.replace(
+                              /\\n/g,
+                              "\n",
+                          ),
+                      }
+                    : null,
             microsoft:
                 isUndefined(process.env.MICROSOFT_CLIENT_ID) ||
                 isUndefined(process.env.MICROSOFT_CLIENT_SECRET)

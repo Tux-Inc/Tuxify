@@ -16,6 +16,7 @@ import {
     Get,
     HttpStatus,
     Inject,
+    Logger,
     Post,
     Query,
     Req,
@@ -42,6 +43,7 @@ import { OAuthProvidersEnum } from "../users/enums/oauth-providers.enum.js";
 import { ApiNotFoundResponse, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { FastifyThrottlerGuard } from "../auth/guards/fastify-throttler.guard.js";
 import { IAuthResponseTokensInterface } from "./interfaces/auth-response-tokens.interface.js";
+import { AppleSignIn, type AppleCallbackBody } from "./apple.js";
 import {
     APP_EXCHANGE_STORE,
     APP_EXCHANGE_TTL_MS,
@@ -51,6 +53,9 @@ import {
     newExchangeCode,
     redeem,
 } from "./app-exchange.js";
+
+/** Injection token of the AppleSignIn (null when Apple is not configured). */
+export const APPLE_SIGN_IN = "APPLE_SIGN_IN";
 
 /** Query of the login start: client=app and the PKCE challenge for the app. */
 interface LoginStartQuery {
@@ -71,6 +76,7 @@ export class Oauth2Controller {
     /** Signed cookie: the login runs for the mobile app, with this challenge. */
     private static readonly APP_COOKIE = "oauth_app";
 
+    private readonly logger = new Logger(Oauth2Controller.name);
     private readonly url: string;
     private readonly cookieName: string;
     private readonly refreshTime: number;
@@ -94,6 +100,8 @@ export class Oauth2Controller {
         private readonly configService: ConfigService,
         @Inject(APP_EXCHANGE_STORE)
         private readonly appExchanges: AppExchangeStore,
+        @Inject(APPLE_SIGN_IN)
+        private readonly apple: AppleSignIn | null,
     ) {
         this.url = `${this.configService.get<string>("domain")}`;
         this.cookieName = this.configService.get<string>("REFRESH_COOKIE");
@@ -309,6 +317,62 @@ export class Oauth2Controller {
     }
 
     @Public()
+    @UseGuards(OAuthFlagGuard(OAuthProvidersEnum.APPLE))
+    @Get("apple")
+    @ApiResponse({
+        description: "Redirects to the Sign in with Apple page",
+        status: HttpStatus.TEMPORARY_REDIRECT,
+    })
+    @ApiNotFoundResponse({
+        description: "Sign in with Apple is not configured",
+    })
+    /** Sign in with Apple (required on the App Store next to Google and GitHub). */
+    public appleLogin(
+        @Query() query: LoginStartQuery,
+        @Res() res: FastifyReply,
+    ): FastifyReply {
+        return this.startRedirect(res, OAuthProvidersEnum.APPLE, query);
+    }
+
+    @Public()
+    @UseGuards(OAuthFlagGuard(OAuthProvidersEnum.APPLE))
+    @Post("apple/callback")
+    @ApiResponse({
+        description:
+            "Apple posts the code here (form_post); redirects like the others",
+        status: HttpStatus.FOUND,
+    })
+    /**
+     * Apple posts the code (application/x-www-form-urlencoded): the Fastify
+     * adapter of NestJS parses these forms, no extra plugin.
+     */
+    public async appleCallback(
+        @Body() body: AppleCallbackBody,
+        @Req() req: FastifyRequest,
+        @Res() res: FastifyReply,
+    ): Promise<FastifyReply> {
+        const provider = OAuthProvidersEnum.APPLE;
+        this.checkState(req, res, provider, String(body?.state ?? ""));
+        let identity: Awaited<ReturnType<AppleSignIn["identify"]>>;
+        try {
+            identity = await this.apple.identify(body ?? {});
+        } catch (error) {
+            this.logger.warn(
+                `Sign in with Apple failed: ${error instanceof Error ? error.message : String(error)}`,
+            );
+            throw new UnauthorizedException("Sign in with Apple failed");
+        }
+        return this.loginAndRedirect(
+            req,
+            res,
+            provider,
+            identity.email,
+            identity.name,
+            identity.tokens,
+        );
+    }
+
+    @Public()
     @UseGuards(OAuthFlagGuard(OAuthProvidersEnum.GITHUB))
     @Get("github")
     @ApiResponse({
@@ -404,7 +468,7 @@ export class Oauth2Controller {
             }
             res.setCookie(Oauth2Controller.APP_COOKIE, query.code_challenge, {
                 httpOnly: true,
-                sameSite: "lax",
+                sameSite: this.cookieSameSite(provider),
                 secure: !this.testing,
                 signed: true,
                 path: Oauth2Controller.statePath(provider),
@@ -415,7 +479,7 @@ export class Oauth2Controller {
         const state = randomBytes(32).toString("base64url");
         res.setCookie(Oauth2Controller.STATE_COOKIE, state, {
             httpOnly: true,
-            sameSite: "lax",
+            sameSite: this.cookieSameSite(provider),
             secure: !this.testing,
             signed: true,
             path: Oauth2Controller.statePath(provider),
@@ -423,7 +487,22 @@ export class Oauth2Controller {
         });
         return res
             .status(HttpStatus.TEMPORARY_REDIRECT)
-            .redirect(this.oauth2Service.getAuthorizationUrl(provider, state));
+            .redirect(
+                provider === OAuthProvidersEnum.APPLE
+                    ? this.apple.authorizationUrl(state)
+                    : this.oauth2Service.getAuthorizationUrl(provider, state),
+            );
+    }
+
+    /**
+     * Apple posts its callback from appleid.apple.com (form_post): a cross-site
+     * POST, which does not carry SameSite=Lax cookies. Its login cookies are
+     * SameSite=None (Secure), the others stay Lax.
+     */
+    private cookieSameSite(provider: OAuthProvidersEnum): "lax" | "none" {
+        return provider === OAuthProvidersEnum.APPLE && !this.testing
+            ? "none"
+            : "lax";
     }
 
     private static statePath(provider: OAuthProvidersEnum): string {

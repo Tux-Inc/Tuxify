@@ -72,6 +72,8 @@ export class OAuthClass {
             "https://graph.facebook.com/v16.0/me?fields=email,name",
         [OAuthProvidersEnum.GITHUB]: "https://api.github.com/user",
         [OAuthProvidersEnum.LOCAL]: "",
+        // Sign in with Apple: identity from the id_token (oauth2/apple.ts)
+        [OAuthProvidersEnum.APPLE]: "",
     };
 
     private readonly code: AuthorizationCode;

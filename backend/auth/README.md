@@ -22,6 +22,21 @@ refresh cookie, protected by PKCE (RFC 7636):
 
 Without `client=app`, the web login is unchanged.
 
+## Sign in with Apple
+
+Required on the App Store as soon as the app offers Google or GitHub sign-in
+(guideline 4.8). Enabled when `APPLE_CLIENT_ID` (Services ID), `APPLE_TEAM_ID`,
+`APPLE_KEY_ID` and `APPLE_PRIVATE_KEY` (the `.p8` key, `\n` for new lines) are
+set; otherwise `/api/auth/ext/apple` answers 404.
+
+- Apple posts its callback (`response_mode=form_post`) to
+  `/api/auth/ext/apple/callback`: a cross-site POST, so the login cookies of
+  Apple are `SameSite=None` (Secure).
+- The client secret is a JWT signed with the `.p8` key (ES256, 5 minutes);
+  the identity comes from the `id_token`, verified with Apple's public keys
+  (issuer, audience, expiry). Apple sends the name only at the first sign-in.
+- The same flow serves the mobile app (`client=app`, see above).
+
 ## Development
 
 From the repository root (see the main [README](../../README.md) for the environment and Docker Compose):
