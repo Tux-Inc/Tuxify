@@ -11,7 +11,7 @@ Copyright (c) 2023 Tux Inc.
 <script setup lang="ts">
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
-import type { FormError, FormSubmitEvent } from "#ui/types";
+import type { FormError, FormSubmitEvent } from "@nuxt/ui";
 
 definePageMeta({
     layout: "navigation",
@@ -55,10 +55,10 @@ const reasons = [
 
 const validate = (state: any): FormError[] => {
     const errors = [];
-    if (!state.name) errors.push({ path: "name", message: "Required" });
-    if (!state.email) errors.push({ path: "email", message: "Required" });
-    if (!state.phone) errors.push({ path: "phone", message: "Required" });
-    if (!state.reason) errors.push({ path: "reason", message: "Required" });
+    if (!state.name) errors.push({ name: "name", message: "Required" });
+    if (!state.email) errors.push({ name: "email", message: "Required" });
+    if (!state.phone) errors.push({ name: "phone", message: "Required" });
+    if (!state.reason) errors.push({ name: "reason", message: "Required" });
     return errors;
 };
 
@@ -131,7 +131,7 @@ const i18n = useI18n();
                     :state="state"
                     @submit="submit"
                 >
-                    <UFormGroup
+                    <UFormField
                         class="my-5"
                         :label="i18n.t('landing.contact.form.labels.name')"
                     >
@@ -141,8 +141,8 @@ const i18n = useI18n();
                                 i18n.t('landing.contact.form.placeholders.name')
                             "
                         />
-                    </UFormGroup>
-                    <UFormGroup
+                    </UFormField>
+                    <UFormField
                         class="my-5"
                         :label="i18n.t('landing.contact.form.labels.email')"
                     >
@@ -154,8 +154,8 @@ const i18n = useI18n();
                                 )
                             "
                         />
-                    </UFormGroup>
-                    <UFormGroup
+                    </UFormField>
+                    <UFormField
                         class="my-5"
                         :label="i18n.t('landing.contact.form.labels.phone')"
                     >
@@ -167,18 +167,21 @@ const i18n = useI18n();
                                 )
                             "
                         />
-                    </UFormGroup>
-                    <UFormGroup
+                    </UFormField>
+                    <UFormField
                         class="my-5"
                         :label="i18n.t('landing.contact.form.labels.reason')"
                     >
+                        <!-- Nuxt UI 4 refuses an empty value: the first entry
+                        ("Type of request") becomes the placeholder -->
                         <USelect
                             v-model="state.reason"
-                            :options="reasons"
-                            option-attribute="name"
+                            :items="reasons.filter((reason) => reason.value)"
+                            label-key="name"
+                            :placeholder="reasons[0].name"
                         />
-                    </UFormGroup>
-                    <UFormGroup
+                    </UFormField>
+                    <UFormField
                         class="my-5"
                         :label="i18n.t('landing.contact.form.labels.message')"
                     >
@@ -190,7 +193,7 @@ const i18n = useI18n();
                                 )
                             "
                         />
-                    </UFormGroup>
+                    </UFormField>
                 </UForm>
                 <UButton
                     block

@@ -31,7 +31,7 @@ async function connect() {
         navigateTo(res._data as string, { external: true });
     } catch (e: any) {
         toast.add({
-            color: "red",
+            color: "error",
             icon: "i-heroicons-exclamation-circle",
             title: `Error ${e.response?.status}`,
             description: e.response?.statusText,
@@ -46,7 +46,7 @@ async function disconnect() {
             method: "DELETE",
         });
         toast.add({
-            color: "green",
+            color: "success",
             icon: "i-heroicons-check-circle",
             title: "Success",
             description: res._data as string,
@@ -54,7 +54,7 @@ async function disconnect() {
         emit("changed");
     } catch (e: any) {
         toast.add({
-            color: "red",
+            color: "error",
             icon: "i-heroicons-exclamation-circle",
             title: `Error ${e.response?.status}`,
             description: e.response?.statusText,
@@ -66,7 +66,7 @@ async function disconnect() {
 
 <template>
     <div
-        class="overflow-hidden rounded-lg divide-y divide-gray-200 dark:divide-gray-800 ring-1 ring-gray-200 dark:ring-gray-800 shadow bg-white dark:bg-gray-900 p-4"
+        class="overflow-hidden rounded-lg divide-y divide-gray-200 dark:divide-gray-800 ring-1 ring-gray-200 dark:ring-gray-800 shadow-sm bg-white dark:bg-gray-900 p-4"
     >
         <div
             class="flex flex-col items-start justify-between gap-4 text-start h-full"
@@ -111,7 +111,7 @@ async function disconnect() {
             <div class="w-full flex flex-row justify-end gap-2">
                 <UButton
                     v-if="isConnected"
-                    color="gray"
+                    color="neutral" variant="subtle"
                     icon="i-heroicons-arrow-left-on-rectangle"
                     label="Disconnect service"
                     @click.prevent="disconnect"

@@ -31,7 +31,7 @@ async function getFlows() {
         const res = await useApiRequest<IFlow[]>("/flows");
         if (!res._data) {
             toast.add({
-                color: "red",
+                color: "error",
                 icon: "i-heroicons-exclamation-circle",
                 title: `Error`,
                 description: `Flows not found`,
@@ -41,7 +41,7 @@ async function getFlows() {
         }
     } catch (e: any) {
         toast.add({
-            color: "red",
+            color: "error",
             icon: "i-heroicons-exclamation-circle",
             title: `Error ${e.response?.status}`,
             description: e.response?.statusText,

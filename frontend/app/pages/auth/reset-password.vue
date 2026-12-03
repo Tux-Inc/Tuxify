@@ -11,7 +11,7 @@ Copyright (c) 2023 Tux Inc.
 <script setup lang="ts">
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
-import type { FormError, FormSubmitEvent } from "#ui/types";
+import type { FormError, FormSubmitEvent } from "@nuxt/ui";
 
 definePageMeta({
     layout: "default",
@@ -25,7 +25,7 @@ const resetToken = useRoute().query.token;
 
 if (!resetToken) {
     toast.add({
-        color: "red",
+        color: "error",
         icon: "i-heroicons-exclamation-triangle",
         title: `Error`,
         description: "No reset token provided",
@@ -43,11 +43,11 @@ const isLoading = ref(false);
 const validate = (state: any): FormError[] => {
     const errors = [];
     if (!state.password1)
-        errors.push({ path: "password", message: "Required" });
+        errors.push({ name: "password", message: "Required" });
     if (!state.password2)
-        errors.push({ path: "password2", message: "Required" });
+        errors.push({ name: "password2", message: "Required" });
     if (state.password1 != state.password2)
-        errors.push({ path: "password2", message: "Should be same Password" });
+        errors.push({ name: "password2", message: "Should be same Password" });
     return errors;
 };
 
@@ -65,14 +65,14 @@ async function submit(event: FormSubmitEvent<any>) {
     );
     if (error.value) {
         toast.add({
-            color: "red",
+            color: "error",
             icon: "i-heroicons-exclamation-triangle",
             title: `Error ${error.value.statusCode}`,
             description: error.value.message,
         });
     } else {
         toast.add({
-            color: "green",
+            color: "success",
             icon: "i-heroicons-check",
             title: "Success",
             description: "Password successfully changed, you can now login",
@@ -121,7 +121,7 @@ const setVisibleCheckPassworad = () =>
                 :state="state"
                 @submit="submit"
             >
-                <UFormGroup
+                <UFormField
                     :label="i18n.t('auth.password.new')"
                     name="password1"
                     v-slot="{ error }"
@@ -137,14 +137,13 @@ const setVisibleCheckPassworad = () =>
                             :type="`${
                                 isVisible.password1 ? 'text' : 'password'
                             }`"
-                            :ui="{ icon: { trailing: { pointer: '' } } }"
                             :placeholder="i18n.t('auth.password.new')"
                             required
                         >
                             <template #trailing>
                                 <UButton
                                     v-show="true"
-                                    :padded="false"
+                                    class="p-0"
                                     icon="i-heroicons-eye-slash"
                                     variant="link"
                                     @click="setVisiblePassword"
@@ -152,8 +151,8 @@ const setVisibleCheckPassworad = () =>
                             </template>
                         </UInput>
                     </div>
-                </UFormGroup>
-                <UFormGroup
+                </UFormField>
+                <UFormField
                     v-slot="{ error }"
                     :label="i18n.t('auth.form.confirmNewPassword')"
                     name="password2"
@@ -169,7 +168,6 @@ const setVisibleCheckPassworad = () =>
                             :type="`${
                                 isVisible.password2 ? 'text' : 'password'
                             }`"
-                            :ui="{ icon: { trailing: { pointer: '' } } }"
                             :placeholder="
                                 i18n.t('auth.form.confirmNewPassword')
                             "
@@ -178,7 +176,7 @@ const setVisibleCheckPassworad = () =>
                             <template #trailing>
                                 <UButton
                                     v-show="true"
-                                    :padded="false"
+                                    class="p-0"
                                     icon="i-heroicons-eye-slash"
                                     variant="link"
                                     @click="setVisibleCheckPassworad"
@@ -186,7 +184,7 @@ const setVisibleCheckPassworad = () =>
                             </template>
                         </UInput>
                     </div>
-                </UFormGroup>
+                </UFormField>
                 <div class="flex flex-col gap-2">
                     <UButton
                         :label="i18n.t('auth.button.resetPassword')"

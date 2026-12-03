@@ -18,7 +18,7 @@ definePageMeta({
 const i18n = useI18n();
 
 import { ref } from "vue";
-import type { FormError, FormSubmitEvent } from "#ui/types";
+import type { FormError, FormSubmitEvent } from "@nuxt/ui";
 
 const state = ref({
     email: undefined,
@@ -30,12 +30,12 @@ const state = ref({
 const isLoading = ref(false);
 const validate = (state: any): FormError[] => {
     const errors = [];
-    if (!state.email) errors.push({ path: "email", message: "Required" });
-    if (!state.name) errors.push({ path: "name", message: "Required" });
+    if (!state.email) errors.push({ name: "email", message: "Required" });
+    if (!state.name) errors.push({ name: "name", message: "Required" });
     if (!state.password1)
-        errors.push({ path: "password", message: "Required" });
+        errors.push({ name: "password", message: "Required" });
     if (!state.password2)
-        errors.push({ path: "confirmPassword", message: "Required" });
+        errors.push({ name: "confirmPassword", message: "Required" });
     return errors;
 };
 
@@ -52,7 +52,7 @@ async function submit(event: FormSubmitEvent<any>) {
     if (error.value) {
         isLoading.value = false;
         toast.add({
-            color: "red",
+            color: "error",
             icon: "i-heroicons-exclamation-triangle",
             title: `Error ${error.value.statusCode}`,
             description: error.value.data.message,
@@ -64,7 +64,7 @@ async function submit(event: FormSubmitEvent<any>) {
             icon: "i-heroicons-envelope",
             color: "primary",
             description: `An email has been sent to ${event.data.email} to confirm your email address.`,
-            timeout: 10000,
+            duration: 10000,
         });
         await router.push("/auth/sign-in");
     }
@@ -99,16 +99,16 @@ async function submit(event: FormSubmitEvent<any>) {
                 @submit="submit"
                 class="flex flex-col gap-4"
             >
-                <UFormGroup :label="i18n.t('auth.form.email')" name="email">
+                <UFormField :label="i18n.t('auth.form.email')" name="email">
                     <UInput
                         v-model="state.email"
                         placeholder="john.doe@example.com"
                     />
-                </UFormGroup>
-                <UFormGroup :label="i18n.t('auth.form.name')" name="name">
+                </UFormField>
+                <UFormField :label="i18n.t('auth.form.name')" name="name">
                     <UInput v-model="state.name" placeholder="John Doe" />
-                </UFormGroup>
-                <UFormGroup
+                </UFormField>
+                <UFormField
                     :label="i18n.t('auth.form.password')"
                     name="password"
                 >
@@ -117,8 +117,8 @@ async function submit(event: FormSubmitEvent<any>) {
                         type="password"
                         placeholder="********"
                     />
-                </UFormGroup>
-                <UFormGroup
+                </UFormField>
+                <UFormField
                     :label="i18n.t('auth.form.confirmPassword')"
                     name="confirmPassword"
                 >
@@ -127,7 +127,7 @@ async function submit(event: FormSubmitEvent<any>) {
                         type="password"
                         placeholder="********"
                     />
-                </UFormGroup>
+                </UFormField>
                 <UButton
                     :label="i18n.t('auth.button.next')"
                     block

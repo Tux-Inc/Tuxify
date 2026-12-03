@@ -17,7 +17,6 @@ definePageMeta({
 });
 
 const i18n = useI18n();
-const { metaSymbol } = useShortcuts();
 const { $event } = useNuxtApp();
 const toast = useToast();
 
@@ -30,7 +29,7 @@ async function getFlows() {
         const res = await useApiRequest<IFlow[]>("/flows");
         if (!res._data) {
             toast.add({
-                color: "red",
+                color: "error",
                 icon: "i-heroicons-exclamation-circle",
                 title: `Error`,
                 description: `Flows not found`,
@@ -40,7 +39,7 @@ async function getFlows() {
         }
     } catch (e: any) {
         toast.add({
-            color: "red",
+            color: "error",
             icon: "i-heroicons-exclamation-circle",
             title: `Error ${e.response?.status}`,
             description: e.response?.statusText,
@@ -83,7 +82,7 @@ const { isMobile } = useDevice();
             </div>
             <UTooltip
                 :text="i18n.t('app.flows.tooltip.new')"
-                :shortcuts="[metaSymbol, 'shift', 'F']"
+                :kbds="['meta', 'shift', 'F']"
             >
                 <UButton
                     icon="i-heroicons-plus"

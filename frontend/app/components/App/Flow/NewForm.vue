@@ -10,7 +10,7 @@ Copyright (c) 2023 Tux Inc.
 
 <script setup lang="ts">
 import type { IFlow } from "~/types/IFlow";
-import type { FormError, FormSubmitEvent } from "#ui/types";
+import type { FormError, FormSubmitEvent } from "@nuxt/ui";
 
 const toast = useToast();
 const { $event } = useNuxtApp();
@@ -22,7 +22,7 @@ const state = ref({
 
 const validate = (state: any): FormError[] => {
     const errors = [];
-    if (!state.name) errors.push({ path: "name", message: "Required" });
+    if (!state.name) errors.push({ name: "name", message: "Required" });
     return errors;
 };
 
@@ -36,7 +36,7 @@ async function submit(event: FormSubmitEvent<IFlow>) {
         navigateTo(`/app/flows/${res._data?._id}`);
     } catch (e: any) {
         toast.add({
-            color: "red",
+            color: "error",
             icon: "i-heroicons-exclamation-circle",
             title: `Error ${e.response?.status}`,
             description: e.response?.statusText,
@@ -64,21 +64,21 @@ async function submit(event: FormSubmitEvent<IFlow>) {
             @submit="submit"
             :validate="validate"
         >
-            <UFormGroup
+            <UFormField
                 label="Name"
                 description="The name of the flow"
                 name="name"
                 required
             >
                 <UInput v-model="state.name" />
-            </UFormGroup>
-            <UFormGroup
+            </UFormField>
+            <UFormField
                 label="Enabled"
                 description="Enable flow by default"
                 name="enabled"
             >
-                <UToggle v-model="state.enabled" />
-            </UFormGroup>
+                <USwitch v-model="state.enabled" />
+            </UFormField>
             <div class="flex flex-row items-center justify-end gap-4">
                 <UButton type="submit" color="primary">Create flow</UButton>
             </div>

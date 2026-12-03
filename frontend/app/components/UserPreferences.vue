@@ -96,8 +96,8 @@ const themeSelected = ref<ISelectOptionsProps>(
                 }
             "
             :v-model="languageSelected"
-            :options="languagesSelector.options"
-            :option-attribute="languagesSelector['option-attribute']"
+            :items="languagesSelector.options"
+            :label-key="languagesSelector['option-attribute']"
         />
         <div class="grid-cols-2 mt-5 md:mt-0">
             <!-- The theme (system preference or saved choice) is only known in
@@ -115,7 +115,14 @@ const themeSelected = ref<ISelectOptionsProps>(
                     :key="theme.name + index"
                     :label="theme.name"
                     :color="
-                        themeSelected.value === theme.value ? 'gray' : 'primary'
+                        themeSelected.value === theme.value
+                            ? 'neutral'
+                            : 'primary'
+                    "
+                    :variant="
+                        themeSelected.value === theme.value
+                            ? 'subtle'
+                            : 'solid'
                     "
                 />
                 <template #fallback>
@@ -124,7 +131,7 @@ const themeSelected = ref<ISelectOptionsProps>(
                         class="w-1/2"
                         :key="theme.name + index"
                         :label="theme.name"
-                        color="gray"
+                        color="neutral" variant="subtle"
                     />
                 </template>
             </ClientOnly>

@@ -9,12 +9,10 @@ Copyright (c) 2023 Tux Inc.
 -->
 
 <script setup lang="ts">
-import type { Command, Group } from "#ui/types";
+import type { CommandPaletteGroup, CommandPaletteItem } from "@nuxt/ui";
 
 const toast = useToast();
-const router = useRouter();
-const commandPaletteRef = ref();
-const { metaSymbol } = useShortcuts();
+const searchTerm = ref("");
 const isNewFlowModalOpen = ref(false);
 const isCommandPaletteOpen = ref(false);
 const { $listen, $event } = useNuxtApp();
@@ -55,80 +53,70 @@ const users = [
     {
         id: "benjamincanac",
         label: "benjamincanac",
-        href: "https://github.com/benjamincanac",
+        to: "https://github.com/benjamincanac",
         target: "_blank",
         avatar: { src: "https://avatars.githubusercontent.com/u/739984?v=4" },
     },
     {
         id: "Atinux",
         label: "Atinux",
-        href: "https://github.com/Atinux",
+        to: "https://github.com/Atinux",
         target: "_blank",
         avatar: { src: "https://avatars.githubusercontent.com/u/904724?v=4" },
     },
     {
         id: "smarroufin",
         label: "smarroufin",
-        href: "https://github.com/smarroufin",
+        to: "https://github.com/smarroufin",
         target: "_blank",
         avatar: { src: "https://avatars.githubusercontent.com/u/7547335?v=4" },
     },
 ];
 
-const actions: Command[] = [
+const actions: CommandPaletteItem[] = [
     {
         id: "new-flow",
         label: "Create a new flow",
         icon: "i-heroicons-link",
-        click: () => sendEvent("app:newFlow"),
-        shortcuts: [metaSymbol.value, "shift", "F"],
+        onSelect: () => sendEvent("app:newFlow"),
+        kbds: ["meta", "shift", "F"],
     },
     {
         id: "new-team",
         label: "Create a new team",
         icon: "i-heroicons-user-group",
-        click: () => toast.add({ title: "New team added!" }),
-        shortcuts: [metaSymbol.value, "shift", "T"],
+        onSelect: () => toast.add({ title: "New team added!" }),
+        kbds: ["meta", "shift", "T"],
     },
     {
         id: "report",
         label: "Report a bug",
         icon: "i-heroicons-bug-ant",
-        click: () => toast.add({ title: "Bug reported!" }),
-        shortcuts: ["⌘", "R"],
+        onSelect: () => toast.add({ title: "Bug reported!" }),
+        kbds: ["meta", "R"],
     },
 ];
 
-const groups = computed<Group[]>(() => {
-    const groups: Group[] = [];
-    if (commandPaletteRef.value?.query) {
+const groups = computed<CommandPaletteGroup[]>(() => {
+    const groups: CommandPaletteGroup[] = [];
+    if (searchTerm.value) {
         groups.push({
-            key: "users",
-            commands: users,
+            id: "users",
+            items: users,
         });
     } else {
         groups.push({
-            key: "recent",
+            id: "recent",
             label: "Recent searches",
-            commands: users.slice(0, 1),
+            items: users.slice(0, 1),
         });
     }
     groups.push({
-        key: "actions",
-        commands: actions,
+        id: "actions",
+        items: actions,
     });
-    return groups.filter((group) => group.commands.length > 0);
+    return groups.filter((group) => group.items && group.items.length > 0);
 });
-
-function onSelect(option: any) {
-    if (option.click) {
-        option.click();
-    } else if (option.to) {
-        router.push(option.to);
-    } else if (option.href) {
-        window.open(option.href, "_blank");
-    }
-}
 
 const route = useRoute();
 
@@ -178,21 +166,25 @@ const { isMobile } = useDevice();
             <div class="flex flex-row items-start justify-start">
                 <AppSidebar />
                 <div
-                    class="w-full h-full ml-[--sidebar-width] mt-[--header-height] p-6"
+                    class="w-full h-full ml-(--sidebar-width) mt-(--header-height) p-6"
                 >
                     <slot />
                 </div>
             </div>
         </div>
-        <UModal v-model="isCommandPaletteOpen">
-            <UCommandPalette
-                ref="commandPaletteRef"
-                :groups="groups"
-                @update:model-value="onSelect"
-            />
+        <UModal v-model:open="isCommandPaletteOpen">
+            <template #content>
+                <UCommandPalette
+                    v-model:search-term="searchTerm"
+                    :groups="groups"
+                    @update:open="isCommandPaletteOpen = $event"
+                />
+            </template>
         </UModal>
-        <UModal v-model="isNewFlowModalOpen">
-            <AppFlowNewForm />
+        <UModal v-model:open="isNewFlowModalOpen">
+            <template #content>
+                <AppFlowNewForm />
+            </template>
         </UModal>
     </div>
 </template>

@@ -49,7 +49,7 @@ const currentYear = new Date().getFullYear();
                         icon="i-mdi-discord"
                         size="sm"
                         to="https://discord.gg/2YHSAeV"
-                        color="gray"
+                        color="neutral"
                         variant="ghost"
                     />
                     <UButton
@@ -57,7 +57,7 @@ const currentYear = new Date().getFullYear();
                         icon="i-mdi-linkedin"
                         size="sm"
                         to="https://www.linkedin.com/company/tux-inc"
-                        color="gray"
+                        color="neutral"
                         variant="ghost"
                     />
                     <UButton
@@ -65,7 +65,7 @@ const currentYear = new Date().getFullYear();
                         icon="i-mdi-twitter"
                         size="sm"
                         to="https://x.com/tuxinc"
-                        color="gray"
+                        color="neutral"
                         variant="ghost"
                     />
                     <UButton
@@ -73,7 +73,7 @@ const currentYear = new Date().getFullYear();
                         icon="i-mdi-github"
                         size="sm"
                         to="https://github.com/tux-inc"
-                        color="gray"
+                        color="neutral"
                         variant="ghost"
                     />
                 </div>

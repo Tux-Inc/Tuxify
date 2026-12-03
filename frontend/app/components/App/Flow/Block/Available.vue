@@ -29,7 +29,7 @@ async function getAvailableBlocks() {
         const res = await useApiRequest<IActionReactionService[]>(`/providers`);
         if (!res._data) {
             toast.add({
-                color: "red",
+                color: "error",
                 icon: "i-heroicons-exclamation-circle",
                 title: "Error",
                 description: "Error while getting available blocks",
@@ -40,7 +40,7 @@ async function getAvailableBlocks() {
         }
     } catch (e: any) {
         toast.add({
-            color: "red",
+            color: "error",
             icon: "i-heroicons-exclamation-circle",
             title: `Error ${e.response?.status}`,
             description: e.response?.statusText,

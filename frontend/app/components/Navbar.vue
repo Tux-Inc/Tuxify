@@ -37,7 +37,7 @@ for (const locale of availableLocales.value) {
             label: i18n.t(`locales.${locale}`),
             icon: "i-heroicons-globe-alt",
             value: locale,
-            click: () => (i18n.locale.value = locale),
+            onSelect: () => (i18n.locale.value = locale),
         },
     ]);
 }
@@ -49,10 +49,10 @@ function isUserLoggedIn() {
 
 <template>
     <header
-        class="fixed w-full top-0 z-50 border-b border-gray-200 dark:border-gray-800 bg-gray-50/75 dark:bg-base-dark/75 dark:bg-opacity-60 backdrop-blur"
+        class="fixed w-full top-0 z-50 border-b border-gray-200 dark:border-gray-800 bg-gray-50/75 dark:bg-base-dark/75 backdrop-blur-sm"
     >
         <div
-            class="flex items-center justify-between gap-3 h-[--header-height] mx-auto px-4 md:px-6 lg:px-8 max-w-7xl"
+            class="flex items-center justify-between gap-3 h-(--header-height) mx-auto px-4 md:px-6 lg:px-8 max-w-7xl"
         >
             <div class="flex items-center justify-start gap-4">
                 <NuxtLink to="/">
@@ -78,49 +78,49 @@ function isUserLoggedIn() {
                 <UButton
                     to="/"
                     size="lg"
-                    color="gray"
+                    color="neutral"
                     variant="ghost"
                     :label="i18n.t('landing.navbar.home')"
                 />
                 <UButton
                     to="/pricing"
                     size="lg"
-                    color="gray"
+                    color="neutral"
                     variant="ghost"
                     :label="i18n.t('landing.navbar.pricing')"
                 />
                 <UButton
                     to="/about-us"
                     size="lg"
-                    color="gray"
+                    color="neutral"
                     variant="ghost"
                     :label="i18n.t('landing.navbar.aboutUs')"
                 />
                 <UButton
                     to="https://github.com/tux-inc/Tuxify/releases"
                     size="lg"
-                    color="gray"
+                    color="neutral"
                     variant="ghost"
                     :label="i18n.t('landing.navbar.changelog')"
                 />
                 <UButton
                     to="https://github.com/tux-inc/Tuxify/wiki"
                     size="lg"
-                    color="gray"
+                    color="neutral"
                     variant="ghost"
                     :label="i18n.t('landing.navbar.documentation')"
                 />
                 <UButton
                     to="/integration"
                     size="lg"
-                    color="gray"
+                    color="neutral"
                     variant="ghost"
                     :label="i18n.t('landing.navbar.integration')"
                 />
                 <UButton
                     to="/contact"
                     size="lg"
-                    color="gray"
+                    color="neutral"
                     variant="ghost"
                     :label="i18n.t('landing.navbar.contact')"
                 />
@@ -133,24 +133,26 @@ function isUserLoggedIn() {
                                 ? 'i-heroicons-moon-20-solid'
                                 : 'i-heroicons-sun-20-solid'
                         "
-                        color="gray"
+                        color="neutral"
                         variant="ghost"
                         aria-label="Theme"
                         @click="isDark = !isDark"
                     />
-                    <UDropdown
+                    <UDropdownMenu
                         class="ml-2.5"
                         :items="localesItems"
-                        :ui="{ item: { disabled: 'cursor-text select-text' } }"
-                        :popper="{ placement: 'bottom-start' }"
+                        :ui="{
+                            item: 'data-disabled:cursor-text data-disabled:select-text',
+                        }"
+                        :content="{ side: 'bottom', align: 'start' }"
                     >
                         <UButton
                             icon="i-heroicons-language"
-                            color="gray"
+                            color="neutral"
                             variant="ghost"
                             aria-label="Language"
                         />
-                    </UDropdown>
+                    </UDropdownMenu>
                 </ClientOnly>
                 <!-- The session only exists in the browser: the pre-rendered
                 page shows "Sign in", the client switches to "Go to app". -->

@@ -21,7 +21,7 @@ const toast = useToast();
 const runtimeConfig = useRuntimeConfig();
 const router = useRouter();
 
-import type { FormError, FormSubmitEvent } from "#ui/types";
+import type { FormError, FormSubmitEvent } from "@nuxt/ui";
 const state = ref({
     email: undefined,
 });
@@ -29,7 +29,7 @@ const state = ref({
 const isLoading = ref(false);
 const validate = (state: any): FormError[] => {
     const errors = [];
-    if (!state.email) errors.push({ path: "email", message: "Required" });
+    if (!state.email) errors.push({ name: "email", message: "Required" });
     return errors;
 };
 async function submit(event: FormSubmitEvent<any>) {
@@ -41,7 +41,7 @@ async function submit(event: FormSubmitEvent<any>) {
     if (error.value) {
         isLoading.value = false;
         toast.add({
-            color: "red",
+            color: "error",
             title: `Error ${error.value.statusCode}`,
             description: error.value.data.message,
         });
@@ -86,12 +86,12 @@ async function submit(event: FormSubmitEvent<any>) {
                 @submit="submit"
                 class="flex flex-col gap-4"
             >
-                <UFormGroup :label="i18n.t('auth.form.email')" name="email">
+                <UFormField :label="i18n.t('auth.form.email')" name="email">
                     <UInput
                         v-model="state.email"
                         placeholder="john.doe@example.com"
                     />
-                </UFormGroup>
+                </UFormField>
                 <UButton
                     :label="i18n.t('auth.button.resetPassword')"
                     block

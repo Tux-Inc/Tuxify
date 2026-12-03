@@ -58,7 +58,8 @@ export default defineNuxtConfig({
         },
     },
     ui: {
-        icons: ["heroicons", "mdi"],
+        // DM Sans is self-hosted (css below): no @nuxt/fonts, no Google request
+        fonts: false,
     },
     // self-hosted font: no request to Google Fonts, the mobile app works offline
     css: [
@@ -78,27 +79,48 @@ export default defineNuxtConfig({
             scan: true,
             // used in the locales (not scanned)
             icons: [
-                "heroicons:envelope",
-                "heroicons:globe-alt",
-                "mdi:github",
-                "mdi:linkedin",
-                "mdi:twitter",
-                // used inside the Nuxt UI components (loading, close, select...)
+                "heroicons:arrow-down-20-solid",
+                "heroicons:arrow-left-20-solid",
                 "heroicons:arrow-path-20-solid",
+                "heroicons:arrow-right-20-solid",
+                "heroicons:arrow-up-20-solid",
+                "heroicons:arrow-up-right-20-solid",
                 "heroicons:arrows-up-down-20-solid",
+                "heroicons:bars-3-20-solid",
                 "heroicons:bars-arrow-down-20-solid",
                 "heroicons:bars-arrow-up-20-solid",
                 "heroicons:check-20-solid",
+                "heroicons:check-circle-20-solid",
                 "heroicons:chevron-double-left-20-solid",
                 "heroicons:chevron-double-right-20-solid",
                 "heroicons:chevron-down",
                 "heroicons:chevron-down-20-solid",
                 "heroicons:chevron-left-20-solid",
                 "heroicons:chevron-right-20-solid",
+                "heroicons:chevron-up-20-solid",
                 "heroicons:circle-stack-20-solid",
+                "heroicons:clipboard-document-20-solid",
+                "heroicons:clipboard-document-check-20-solid",
+                "heroicons:computer-desktop-20-solid",
+                "heroicons:ellipsis-horizontal-20-solid",
+                "heroicons:envelope",
+                "heroicons:exclamation-circle-20-solid",
+                "heroicons:exclamation-triangle-20-solid",
+                "heroicons:eye-20-solid",
+                "heroicons:eye-slash-20-solid",
+                "heroicons:globe-alt",
+                "heroicons:information-circle-20-solid",
                 "heroicons:magnifying-glass-20-solid",
                 "heroicons:minus-20-solid",
+                "heroicons:moon-20-solid",
+                "heroicons:plus-20-solid",
+                "heroicons:sun-20-solid",
+                "heroicons:trash-20-solid",
+                "heroicons:x-circle-20-solid",
                 "heroicons:x-mark-20-solid",
+                "mdi:github",
+                "mdi:linkedin",
+                "mdi:twitter",
             ],
             sizeLimitKb: 512,
         },
@@ -108,12 +130,6 @@ export default defineNuxtConfig({
     },
     devServer: {
         port: 8080,
-    },
-    postcss: {
-        plugins: {
-            tailwindcss: {},
-            autoprefixer: {},
-        },
     },
     vite: {
         vue: {

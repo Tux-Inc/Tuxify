@@ -56,7 +56,7 @@ const tooltipPositionStyleMap = {
         <div
             v-if="text != ''"
             v-show="isVisible"
-            class="hidden md:block absolute z-10 inline-block px-3 py-2 text-sm font-medium text-light transition-opacity duration-300 bg-dark rounded-lg shadow-sm dark:bg-light dark:text-dark"
+            class="hidden md:block absolute z-10 inline-block px-3 py-2 text-sm font-medium text-light transition-opacity duration-300 bg-dark rounded-lg shadow-xs dark:bg-light dark:text-dark"
             :class="tooltipPositionStyleMap[position] + ' ' + customClass"
         >
             {{ props.text }}

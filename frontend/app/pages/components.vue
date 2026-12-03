@@ -36,16 +36,16 @@ definePageMeta({
                     label="Button"
                     :trailing="false"
                 />
-                <UButton color="white" variant="solid">Button</UButton>
-                <UButton color="gray" variant="solid">Button</UButton>
-                <UButtonGroup size="sm" orientation="horizontal">
-                    <UButton label="Action" color="white" />
+                <UButton color="neutral" variant="outline">Button</UButton>
+                <UButton color="neutral" variant="subtle">Button</UButton>
+                <UFieldGroup size="sm" orientation="horizontal">
+                    <UButton label="Action" color="neutral" variant="outline" />
                     <UButton
                         icon="i-heroicons-chevron-down-20-solid"
-                        color="gray"
+                        color="neutral" variant="subtle"
                     />
-                </UButtonGroup>
-                <UButton label="Button" color="gray">
+                </UFieldGroup>
+                <UButton label="Button" color="neutral" variant="subtle">
                     <template #leading>
                         <UAvatar
                             src="https://avatars.githubusercontent.com/u/739984?v=4"
@@ -53,7 +53,7 @@ definePageMeta({
                         />
                     </template>
                 </UButton>
-                <UButton label="Button" color="gray">
+                <UButton label="Button" color="neutral" variant="subtle">
                     <template #trailing>
                         <UIcon name="i-heroicons-arrow-right-20-solid" />
                     </template>

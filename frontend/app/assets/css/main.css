@@ -1,5 +1,35 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
 /* DM Sans is self-hosted (@fontsource-variable/dm-sans in nuxt.config.ts):
    no request to Google, and the mobile app works offline. */
+
+/* Theme (was tailwind.config.js): font and site colors. The primary and
+   neutral colors of the components are set in app.config.ts. */
+@theme {
+    --font-sans: "DM Sans Variable", "DM Sans", sans-serif;
+    --color-base-dark: #111827;
+    --color-base-light: #e9f3ff;
+    --color-tint-dark: #1b2329;
+    --color-tint-light: #f5f7fa;
+}
+
+/* Tailwind 3 defaults kept with Tailwind 4 (upgrade guide): gray borders
+   instead of currentColor, pointer cursor on buttons. */
+@layer base {
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+
+    button:not(:disabled),
+    [role="button"]:not(:disabled) {
+        cursor: pointer;
+    }
+}
 
 :root {
     --header-height: 4rem;
@@ -29,11 +59,11 @@
 }
 
 html {
-    background-color: rgb(var(--color-gray-50)/1);
+    background-color: var(--color-gray-50);
 }
 
 html.dark {
-    background-color: rgb(var(--color-gray-900)/1);
+    background-color: var(--color-gray-900);
 }
 
 *::-webkit-scrollbar {
@@ -43,38 +73,26 @@ html.dark {
 }
 
 *::-webkit-scrollbar-track {
-    --tw-bg-opacity: 1;
-    background-color: rgb(var(--color-gray-100)/1);
-    background-color: rgba(var(--color-gray-100)/var(--tw-bg-opacity));
+    background-color: var(--color-gray-100);
 }
 
 *::-webkit-scrollbar-thumb {
-    --tw-bg-opacity: 1;
-    background-color: rgb(var(--color-gray-300)/1);
-    background-color: rgba(var(--color-gray-300)/var(--tw-bg-opacity));
+    background-color: var(--color-gray-300);
     border-radius: .6em;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-    --tw-bg-opacity: 1;
-    background-color: rgb(var(--color-gray-400)/1);
-    background-color: rgba(var(--color-gray-400)/var(--tw-bg-opacity));
+    background-color: var(--color-gray-400);
 }
 
 *.dark ::-webkit-scrollbar-track {
-    --tw-bg-opacity: 1;
-    background-color: rgb(var(--color-gray-800)/1);
-    background-color: rgba(var(--color-gray-800)/var(--tw-bg-opacity));
+    background-color: var(--color-gray-800);
 }
 
 *.dark ::-webkit-scrollbar-thumb {
-    --tw-bg-opacity: 1;
-    background-color: rgb(var(--color-gray-700)/1);
-    background-color: rgba(var(--color-gray-700)/var(--tw-bg-opacity));
+    background-color: var(--color-gray-700);
 }
 
 *.dark ::-webkit-scrollbar-thumb:hover {
-    --tw-bg-opacity: 1;
-    background-color: rgb(var(--color-gray-600)/1);
-    background-color: rgba(var(--color-gray-600)/var(--tw-bg-opacity));
+    background-color: var(--color-gray-600);
 }

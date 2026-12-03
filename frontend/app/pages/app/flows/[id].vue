@@ -29,7 +29,7 @@ const contextualItems = [
         {
             label: "Delete",
             icon: "i-heroicons-trash",
-            click: async () => {
+            onSelect: async () => {
                 await deleteFlow();
                 deleted.value = true;
                 navigateTo("/app/flows");
@@ -44,7 +44,7 @@ async function getFlow(): Promise<IFlow | undefined> {
         if (!res._data) {
             navigateTo("/app/flows");
             toast.add({
-                color: "red",
+                color: "error",
                 icon: "i-heroicons-exclamation-circle",
                 title: `Error`,
                 description: `Flow not found`,
@@ -56,7 +56,7 @@ async function getFlow(): Promise<IFlow | undefined> {
     } catch (e: any) {
         navigateTo("/app/flows");
         toast.add({
-            color: "red",
+            color: "error",
             icon: "i-heroicons-exclamation-circle",
             title: `Error ${e.response?.status}`,
             description: e.response?.statusText,
@@ -74,7 +74,7 @@ async function updateFlow(): Promise<IFlow | undefined> {
         if (!res._data) {
             isSaving.value = false;
             toast.add({
-                color: "red",
+                color: "error",
                 icon: "i-heroicons-exclamation-circle",
                 title: `Error`,
                 description: `Flow not found`,
@@ -86,7 +86,7 @@ async function updateFlow(): Promise<IFlow | undefined> {
     } catch (e: any) {
         isSaving.value = false;
         toast.add({
-            color: "red",
+            color: "error",
             icon: "i-heroicons-exclamation-circle",
             title: `Error ${e.response?.status}`,
             description: e.response?.statusText,
@@ -101,7 +101,7 @@ async function deleteFlow(): Promise<IFlow | undefined> {
         });
         if (!res._data) {
             toast.add({
-                color: "red",
+                color: "error",
                 icon: "i-heroicons-exclamation-circle",
                 title: `Error`,
                 description: `Flow not found`,
@@ -111,7 +111,7 @@ async function deleteFlow(): Promise<IFlow | undefined> {
         }
     } catch (e: any) {
         toast.add({
-            color: "red",
+            color: "error",
             icon: "i-heroicons-exclamation-circle",
             title: `Error ${e.response?.status}`,
             description: e.response?.statusText,
@@ -158,7 +158,7 @@ function flowComponentUpdated(flowData: IBlockFullProps[]) {
                         v-else
                         autofocus
                         v-model="currentFlow.name"
-                        class="text-4xl font-bold text-dark dark:text-light border rounded"
+                        class="text-4xl font-bold text-dark dark:text-light border rounded-sm"
                         @blur="editingName = false"
                     />
                     <span class="text-sm text-gray-500 dark:text-gray-400"
@@ -168,7 +168,7 @@ function flowComponentUpdated(flowData: IBlockFullProps[]) {
 
                 <div class="flex flex-col mt-2">
                     <div class="flex gap-2">
-                        <UToggle v-model="currentFlow.enabled" />
+                        <USwitch v-model="currentFlow.enabled" />
                         <span class="text-sm text-dark dark:text-light">{{
                             currentFlow.enabled ? "Enabled" : "Disabled"
                         }}</span>
@@ -197,7 +197,7 @@ function flowComponentUpdated(flowData: IBlockFullProps[]) {
                         v-else
                         autofocus
                         v-model="currentFlow.description"
-                        class="border rounded text-dark dark:text-light w-full"
+                        class="border rounded-sm text-dark dark:text-light w-full"
                         @blur="editingDescription = false"
                     ></UTextarea>
                 </div>
@@ -220,16 +220,16 @@ function flowComponentUpdated(flowData: IBlockFullProps[]) {
                     icon="i-heroicons-folder-arrow-down"
                     :loading="isSaving"
                 />
-                <UDropdown
+                <UDropdownMenu
                     :items="contextualItems"
-                    :popper="{ placement: 'bottom-start' }"
+                    :content="{ side: 'bottom', align: 'start' }"
                 >
                     <UButton
                         size="md"
-                        color="white"
+                        color="neutral" variant="outline"
                         trailing-icon="i-heroicons-ellipsis-vertical"
                     />
-                </UDropdown>
+                </UDropdownMenu>
             </div>
         </div>
         <div v-if="currentFlow.data">

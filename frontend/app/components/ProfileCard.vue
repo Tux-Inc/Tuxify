@@ -83,7 +83,7 @@ function getUserAlt() {
                 <USkeleton class="h-8 w-72" />
             </div>
             <div class="flex flex-col items-center gap-2 p-5">
-                <USkeleton class="w-16 h-16" :ui="{ rounded: 'rounded-full' }" />
+                <USkeleton class="w-16 h-16 rounded-full" />
                 <USkeleton class="h-6 w-32" />
                 <USkeleton class="h-5 w-48" />
             </div>

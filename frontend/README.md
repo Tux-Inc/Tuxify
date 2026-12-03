@@ -10,7 +10,9 @@ build their flows.
 
 - [Nuxt 4](https://nuxt.com) with Vue 3 and TypeScript, pre-rendered as a
   static site (`nuxt generate`)
-- [Nuxt UI 2](https://ui.nuxt.com) and Tailwind CSS 3, light and dark themes
+- [Nuxt UI 4](https://ui.nuxt.com) and Tailwind CSS 4, light and dark
+  themes (colors and icons in `app/app.config.ts`, theme in
+  `app/assets/css/main.css`)
 - vue-i18n: English and French (`app/locales/`)
 - [Capacitor](https://capacitorjs.com) for the Android and iOS application
 

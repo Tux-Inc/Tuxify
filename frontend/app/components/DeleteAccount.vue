@@ -37,7 +37,7 @@ async function confirmDeletion() {
         );
         open.value = false;
         toast.add({
-            color: "green",
+            color: "success",
             icon: "i-heroicons-check-circle",
             title: i18n.t("app.settings.deleteAccount.success"),
         });
@@ -62,7 +62,7 @@ async function confirmDeletion() {
         </p>
         <div>
             <UButton
-                color="red"
+                color="error"
                 variant="solid"
                 icon="i-heroicons-trash"
                 :label="i18n.t('app.settings.deleteAccount.button')"
@@ -70,47 +70,51 @@ async function confirmDeletion() {
             />
         </div>
 
-        <UModal v-model="open">
-            <form class="p-6 flex flex-col gap-4" @submit.prevent="confirmDeletion">
-                <h2 class="text-xl font-bold text-dark dark:text-light">
-                    {{ i18n.t("app.settings.deleteAccount.modalTitle") }}
-                </h2>
-                <p class="text-sm text-gray-600 dark:text-gray-400">
-                    {{ i18n.t("app.settings.deleteAccount.description") }}
-                </p>
-                <UFormGroup
-                    :label="
-                        usesPassword
-                            ? i18n.t('app.settings.deleteAccount.passwordLabel')
-                            : i18n.t('app.settings.deleteAccount.emailLabel')
-                    "
-                    :error="
-                        failed ? i18n.t('app.settings.deleteAccount.error') : undefined
-                    "
-                >
-                    <UInput
-                        v-model="confirmation"
-                        :type="usesPassword ? 'password' : 'email'"
-                        :autocomplete="usesPassword ? 'current-password' : 'email'"
-                        autofocus
-                    />
-                </UFormGroup>
-                <div class="flex justify-end gap-2">
-                    <UButton
-                        color="gray"
-                        variant="ghost"
-                        :label="i18n.t('app.settings.deleteAccount.cancel')"
-                        @click="open = false"
-                    />
-                    <UButton
-                        type="submit"
-                        color="red"
-                        :loading="deleting"
-                        :disabled="!confirmation"
-                        :label="i18n.t('app.settings.deleteAccount.confirm')"
-                    />
-                </div>
-            </form>
+        <UModal v-model:open="open">
+
+            <template #content>
+                <form class="p-6 flex flex-col gap-4" @submit.prevent="confirmDeletion">
+                    <h2 class="text-xl font-bold text-dark dark:text-light">
+                        {{ i18n.t("app.settings.deleteAccount.modalTitle") }}
+                    </h2>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">
+                        {{ i18n.t("app.settings.deleteAccount.description") }}
+                    </p>
+                    <UFormField
+                        :label="
+                            usesPassword
+                                ? i18n.t('app.settings.deleteAccount.passwordLabel')
+                                : i18n.t('app.settings.deleteAccount.emailLabel')
+                        "
+                        :error="
+                            failed ? i18n.t('app.settings.deleteAccount.error') : undefined
+                        "
+                    >
+                        <UInput
+                            v-model="confirmation"
+                            :type="usesPassword ? 'password' : 'email'"
+                            :autocomplete="usesPassword ? 'current-password' : 'email'"
+                            autofocus
+                        />
+                    </UFormField>
+                    <div class="flex justify-end gap-2">
+                        <UButton
+                            color="neutral"
+                            variant="ghost"
+                            :label="i18n.t('app.settings.deleteAccount.cancel')"
+                            @click="open = false"
+                        />
+                        <UButton
+                            type="submit"
+                            color="error"
+                            :loading="deleting"
+                            :disabled="!confirmation"
+                            :label="i18n.t('app.settings.deleteAccount.confirm')"
+                        />
+                    </div>
+                </form>
+
+            </template>
         </UModal>
     </div>
 </template>

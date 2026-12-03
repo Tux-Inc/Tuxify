@@ -11,7 +11,7 @@ Copyright (c) 2023 Tux Inc.
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 import { ref } from "vue";
-import type { FormError, FormSubmitEvent } from "#ui/types";
+import type { FormError, FormSubmitEvent } from "@nuxt/ui";
 
 const runtimeConfig = useRuntimeConfig();
 const auth = useAuth();
@@ -31,8 +31,8 @@ const isLoading = ref(false);
 const validate = (state: any): FormError[] => {
     const errors = [];
     if (!state.emailOrUsername)
-        errors.push({ path: "email", message: "Required" });
-    if (!state.password) errors.push({ path: "password", message: "Required" });
+        errors.push({ name: "email", message: "Required" });
+    if (!state.password) errors.push({ name: "password", message: "Required" });
     return errors;
 };
 
@@ -41,7 +41,7 @@ async function submit(event: FormSubmitEvent<any>) {
     try {
         await auth.signIn(event.data.emailOrUsername, event.data.password);
         toast.add({
-            color: "green",
+            color: "success",
             icon: "i-heroicons-check-circle",
             title: "Success",
             description: "You are now logged in",
@@ -49,7 +49,7 @@ async function submit(event: FormSubmitEvent<any>) {
         await navigateTo("/app");
     } catch (error: any) {
         toast.add({
-            color: "red",
+            color: "error",
             icon: "i-heroicons-exclamation-triangle",
             title: `Error ${error?.statusCode ?? ""}`,
             description: error?.data?.message ?? "Sign in failed",
@@ -99,13 +99,13 @@ async function ssoSignIn(provider: string) {
                 @submit="submit"
                 class="flex flex-col gap-4"
             >
-                <UFormGroup :label="i18n.t('auth.form.email')" name="email">
+                <UFormField :label="i18n.t('auth.form.email')" name="email">
                     <UInput
                         v-model="state.emailOrUsername"
                         placeholder="john.doe@example.com"
                     />
-                </UFormGroup>
-                <UFormGroup
+                </UFormField>
+                <UFormField
                     :label="i18n.t('auth.form.password')"
                     name="password"
                 >
@@ -114,7 +114,7 @@ async function ssoSignIn(provider: string) {
                         type="password"
                         placeholder="********"
                     />
-                </UFormGroup>
+                </UFormField>
                 <UButton
                     :label="i18n.t('auth.button.signIn')"
                     block
@@ -128,8 +128,8 @@ async function ssoSignIn(provider: string) {
                     block
                     size="lg"
                     to="/auth/sign-up"
-                    color="gray"
-                    variant="solid"
+                    color="neutral"
+                    variant="subtle"
                 />
                 <NuxtLink
                     class="flex items-center justify-center w-full"
@@ -153,8 +153,8 @@ async function ssoSignIn(provider: string) {
                             block
                             size="lg"
                             icon="i-mdi-google"
-                            color="white"
-                            variant="solid"
+                            color="neutral"
+                            variant="outline"
                         />
                         <UButton
                             @click.prevent="ssoSignIn('github')"
@@ -162,8 +162,8 @@ async function ssoSignIn(provider: string) {
                             block
                             size="lg"
                             icon="i-mdi-github"
-                            color="white"
-                            variant="solid"
+                            color="neutral"
+                            variant="outline"
                         />
                     </div>
                 </div>

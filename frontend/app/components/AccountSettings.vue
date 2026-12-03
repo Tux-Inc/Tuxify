@@ -10,7 +10,7 @@ Copyright (c) 2023 Tux Inc.
 
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
-import type { FormError, FormSubmitEvent } from "#ui/types";
+import type { FormError, FormSubmitEvent } from "@nuxt/ui";
 
 const i18n = useI18n();
 
@@ -22,10 +22,10 @@ const state = ref({
 
 const validate = (state: any): FormError[] => {
     const errors = [];
-    if (!state.name) errors.push({ path: "name", message: "Required" });
-    if (!state.email) errors.push({ path: "email", message: "Required" });
-    if (!state.phone) errors.push({ path: "phone", message: "Required" });
-    if (!state.reason) errors.push({ path: "reason", message: "Required" });
+    if (!state.name) errors.push({ name: "name", message: "Required" });
+    if (!state.email) errors.push({ name: "email", message: "Required" });
+    if (!state.phone) errors.push({ name: "phone", message: "Required" });
+    if (!state.reason) errors.push({ name: "reason", message: "Required" });
     return errors;
 };
 
@@ -43,7 +43,7 @@ async function submit(event: FormSubmitEvent<any>) {
           {{ i18n.t("app.settings.account.description") }}
         </p>
         <div class="grid md:grid-cols-2 sm:grid-cols-1 gap-8">
-            <UFormGroup
+            <UFormField
                 :label="i18n.t('app.settings.account.title')"
             >
                 <UInput
@@ -52,26 +52,26 @@ async function submit(event: FormSubmitEvent<any>) {
                         i18n.t('app.settings.account.placeholders.name')
                     "
                 />
-            </UFormGroup>
-            <UFormGroup
+            </UFormField>
+            <UFormField
                 :label="i18n.t('app.settings.account.labels.email')"
             >
                 <UInput
                     v-model="state.email"
                     placeholder="john.doe@example.com"
                 />
-            </UFormGroup>
+            </UFormField>
         </div>
         <div class="mt-5 grid md:grid-cols-3 sm:grid-cols-1 gap-8">
-            <UFormGroup :label="i18n.t('app.settings.account.labels.password')">
+            <UFormField :label="i18n.t('app.settings.account.labels.password')">
                 <UInput
                     v-model="state.password"
                     :placeholder="
                         i18n.t('app.settings.account.placeholders.password')
                     "
                 />
-            </UFormGroup>
-            <UFormGroup
+            </UFormField>
+            <UFormField
                 :label="i18n.t('app.settings.account.labels.newPassword')"
             >
                 <UInput
@@ -80,8 +80,8 @@ async function submit(event: FormSubmitEvent<any>) {
                         i18n.t('app.settings.account.placeholders.newPassword')
                     "
                 />
-            </UFormGroup>
-            <UFormGroup
+            </UFormField>
+            <UFormField
                 :label="
                     i18n.t('app.settings.account.labels.confirmNewPassword')
                 "
@@ -94,7 +94,7 @@ async function submit(event: FormSubmitEvent<any>) {
                         )
                     "
                 />
-            </UFormGroup>
+            </UFormField>
         </div>
         <div class="mt-5 flex justify-end items-center text-center">
             <UButton type="button" label="Change" />

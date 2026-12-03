@@ -33,11 +33,13 @@ Copyright (c) 2023 Tux Inc.
 </style>
 
 <template>
-    <NuxtLayout>
-        <main>
-            <NuxtLoadingIndicator />
-            <NuxtPage />
-        </main>
-        <UNotifications />
-    </NuxtLayout>
+    <!-- UApp: toasts, tooltips and modals of Nuxt UI (was UNotifications) -->
+    <UApp>
+        <NuxtLayout>
+            <main>
+                <NuxtLoadingIndicator />
+                <NuxtPage />
+            </main>
+        </NuxtLayout>
+    </UApp>
 </template>

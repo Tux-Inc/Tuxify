@@ -43,11 +43,13 @@ function removeActionReaction(uuid: string) {
 </script>
 
 <template>
-    <UModal v-model="isAvailableListOpen">
-        <AppFlowBlockAvailable
-            :type="flowBlocks.length === 0 ? 'action' : 'reaction'"
-            @flow-add-block="addActionReaction"
-        />
+    <UModal v-model:open="isAvailableListOpen">
+        <template #content>
+            <AppFlowBlockAvailable
+                :type="flowBlocks.length === 0 ? 'action' : 'reaction'"
+                @flow-add-block="addActionReaction"
+            />
+        </template>
     </UModal>
     <div class="flex flex-col">
         <div

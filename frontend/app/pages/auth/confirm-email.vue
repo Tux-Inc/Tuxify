@@ -25,14 +25,14 @@ async function confirmEmail() {
     );
     if (error.value) {
         toast.add({
-            color: "red",
+            color: "error",
             icon: "i-heroicons-exclamation-triangle",
             title: `Error ${error.value.statusCode}`,
             description: error.value.data.message,
         });
     } else {
         toast.add({
-            color: "green",
+            color: "success",
             icon: "i-heroicons-check",
             title: "Success",
             description: "Email confirmed, please sign in",
