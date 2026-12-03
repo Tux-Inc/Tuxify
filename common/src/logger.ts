@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2023 Tux Inc.
 
+import { activeTraceIds } from "./telemetry/propagation.js";
 import { ConsoleLogger, type LogLevel } from "@nestjs/common";
 import { currentRequestId } from "./correlation.js";
 
@@ -49,12 +50,16 @@ export class ServiceLogger extends ConsoleLogger {
     ): ReturnType<ConsoleLogger["getJsonLogObject"]> & {
         service: string;
         requestId?: string;
+        traceId?: string;
+        spanId?: string;
     } {
         const requestId = currentRequestId();
         return {
             ...super.getJsonLogObject(message, options),
             service: this.service,
             ...(requestId ? { requestId } : {}),
+            // links the line to its trace (OpenTelemetry), when tracing is on
+            ...activeTraceIds(),
         };
     }
 

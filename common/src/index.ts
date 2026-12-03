@@ -20,5 +20,6 @@ export * from "./kv.js";
 export * from "./flow-events.js";
 export * from "./health.js";
 export * from "./correlation.js";
+export * from "./telemetry/propagation.js";
 export * from "./logger.js";
 export * from "./users.js";

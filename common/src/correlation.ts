@@ -9,6 +9,13 @@ import type {
     NestInterceptor,
 } from "@nestjs/common";
 import { Observable } from "rxjs";
+import {
+    SpanKind,
+    SpanStatusCode,
+    context as otelContext,
+    trace,
+} from "@opentelemetry/api";
+import { extractTraceContext, tracer } from "./telemetry/propagation.js";
 
 /**
  * Correlation id of a request: assigned by the gateway (or taken from a valid
@@ -67,11 +74,10 @@ export class RequestIdInterceptor implements NestInterceptor {
         next: CallHandler,
     ): Observable<unknown> {
         if (currentRequestId()) return next.handle();
+        if (context.getType() === "rpc")
+            return this.interceptRpc(context, next);
         let requestId: string | undefined;
-        if (context.getType() === "rpc") {
-            const headers = context.switchToRpc().getContext()?.getHeaders?.();
-            requestId = sanitizeRequestId(headers?.get?.(REQUEST_ID_HEADER));
-        } else if (context.getType() === "http") {
+        if (context.getType() === "http") {
             const http = context.switchToHttp();
             requestId = requestIdFrom(
                 http.getRequest()?.headers?.[REQUEST_ID_HEADER],
@@ -88,5 +94,50 @@ export class RequestIdInterceptor implements NestInterceptor {
         return new Observable((subscriber) =>
             runWithRequestId(id, () => next.handle().subscribe(subscriber)),
         );
+    }
+
+    /**
+     * A NATS message: runs the handler with the request id of its headers and
+     * in a span that continues the sender's trace (no-op without the SDK).
+     */
+    private interceptRpc(
+        context: ExecutionContext,
+        next: CallHandler,
+    ): Observable<unknown> {
+        const rpc = context.switchToRpc().getContext();
+        const headers = rpc?.getHeaders?.();
+        const subject: string = rpc?.getSubject?.() ?? "nats";
+        const requestId = sanitizeRequestId(headers?.get?.(REQUEST_ID_HEADER));
+        const parent = extractTraceContext(headers);
+        return new Observable((subscriber) => {
+            const span = tracer().startSpan(
+                subject,
+                {
+                    kind: SpanKind.CONSUMER,
+                    attributes: {
+                        "messaging.system": "nats",
+                        "messaging.destination.name": subject,
+                    },
+                },
+                parent,
+            );
+            const run = () =>
+                otelContext.with(trace.setSpan(parent, span), () =>
+                    next.handle().subscribe({
+                        next: (value) => subscriber.next(value),
+                        error: (error: unknown) => {
+                            span.recordException(error as Error);
+                            span.setStatus({ code: SpanStatusCode.ERROR });
+                            span.end();
+                            subscriber.error(error);
+                        },
+                        complete: () => {
+                            span.end();
+                            subscriber.complete();
+                        },
+                    }),
+                );
+            return requestId ? runWithRequestId(requestId, run) : run();
+        });
     }
 }

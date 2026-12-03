@@ -24,12 +24,16 @@
         "@tuxify/common": "workspace:*",
         "mongoose": "^9.13.1",
         "@nats-io/jetstream": "catalog:",
+        "@opentelemetry/api": "catalog:",
         "@nats-io/transport-node": "catalog:",
         "reflect-metadata": "catalog:",
         "rxjs": "catalog:",
         "uuid": "^9.0.1"
     },
     "devDependencies": {
+        "@opentelemetry/sdk-metrics": "catalog:",
+        "@opentelemetry/sdk-node": "catalog:",
+        "@opentelemetry/sdk-trace": "catalog:",
         "@nestjs/cli": "catalog:",
         "@nestjs/schematics": "catalog:",
         "@nestjs/testing": "catalog:",
