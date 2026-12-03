@@ -16,7 +16,17 @@ import { Oauth2Service } from "./oauth2.service.js";
 import { UsersModule } from "../users/users.module.js";
 import { Oauth2Controller } from "./oauth2.controller.js";
 import { ClientsModule, Transport } from "@nestjs/microservices";
-import { natsConnection } from "@tuxify/common";
+import { natsConnection, openKvBucket } from "@tuxify/common";
+import { ConfigService } from "@nestjs/config";
+import {
+    APP_EXCHANGE_STORE,
+    APP_EXCHANGE_TTL_MS,
+    MemoryAppExchangeStore,
+    NatsKvAppExchangeStore,
+} from "./app-exchange.js";
+
+/** NATS KV bucket of the one-time codes of the mobile app logins. */
+export const APP_EXCHANGE_BUCKET = "auth-oauth-exchange";
 
 @Module({
     imports: [
@@ -37,7 +47,22 @@ import { natsConnection } from "@tuxify/common";
         ]),
     ],
     controllers: [Oauth2Controller],
-    providers: [Oauth2Service],
+    providers: [
+        Oauth2Service,
+        {
+            // shared by the replicas in NATS KV; in memory for the unit tests
+            provide: APP_EXCHANGE_STORE,
+            inject: [ConfigService],
+            useFactory: (config: ConfigService) =>
+                config.get<boolean>("natsKv")
+                    ? new NatsKvAppExchangeStore(() =>
+                          openKvBucket(APP_EXCHANGE_BUCKET, {
+                              maxAgeMs: APP_EXCHANGE_TTL_MS,
+                          }),
+                      )
+                    : new MemoryAppExchangeStore(),
+        },
+    ],
 })
 
 /* The Oauth2Module class is exported for use in a TypeScript module. */

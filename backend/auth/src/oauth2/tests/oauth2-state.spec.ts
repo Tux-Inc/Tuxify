@@ -14,6 +14,8 @@ import {
 } from "@nestjs/platform-fastify";
 import { Oauth2Controller } from "../oauth2.controller.js";
 import { Oauth2Service } from "../oauth2.service.js";
+import { createHash } from "node:crypto";
+import { APP_EXCHANGE_STORE, MemoryAppExchangeStore } from "../app-exchange.js";
 
 const COOKIE_SECRET = "cookie-secret-for-tests";
 
@@ -27,6 +29,7 @@ const stateCookieOf = (res: {
 
 describe("OAuth login state", () => {
     let app: NestFastifyApplication;
+    const exchanges = new MemoryAppExchangeStore();
     const getUserData = vi.fn(async () => ({
         name: "Jane",
         email: "jane@example.com",
@@ -57,6 +60,7 @@ describe("OAuth login state", () => {
             controllers: [Oauth2Controller],
             providers: [
                 { provide: Oauth2Service, useValue: oauth2Service },
+                { provide: APP_EXCHANGE_STORE, useValue: exchanges },
                 {
                     provide: ConfigService,
                     useValue: { get: (key: string) => config[key] ?? null },
@@ -151,5 +155,115 @@ describe("OAuth login state", () => {
             401,
         );
         expect(getUserData).not.toHaveBeenCalled();
+    });
+
+    describe("mobile app (system browser, one-time code, PKCE)", () => {
+        const verifier = "v".repeat(20) + "-verifier-of-the-app-1234567890";
+        const challenge = createHash("sha256")
+            .update(verifier)
+            .digest("base64url");
+
+        /** Login from the app: start, provider callback, code from the link. */
+        async function appLogin(provider = "google") {
+            const res = await app.inject({
+                method: "GET",
+                url: `/api/auth/ext/${provider}?client=app&code_challenge=${challenge}&code_challenge_method=S256`,
+            });
+            expect(res.statusCode).toBe(307);
+            const state = new URL(
+                res.headers.location as string,
+            ).searchParams.get("state");
+            const cookie = ([res.headers["set-cookie"]].flat() as string[])
+                .map((c) => c.split(";")[0])
+                .join("; ");
+            const cb = await callback(state, cookie, provider);
+            return cb;
+        }
+
+        const exchange = (body: Record<string, unknown>) =>
+            app.inject({
+                method: "POST",
+                url: "/api/auth/ext/exchange",
+                payload: body,
+            });
+
+        it("sends the app a one-time code instead of the refresh cookie", async () => {
+            const cb = await appLogin();
+            expect(cb.statusCode).toBe(302);
+            const location = new URL(cb.headers.location as string);
+            expect(location.origin + location.pathname).toBe(
+                "http://localhost:8080/oauth/app",
+            );
+            expect(location.searchParams.get("code")).toHaveLength(43);
+            const setCookies = [cb.headers["set-cookie"]].flat() as string[];
+            expect(setCookies.some((c) => c?.startsWith("rf="))).toBe(false);
+            // the app cookie is cleared, like the state
+            expect(setCookies.find((c) => c?.startsWith("oauth_app="))).toMatch(
+                /Expires=Thu, 01 Jan 1970/,
+            );
+        });
+
+        it("exchanges the code with the verifier for the refresh cookie, once", async () => {
+            const code = new URL(
+                (await appLogin()).headers.location as string,
+            ).searchParams.get("code");
+            const ok = await exchange({ code, code_verifier: verifier });
+            expect(ok.statusCode).toBe(204);
+            const refresh = (
+                [ok.headers["set-cookie"]].flat() as string[]
+            ).find((c) => c?.startsWith("rf="));
+            expect(refresh).toMatch(/^rf=refresh-token\.[^;]+;/);
+            expect(refresh).toMatch(/HttpOnly/i);
+            // single use
+            expect(
+                (await exchange({ code, code_verifier: verifier })).statusCode,
+            ).toBe(401);
+        });
+
+        it("refuses a code without the right verifier (intercepted link)", async () => {
+            const code = new URL(
+                (await appLogin()).headers.location as string,
+            ).searchParams.get("code");
+            const other = "w".repeat(43);
+            expect(
+                (await exchange({ code, code_verifier: other })).statusCode,
+            ).toBe(401);
+            // used up by the failed attempt
+            expect(
+                (await exchange({ code, code_verifier: verifier })).statusCode,
+            ).toBe(401);
+        });
+
+        it("requires an S256 challenge to start an app login", async () => {
+            for (const query of [
+                "client=app",
+                "client=app&code_challenge=short",
+                `client=app&code_challenge=${challenge}&code_challenge_method=plain`,
+            ]) {
+                const res = await app.inject({
+                    method: "GET",
+                    url: `/api/auth/ext/google?${query}`,
+                });
+                expect(res.statusCode).toBe(400);
+            }
+        });
+
+        it("rejects malformed exchanges", async () => {
+            expect((await exchange({})).statusCode).toBe(400);
+            expect(
+                (await exchange({ code: "x", code_verifier: "too-short" }))
+                    .statusCode,
+            ).toBe(400);
+            expect(
+                (await exchange({ code: "unknown", code_verifier: verifier }))
+                    .statusCode,
+            ).toBe(401);
+        });
+
+        it("keeps the web login unchanged (no client=app)", async () => {
+            const { state, cookie } = await start();
+            const res = await callback(state, cookie);
+            expect(res.headers.location).toBe("http://localhost:8080/oauth");
+        });
     });
 });

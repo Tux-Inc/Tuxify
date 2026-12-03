@@ -125,6 +125,8 @@ export function config(): IConfig {
         },
         testing,
         oauth2: {
+            // default: <domain>/oauth/app (see Oauth2Controller)
+            appRedirect: process.env.OAUTH_APP_REDIRECT || undefined,
             microsoft:
                 isUndefined(process.env.MICROSOFT_CLIENT_ID) ||
                 isUndefined(process.env.MICROSOFT_CLIENT_SECRET)

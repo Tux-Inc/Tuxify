@@ -10,9 +10,13 @@ Copyright (c) 2023 Tux Inc.
 */
 
 import {
+    BadRequestException,
+    Body,
     Controller,
     Get,
     HttpStatus,
+    Inject,
+    Post,
     Query,
     Req,
     Res,
@@ -38,6 +42,22 @@ import { OAuthProvidersEnum } from "../users/enums/oauth-providers.enum.js";
 import { ApiNotFoundResponse, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { FastifyThrottlerGuard } from "../auth/guards/fastify-throttler.guard.js";
 import { IAuthResponseTokensInterface } from "./interfaces/auth-response-tokens.interface.js";
+import {
+    APP_EXCHANGE_STORE,
+    APP_EXCHANGE_TTL_MS,
+    type AppExchangeStore,
+    isCodeChallenge,
+    isCodeVerifier,
+    newExchangeCode,
+    redeem,
+} from "./app-exchange.js";
+
+/** Query of the login start: client=app and the PKCE challenge for the app. */
+interface LoginStartQuery {
+    client?: string;
+    code_challenge?: string;
+    code_challenge_method?: string;
+}
 
 /* The `Oauth2Controller` class handles OAuth2 authentication and redirects users
 to the respective OAuth providers for login and callback. */
@@ -48,11 +68,14 @@ export class Oauth2Controller {
     /** Signed cookie binding an OAuth login to the browser that started it. */
     private static readonly STATE_COOKIE = "oauth_state";
     private static readonly STATE_TTL_SECONDS = 600;
+    /** Signed cookie: the login runs for the mobile app, with this challenge. */
+    private static readonly APP_COOKIE = "oauth_app";
 
     private readonly url: string;
     private readonly cookieName: string;
     private readonly refreshTime: number;
     private readonly testing: boolean;
+    private readonly appRedirect: string;
 
     /**
      * The constructor initializes the class with necessary dependencies and
@@ -69,11 +92,17 @@ export class Oauth2Controller {
     constructor(
         private readonly oauth2Service: Oauth2Service,
         private readonly configService: ConfigService,
+        @Inject(APP_EXCHANGE_STORE)
+        private readonly appExchanges: AppExchangeStore,
     ) {
         this.url = `${this.configService.get<string>("domain")}`;
         this.cookieName = this.configService.get<string>("REFRESH_COOKIE");
         this.refreshTime = this.configService.get<number>("jwt.refresh.time");
         this.testing = this.configService.get<boolean>("testing");
+        // App Link / Universal Link that opens the mobile app
+        this.appRedirect =
+            this.configService.get<string>("oauth2.appRedirect") ??
+            `${this.url}/oauth/app`;
     }
 
     @Public()
@@ -96,8 +125,11 @@ export class Oauth2Controller {
      * @returns the result of the `startRedirect` method with the `res` parameter
      * and the `OAuthProvidersEnum.MICROSOFT` argument.
      */
-    public microsoft(@Res() res: FastifyReply): FastifyReply {
-        return this.startRedirect(res, OAuthProvidersEnum.MICROSOFT);
+    public microsoft(
+        @Query() query: LoginStartQuery,
+        @Res() res: FastifyReply,
+    ): FastifyReply {
+        return this.startRedirect(res, OAuthProvidersEnum.MICROSOFT, query);
     }
 
     @Public()
@@ -136,7 +168,14 @@ export class Oauth2Controller {
                 provider,
                 cbQuery,
             );
-        return this.loginAndRedirect(res, provider, mail, displayName, tokens);
+        return this.loginAndRedirect(
+            req,
+            res,
+            provider,
+            mail,
+            displayName,
+            tokens,
+        );
     }
 
     @Public()
@@ -159,8 +198,11 @@ export class Oauth2Controller {
      * @returns the result of the `startRedirect` method with the `res` parameter
      * and the `OAuthProvidersEnum.GOOGLE` argument.
      */
-    public google(@Res() res: FastifyReply): FastifyReply {
-        return this.startRedirect(res, OAuthProvidersEnum.GOOGLE);
+    public google(
+        @Query() query: LoginStartQuery,
+        @Res() res: FastifyReply,
+    ): FastifyReply {
+        return this.startRedirect(res, OAuthProvidersEnum.GOOGLE, query);
     }
 
     @Public()
@@ -199,7 +241,7 @@ export class Oauth2Controller {
                 provider,
                 cbQuery,
             );
-        return this.loginAndRedirect(res, provider, email, name, tokens);
+        return this.loginAndRedirect(req, res, provider, email, name, tokens);
     }
 
     @Public()
@@ -222,8 +264,11 @@ export class Oauth2Controller {
      * @returns the result of the `startRedirect` method with the `res` parameter
      * and the `OAuthProvidersEnum.FACEBOOK` argument.
      */
-    public facebook(@Res() res: FastifyReply): FastifyReply {
-        return this.startRedirect(res, OAuthProvidersEnum.FACEBOOK);
+    public facebook(
+        @Query() query: LoginStartQuery,
+        @Res() res: FastifyReply,
+    ): FastifyReply {
+        return this.startRedirect(res, OAuthProvidersEnum.FACEBOOK, query);
     }
 
     @Public()
@@ -260,7 +305,7 @@ export class Oauth2Controller {
                 provider,
                 cbQuery,
             );
-        return this.loginAndRedirect(res, provider, email, name, tokens);
+        return this.loginAndRedirect(req, res, provider, email, name, tokens);
     }
 
     @Public()
@@ -283,8 +328,11 @@ export class Oauth2Controller {
      * @returns the result of the `startRedirect` method with the `res` and
      * `OAuthProvidersEnum.GITHUB` parameters.
      */
-    public github(@Res() res: FastifyReply): FastifyReply {
-        return this.startRedirect(res, OAuthProvidersEnum.GITHUB);
+    public github(
+        @Query() query: LoginStartQuery,
+        @Res() res: FastifyReply,
+    ): FastifyReply {
+        return this.startRedirect(res, OAuthProvidersEnum.GITHUB, query);
     }
 
     @Public()
@@ -324,7 +372,7 @@ export class Oauth2Controller {
                 provider,
                 cbQuery,
             );
-        return this.loginAndRedirect(res, provider, email, name, tokens);
+        return this.loginAndRedirect(req, res, provider, email, name, tokens);
     }
 
     /**
@@ -342,7 +390,27 @@ export class Oauth2Controller {
     private startRedirect(
         res: FastifyReply,
         provider: OAuthProvidersEnum,
+        query: LoginStartQuery = {},
     ): FastifyReply {
+        if (query.client === "app") {
+            // the app proves at the exchange that it started this login
+            if (
+                !isCodeChallenge(query.code_challenge) ||
+                (query.code_challenge_method ?? "S256") !== "S256"
+            ) {
+                throw new BadRequestException(
+                    "The app must send an S256 code_challenge",
+                );
+            }
+            res.setCookie(Oauth2Controller.APP_COOKIE, query.code_challenge, {
+                httpOnly: true,
+                sameSite: "lax",
+                secure: !this.testing,
+                signed: true,
+                path: Oauth2Controller.statePath(provider),
+                maxAge: Oauth2Controller.STATE_TTL_SECONDS,
+            });
+        }
         // A new random state per login, bound to this browser by a signed cookie.
         const state = randomBytes(32).toString("base64url");
         res.setCookie(Oauth2Controller.STATE_COOKIE, state, {
@@ -402,6 +470,7 @@ export class Oauth2Controller {
      * @returns a FastifyReply object.
      */
     private async loginAndRedirect(
+        req: FastifyRequest,
         res: FastifyReply,
         provider: OAuthProvidersEnum,
         email: string,
@@ -414,6 +483,20 @@ export class Oauth2Controller {
             name,
             tokens,
         );
+        const challenge = this.appChallenge(req, res, provider);
+        if (challenge) {
+            // Mobile app: the system browser does not share its cookies with the
+            // app, which gets a one-time code through an App / Universal Link.
+            const code = newExchangeCode();
+            await this.appExchanges.put(code, {
+                refreshToken,
+                challenge,
+                expiresAt: Date.now() + APP_EXCHANGE_TTL_MS,
+            });
+            const target = new URL(this.appRedirect);
+            target.searchParams.set("code", code);
+            return res.status(HttpStatus.FOUND).redirect(target.toString());
+        }
         // No token in the URL: the refresh token goes in the httpOnly cookie, and the
         // frontend /oauth page gets an access token from /api/auth/refresh-access.
         return setRefreshCookie(
@@ -427,5 +510,67 @@ export class Oauth2Controller {
         )
             .status(HttpStatus.FOUND)
             .redirect(`${this.url}/oauth`);
+    }
+
+    /** Challenge of an app login (signed cookie set at the start), cleared. */
+    private appChallenge(
+        req: FastifyRequest,
+        res: FastifyReply,
+        provider: OAuthProvidersEnum,
+    ): string | null {
+        const raw = req.cookies?.[Oauth2Controller.APP_COOKIE];
+        if (!raw) return null;
+        res.clearCookie(Oauth2Controller.APP_COOKIE, {
+            path: Oauth2Controller.statePath(provider),
+        });
+        const cookie = req.unsignCookie(raw);
+        return cookie.valid && isCodeChallenge(cookie.value)
+            ? cookie.value
+            : null;
+    }
+
+    @Public()
+    @Post("exchange")
+    @ApiResponse({
+        description:
+            "Mobile app: exchanges the one-time code of an OAuth login for the refresh cookie",
+        status: HttpStatus.NO_CONTENT,
+    })
+
+    /**
+     * Mobile app, end of an OAuth login: the code received through the App /
+     * Universal Link and the PKCE verifier give the refresh cookie (in the
+     * app's cookie store); the app then calls /api/auth/refresh-access like
+     * the web /oauth page. A code works once, for 60 seconds.
+     */
+    public async exchange(
+        @Body() body: { code?: unknown; code_verifier?: unknown },
+        @Res() res: FastifyReply,
+    ): Promise<FastifyReply> {
+        const { code, code_verifier: verifier } = body ?? {};
+        if (
+            typeof code !== "string" ||
+            code.length > 128 ||
+            !isCodeVerifier(verifier)
+        ) {
+            throw new BadRequestException(
+                "code and code_verifier are required",
+            );
+        }
+        const refreshToken = await redeem(this.appExchanges, code, verifier);
+        if (!refreshToken) {
+            throw new UnauthorizedException("Invalid or expired code");
+        }
+        return setRefreshCookie(
+            res,
+            {
+                name: this.cookieName,
+                maxAge: this.refreshTime,
+                secure: !this.testing,
+            },
+            refreshToken,
+        )
+            .status(HttpStatus.NO_CONTENT)
+            .send();
     }
 }

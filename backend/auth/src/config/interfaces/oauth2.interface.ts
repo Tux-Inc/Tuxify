@@ -20,4 +20,6 @@ export interface IOAuth2 {
     readonly google: IClient | null;
     readonly facebook: IClient | null;
     readonly github: IClient | null;
+    /** Where the mobile app gets its one-time code (App / Universal Link). */
+    readonly appRedirect?: string;
 }
