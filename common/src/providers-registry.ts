@@ -7,8 +7,23 @@
  * a flow step name or a URL parameter must never be able to reach an internal
  * subject such as `auth.jwt.verify` or `providers.*.getTokens`.
  */
-export const PROVIDER_NAMES = ["google", "github", "microsoft"] as const;
-export type ProviderName = (typeof PROVIDER_NAMES)[number];
+import { GITHUB_PROVIDER } from "./providers/github.js";
+import { GOOGLE_PROVIDER } from "./providers/google.js";
+import { MICROSOFT_PROVIDER } from "./providers/microsoft.js";
+import type { ProviderManifest } from "./providers/define-provider.js";
+
+/** Manifests of every provider (see providers/): the single source of truth. */
+export const PROVIDERS = [
+    GOOGLE_PROVIDER,
+    GITHUB_PROVIDER,
+    MICROSOFT_PROVIDER,
+] as const;
+
+export type ProviderName = (typeof PROVIDERS)[number]["name"];
+
+export const PROVIDER_NAMES: readonly ProviderName[] = PROVIDERS.map(
+    (provider) => provider.name,
+);
 
 export function isProviderName(value: unknown): value is ProviderName {
     return (
@@ -17,27 +32,37 @@ export function isProviderName(value: unknown): value is ProviderName {
     );
 }
 
-/** `provider.<name>.<action|reaction>.<segment>[.<segment>...]`, lowercase segments only. */
-export const PROVIDER_STEP_NAME =
-    /^provider\.(google|github|microsoft)\.(action|reaction)\.[a-z0-9]+(\.[a-z0-9]+)*$/;
+/** Manifest of a provider, or undefined for an unknown name. */
+export function providerManifest(name: unknown): ProviderManifest | undefined {
+    return PROVIDERS.find((provider) => provider.name === name);
+}
 
-/** True when `name` is a provider action or reaction subject (optionally of the given type). */
+/** Type of every declared step, by NATS subject. */
+const STEP_TYPES = new Map<string, "action" | "reaction">(
+    PROVIDERS.flatMap((provider) =>
+        [...provider.actions, ...provider.reactions].map(
+            (step) => [step.name, step.type] as const,
+        ),
+    ),
+);
+
+/**
+ * True when `name` is an action or a reaction declared by a provider
+ * (optionally of the given type). Only these subjects may come from a user.
+ */
 export function isProviderStepName(
     name: unknown,
     type?: "action" | "reaction",
 ): name is string {
     if (typeof name !== "string") return false;
-    const match = PROVIDER_STEP_NAME.exec(name);
-    return match !== null && (type === undefined || match[2] === type);
+    const declared = STEP_TYPES.get(name);
+    return declared !== undefined && (type === undefined || declared === type);
 }
 
 /** Webhook scopes accepted on `POST /providers/:provider/action/:scope`. */
-export const WEBHOOK_SCOPES: Readonly<Record<ProviderName, readonly string[]>> =
-    {
-        google: ["gmail.receive"],
-        microsoft: ["outlook", "todo"],
-        github: [],
-    };
+export const WEBHOOK_SCOPES = Object.fromEntries(
+    PROVIDERS.map((provider) => [provider.name, provider.webhooks]),
+) as Readonly<Record<ProviderName, readonly string[]>>;
 
 export function isWebhookScope(provider: unknown, scope: unknown): boolean {
     return (
