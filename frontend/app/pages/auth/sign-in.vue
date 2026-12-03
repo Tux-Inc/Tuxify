@@ -59,7 +59,11 @@ async function submit(event: FormSubmitEvent<any>) {
     }
 }
 
+const nativeOAuth = useNativeOAuth();
+
 async function ssoSignIn(provider: string) {
+    // in the app: system browser and one-time code (useNativeOAuth)
+    if (nativeOAuth.isNative()) return nativeOAuth.start(provider);
     navigateTo(
         `${runtimeConfig.public.API_AUTH_BASE_URL}/api/auth/ext/${provider}`,
         { external: true },
@@ -162,6 +166,15 @@ async function ssoSignIn(provider: string) {
                             block
                             size="lg"
                             icon="i-mdi-github"
+                            color="neutral"
+                            variant="outline"
+                        />
+                        <UButton
+                            @click.prevent="ssoSignIn('apple')"
+                            :label="i18n.t('auth.sso.apple')"
+                            block
+                            size="lg"
+                            icon="i-mdi-apple"
                             color="neutral"
                             variant="outline"
                         />

@@ -10,6 +10,20 @@ Copyright (c) 2023 Tux Inc.
 
 import { existsSync, readFileSync } from "node:fs";
 
+/**
+ * App Links (Android) and Universal Links (iOS): the files that let the app
+ * open /oauth/app are generated only when their values are known (they are
+ * set at build time, see the Mobile section of README.md).
+ */
+const appLinks = {
+    appId: process.env.APP_ID || "com.tuxinc.tuxify",
+    appleTeamId: process.env.APPLE_TEAM_ID || "",
+    androidSha256: (process.env.ANDROID_CERT_SHA256 || "")
+        .split(",")
+        .map((fingerprint) => fingerprint.trim())
+        .filter(Boolean),
+};
+
 export default defineNuxtConfig({
     compatibilityDate: "2026-12-03",
     ssr: true,
@@ -28,7 +42,20 @@ export default defineNuxtConfig({
     // nitro: {
     //     compressPublicAssets: true,
     // },
+    nitro: {
+        prerender: {
+            routes: [
+                ...(appLinks.androidSha256.length
+                    ? ["/.well-known/assetlinks.json"]
+                    : []),
+                ...(appLinks.appleTeamId
+                    ? ["/.well-known/apple-app-site-association"]
+                    : []),
+            ],
+        },
+    },
     runtimeConfig: {
+        appLinks,
         public: {
             API_BASE_URL: process.env.API_BASE_URL || "https://tuxify.tux-inc.com/api",
             API_AUTH_BASE_URL:

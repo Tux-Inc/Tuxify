@@ -73,6 +73,9 @@ jobs:
                       SERVICE=${{ matrix.service }}
                       API_BASE_URL=${{ vars.PUBLIC_SITE_URL && format('{0}/api', vars.PUBLIC_SITE_URL) || '' }}
                       API_AUTH_BASE_URL=${{ vars.PUBLIC_SITE_URL }}
+                      APP_ID=${{ vars.APP_ID }}
+                      APPLE_TEAM_ID=${{ vars.APPLE_TEAM_ID }}
+                      ANDROID_CERT_SHA256=${{ vars.ANDROID_CERT_SHA256 }}
                   push: true
                   # linux/amd64,linux/arm64 for ARM nodes (repository variable)
                   platforms: ${{ vars.IMAGE_PLATFORMS || 'linux/amd64' }}

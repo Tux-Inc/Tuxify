@@ -11,7 +11,10 @@ android {
     namespace = "com.tuxinc.tuxify"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.tuxinc.tuxify"
+        // app id (decided before the first upload, TODO D3): -PappId=... or APP_ID
+        applicationId((project.findProperty("appId") ?: System.getenv("APP_ID") ?: "com.tuxinc.tuxify").toString())
+        // host of the App Links (/oauth/app at the end of an OAuth sign-in)
+        manifestPlaceholders = [appLinkHost: (project.findProperty("appLinkHost") ?: System.getenv("APP_LINK_HOST") ?: "tuxify.tux-inc.com").toString()]
         minSdkVersion rootProject.ext.minSdkVersion
         // set by the mobile pipeline: ./gradlew bundleRelease -PversionCode=42 -PversionName=1.2.0
         versionCode((project.findProperty("versionCode") ?: "1").toString().toInteger())

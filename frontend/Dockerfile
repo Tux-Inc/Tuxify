@@ -18,7 +18,13 @@ RUN pnpm install --frozen-lockfile --offline --filter "{./frontend}..."
 # Defaults: nuxt.config.ts (https://tuxify.tux-inc.com/api and /api/auth).
 ARG API_BASE_URL
 ARG API_AUTH_BASE_URL
+# App Links / Universal Links files (/.well-known), generated when set
+ARG APP_ID
+ARG APPLE_TEAM_ID
+ARG ANDROID_CERT_SHA256
 RUN API_BASE_URL="$API_BASE_URL" API_AUTH_BASE_URL="$API_AUTH_BASE_URL" \
+    APP_ID="$APP_ID" APPLE_TEAM_ID="$APPLE_TEAM_ID" \
+    ANDROID_CERT_SHA256="$ANDROID_CERT_SHA256" \
     pnpm --filter ./frontend generate
 
 # Unprivileged nginx (uid 101, port 8080): the pod runs as non-root.

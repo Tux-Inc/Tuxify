@@ -122,6 +122,7 @@ component). Optional secrets left empty keep their feature off.
 | `NESTSV_MAILER_SMTP_HOST`, `NESTSV_MAILER_SMTP_PORT`, `NESTSV_MAILER_SMTP_USER` | for emails | SMTP provider |
 | `GMAIL_PUBSUB_TOPIC` | for the Gmail trigger | `projects/<project>/topics/<topic>` |
 | `CORS_ORIGINS` | no | default: `PUBLIC_SITE_URL` |
+| `APP_ID`, `APPLE_TEAM_ID`, `ANDROID_CERT_SHA256` | for the mobile app | App Links / Universal Links files of the site (`/.well-known`, see `frontend/README.md`, Mobile) |
 | `LOG_LEVEL` | no | `info` (default), `debug`... |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | no | OTLP/HTTP endpoint of a telemetry backend (traces, metrics); empty: OpenTelemetry off |
 | `NESTSV_AUTH_THROTTLE_TTL`, `NESTSV_AUTH_THROTTLE_LIMIT` | no | rate limit of the auth routes (default 20 requests / 60 s) |
