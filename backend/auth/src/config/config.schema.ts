@@ -48,4 +48,5 @@ export const validationSchema = Joi.object({
     FACEBOOK_CLIENT_SECRET: Joi.string().optional(),
     GH_CLIENT_ID: Joi.string().optional(),
     GH_CLIENT_SECRET: Joi.string().optional(),
+    OAUTH_APP_REDIRECT: Joi.string().uri().optional(),
 });
