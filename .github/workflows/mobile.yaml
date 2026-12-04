@@ -2,7 +2,7 @@
 # Copyright (c) 2023 Tux Inc.
 
 # Restricted beta of the mobile app: a signed build for each store, uploaded
-# to its test track (Google Play internal track, TestFlight). On a v* tag (the
+# to its test track (Google Play internal track, TestFlight). On a vX.Y.Z tag (the
 # version of the stores comes from it) or by hand. Each job needs its secrets
 # (environment "stores", see docs/en/Deployment.md): without them it stops with
 # a notice instead of failing.
@@ -10,7 +10,8 @@ name: Mobile beta
 
 on:
     push:
-        tags: ["v*"]
+        # release tags only (v1.2.0): not the dated tags of 2023 (v2023-10-10-...)
+        tags: ["v[0-9]+.[0-9]+.[0-9]+"]
     workflow_dispatch:
         inputs:
             platforms:
