@@ -1,28 +1,25 @@
+# SPDX-License-Identifier: MIT
 # File Name: docker-compose.yml
 # Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 # Creation Date: 2023
 # Description: Docker compose file for the Tuxify project
 # Copyright (c) 2023 Tux Inc.
-#
-# Permission is hereby granted, free of charge, to any person obtaining a copy
-# of this software and associated documentation files (the 'Software'), to deal
-# in the Software without restriction, including without limitation the rights
-# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-# copies of the Software, and to permit persons to whom the Software is
-# furnished to do so, subject to the following conditions:
-#
-# The above copyright notice and this permission notice shall be included in
-# all copies or substantial portions of the Software.
-#
-# THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-# THE SOFTWARE.
 
-version: "3"
+# Every Node service runs from the same development image (Dockerfile.dev),
+# which holds the whole pnpm workspace; only the sources are mounted.
+x-dev-build: &dev-build
+  context: .
+  dockerfile: Dockerfile.dev
+
+# Environment of every Node service: NATS credentials (set NATS_TOKEN in .env
+# to override the local development default) and OpenTelemetry, off unless
+# OTEL_EXPORTER_OTLP_ENDPOINT is set (e.g. http://tuxify-otel:4318 with the
+# "observability" profile below).
+x-infra-secrets: &infra-secrets
+  # Local development defaults, not secrets: each one is written only here. # ggignore
+  NATS_TOKEN: &nats-token ${NATS_TOKEN:-tuxify-local-dev-nats} # ggignore
+  NODE_OPTIONS: --import @tuxify/common/telemetry
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
 
 services:
   # PostgreSQL auth database
@@ -36,7 +33,11 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
     volumes:
       - auth_data:/var/lib/postgresql/data
-      - ./dabatase/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     networks:
       - tuxify-network
 
@@ -50,17 +51,21 @@ services:
       POSTGRES_USER: ${NESTSV_PROVIDERS_POSTGRES_USER}
       POSTGRES_DB: ${NESTSV_PROVIDERS_POSTGRES_DB}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - providers_data:/var/lib/postgresql/data
-      - ./dabatase/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     networks:
       - tuxify-network
 
   # MongoDB Flows database
   api_flows_db:
     container_name: tuxify-api-flows-db
-    image: mongo:latest
+    image: mongo:8.0
     restart: unless-stopped
     command: --quiet
     environment:
@@ -71,47 +76,63 @@ services:
       - flows_data:/data/db
       - ./database/init.js:/docker-entrypoint-initdb.d/init.js:ro
     ports:
-      - "27017:27017"
+      - "127.0.0.1:27017:27017"
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
     networks:
       - tuxify-network
 
-  # Redis auth cache
-  api_auth_cache:
-    container_name: tuxify-api-auth-cache
-    image: redis:latest
-    restart: unless-stopped
-    ports:
-      - "6379:6379"
-    networks:
-      - tuxify-network
-
-  # Nest microservices NATS transport server
+  # NATS: messages between the services, and JetStream for the KV buckets
+  # (auth: revoked tokens, rate limit counters)
   api_nats:
     container_name: tuxify-api-nats
-    image: nats:latest
+    image: nats:2.15
     restart: unless-stopped
+    command: ["--auth", *nats-token, "--jetstream", "--store_dir", "/data", "-m", "8222"]
+    volumes:
+      - nats_data:/data
     ports:
-      - "4222:4222"
-      - "8222:8222"
-      - "6222:6222"
+      - "127.0.0.1:4222:4222"
+      - "127.0.0.1:8222:8222"
+      - "127.0.0.1:6222:6222"
+    networks:
+      - tuxify-network
+
+  # Traces, metrics and logs in Grafana (Tempo, Prometheus, Loki), for
+  # development only: docker compose --profile observability up -d otel
+  # then http://localhost:3001 (admin / admin)
+  otel:
+    container_name: tuxify-otel
+    image: grafana/otel-lgtm:0.41.2
+    profiles: [observability]
+    ports:
+      - "127.0.0.1:3001:3000"
+      - "127.0.0.1:4318:4318"
     networks:
       - tuxify-network
 
   # Nest API services
   api_gateway:
     container_name: tuxify-api-gateway
-    build:
-      context: ./backend/gateway
-      dockerfile: Dockerfile.dev
+    build: *dev-build
+    image: tuxify-dev:local
+    environment: *infra-secrets
     restart: unless-stopped
-    command: npm run start:dev --watch-preserve-output
-    working_dir: /usr/src/app
+    command: pnpm start:dev
+    working_dir: /repo/backend/gateway
     ports:
-      - "3000:3000"
-      - "8000:8000"
+      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:8000:8000"
     volumes:
-      - ./backend/gateway:/usr/src/app
-      - /usr/src/app/node_modules
+      - ./backend/gateway:/repo/backend/gateway
+      - /repo/backend/gateway/node_modules
+    depends_on:
+      api_nats:
+        condition: service_started
     networks:
       - tuxify-network
     env_file:
@@ -120,15 +141,18 @@ services:
   # Mailer microservice
   api_mailer:
     container_name: tuxify-api-mailer
-    build:
-      context: ./backend/mailer
-      dockerfile: Dockerfile.dev
+    build: *dev-build
+    image: tuxify-dev:local
+    environment: *infra-secrets
     restart: unless-stopped
-    command: npm run start:dev --watch-preserve-output
-    working_dir: /usr/src/app
+    command: pnpm start:dev
+    working_dir: /repo/backend/mailer
     volumes:
-      - ./backend/mailer:/usr/src/app
-      - /usr/src/app/node_modules
+      - ./backend/mailer:/repo/backend/mailer
+      - /repo/backend/mailer/node_modules
+    depends_on:
+      api_nats:
+        condition: service_started
     networks:
       - tuxify-network
     env_file:
@@ -137,20 +161,22 @@ services:
   # Auth microservice
   api_auth:
     container_name: tuxify-api-auth
-    build:
-      context: ./backend/auth
-      dockerfile: Dockerfile.dev
+    build: *dev-build
+    image: tuxify-dev:local
+    environment: *infra-secrets
     restart: unless-stopped
-    command: npm run start:dev --watch-preserve-output
-    working_dir: /usr/src/app
+    command: pnpm start:dev
+    working_dir: /repo/backend/auth
     ports:
-      - ${NESTSV_AUTH_PORT}:${NESTSV_AUTH_PORT}
+      - "127.0.0.1:${NESTSV_AUTH_PORT}:${NESTSV_AUTH_PORT}"
     volumes:
-      - ./backend/auth:/usr/src/app
-      - /usr/src/app/node_modules
+      - ./backend/auth:/repo/backend/auth
+      - /repo/backend/auth/node_modules
     depends_on:
-      - api_auth_db
-      - api_auth_cache
+      api_auth_db:
+        condition: service_healthy
+      api_nats:
+        condition: service_started
     networks:
       - tuxify-network
     env_file:
@@ -159,17 +185,20 @@ services:
   # Flows microservice
   api_flows:
     container_name: tuxify-api-flows
-    build:
-      context: ./backend/flows
-      dockerfile: Dockerfile.dev
+    build: *dev-build
+    image: tuxify-dev:local
+    environment: *infra-secrets
     restart: unless-stopped
-    command: npm run start:dev --watch-preserve-output
-    working_dir: /usr/src/app
+    command: pnpm start:dev
+    working_dir: /repo/backend/flows
     volumes:
-      - ./backend/flows:/usr/src/app
-      - /usr/src/app/node_modules
+      - ./backend/flows:/repo/backend/flows
+      - /repo/backend/flows/node_modules
     depends_on:
-      - api_flows_db
+      api_flows_db:
+        condition: service_healthy
+      api_nats:
+        condition: service_started
     networks:
       - tuxify-network
     env_file:
@@ -178,19 +207,22 @@ services:
   # Providers microservice
   api_providers:
     container_name: tuxify-api-providers
-    build:
-      context: ./backend/providers
-      dockerfile: Dockerfile.dev
+    build: *dev-build
+    image: tuxify-dev:local
+    environment: *infra-secrets
     restart: unless-stopped
-    command: npm run start:dev --watch-preserve-output
-    working_dir: /usr/src/app
+    command: pnpm start:dev
+    working_dir: /repo/backend/providers
     ports:
-      - ${NESTSV_PROVIDERS_PORT}:${NESTSV_PROVIDERS_PORT}
+      - "127.0.0.1:${NESTSV_PROVIDERS_PORT}:${NESTSV_PROVIDERS_PORT}"
     volumes:
-      - ./backend/providers:/usr/src/app
-      - /usr/src/app/node_modules
+      - ./backend/providers:/repo/backend/providers
+      - /repo/backend/providers/node_modules
     depends_on:
-      - api_providers_db
+      api_providers_db:
+        condition: service_healthy
+      api_nats:
+        condition: service_started
     networks:
       - tuxify-network
     env_file:
@@ -199,19 +231,22 @@ services:
   # Google provider
   api_google:
     container_name: tuxify-api-google
-    build:
-      context: ./backend/external-providers/google
-      dockerfile: Dockerfile.dev
+    build: *dev-build
+    image: tuxify-dev:local
+    environment: *infra-secrets
     restart: unless-stopped
-    command: npm run start:dev --watch-preserve-output
-    working_dir: /usr/src/app
+    command: pnpm start:dev
+    working_dir: /repo/backend/external-providers/google
     ports:
-      - ${NESTSV_GOOGLE_PORT}:${NESTSV_GOOGLE_PORT}
+      - "127.0.0.1:${NESTSV_GOOGLE_PORT}:${NESTSV_GOOGLE_PORT}"
     volumes:
-      - ./backend/external-providers/google:/usr/src/app
-      - /usr/src/app/node_modules
+      - ./backend/external-providers/google:/repo/backend/external-providers/google
+      - /repo/backend/external-providers/google/node_modules
     depends_on:
-      - api_providers
+      api_providers:
+        condition: service_started
+      api_nats:
+        condition: service_started
     networks:
       - tuxify-network
     env_file:
@@ -220,19 +255,22 @@ services:
   # Github provider
   api_github:
     container_name: tuxify-api-github
-    build:
-      context: ./backend/external-providers/github
-      dockerfile: Dockerfile.dev
+    build: *dev-build
+    image: tuxify-dev:local
+    environment: *infra-secrets
     restart: unless-stopped
-    command: npm run start:dev --watch-preserve-output
-    working_dir: /usr/src/app
+    command: pnpm start:dev
+    working_dir: /repo/backend/external-providers/github
     ports:
-      - ${NESTSV_GITHUB_PORT}:${NESTSV_GITHUB_PORT}
+      - "127.0.0.1:${NESTSV_GITHUB_PORT}:${NESTSV_GITHUB_PORT}"
     volumes:
-      - ./backend/external-providers/github:/usr/src/app
-      - /usr/src/app/node_modules
+      - ./backend/external-providers/github:/repo/backend/external-providers/github
+      - /repo/backend/external-providers/github/node_modules
     depends_on:
-      - api_providers
+      api_providers:
+        condition: service_started
+      api_nats:
+        condition: service_started
     networks:
       - tuxify-network
     env_file:
@@ -241,19 +279,22 @@ services:
   # Microsoft provider
   api_microsoft:
     container_name: tuxify-api-microsoft
-    build:
-      context: ./backend/external-providers/microsoft
-      dockerfile: Dockerfile.dev
+    build: *dev-build
+    image: tuxify-dev:local
+    environment: *infra-secrets
     restart: unless-stopped
-    command: npm run start:dev --watch-preserve-output
-    working_dir: /usr/src/app
+    command: pnpm start:dev
+    working_dir: /repo/backend/external-providers/microsoft
     ports:
-      - ${NESTSV_MICROSOFT_PORT}:${NESTSV_MICROSOFT_PORT}
+      - "127.0.0.1:${NESTSV_MICROSOFT_PORT}:${NESTSV_MICROSOFT_PORT}"
     volumes:
-      - ./backend/external-providers/microsoft:/usr/src/app
-      - /usr/src/app/node_modules
+      - ./backend/external-providers/microsoft:/repo/backend/external-providers/microsoft
+      - /repo/backend/external-providers/microsoft/node_modules
     depends_on:
-      - api_providers
+      api_providers:
+        condition: service_started
+      api_nats:
+        condition: service_started
     networks:
       - tuxify-network
     env_file:
@@ -262,18 +303,22 @@ services:
   # Nuxt Frontend
   frontend:
     container_name: tuxify-frontend
-    image: node:latest
+    build: *dev-build
+    image: tuxify-dev:local
     restart: unless-stopped
-    command: yarn dev
-    working_dir: /usr/src/app
+    command: pnpm dev --host 0.0.0.0
+    working_dir: /repo/frontend
     ports:
-      - "8080:8080"
-      - "24678:24678"
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:24678:24678"
     volumes:
-      - ./frontend:/usr/src/app
-      - ./frontend/node_modules:/usr/src/app/node_modules
+      - ./frontend:/repo/frontend
+      - /repo/frontend/node_modules
+      - /repo/frontend/.nuxt
+      - /repo/frontend/.output
     depends_on:
-      - api_gateway
+      api_gateway:
+        condition: service_started
     networks:
       - tuxify-network
     env_file:
@@ -284,6 +329,7 @@ networks:
     driver: bridge
 
 volumes:
+  nats_data:
   auth_data:
   flows_data:
   providers_data:

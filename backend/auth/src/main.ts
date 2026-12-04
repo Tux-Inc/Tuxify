@@ -1,28 +1,12 @@
 /*
+SPDX-License-Identifier: LGPL-3.0-or-later
 File Name: main.ts
 Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 Creation Date: 2023
 Description: Main file of the authentication microservice
 
+Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the 'Software'), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 */
 
 import {
@@ -31,15 +15,21 @@ import {
 } from "@nestjs/platform-fastify";
 import * as process from "process";
 import fastifyCors from "@fastify/cors";
-import { AppModule } from "./app.module";
+import { corsOptions } from "./config/cors.js";
+import { AppModule } from "./app.module.js";
+import { MikroORM } from "@mikro-orm/core";
 import { NestFactory } from "@nestjs/core";
 import fastifyCookie from "@fastify/cookie";
 import fastifyHelmet from "@fastify/helmet";
 import { ConfigService } from "@nestjs/config";
 import { ValidationPipe } from "@nestjs/common";
-import { Transport } from "@nestjs/microservices";
-import fastifyCsrfProtection from "@fastify/csrf-protection";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import {
+    RequestIdInterceptor,
+    ServiceLogger,
+    connectNatsMicroservice,
+    trustProxySetting,
+} from "@tuxify/common";
 
 /**
  * The `bootstrap` function sets up a Nest.js application with Fastify as the
@@ -47,50 +37,61 @@ import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
  * documentation, connects to a NATS microservice, and starts the application
  * listening on a specified port.
  */
+/** TRUST_PROXY for Fastify: "N" (number of proxies) becomes a hop check. */
+function fastifyTrustProxy() {
+    const setting = trustProxySetting();
+    if (typeof setting === "number") {
+        return (_address: string, hop: number) => hop < setting;
+    }
+    return setting ?? false;
+}
+
 async function bootstrap() {
     const app = await NestFactory.create<NestFastifyApplication>(
         AppModule,
-        new FastifyAdapter(),
+        // client IP from X-Forwarded-For behind the ingress (rate limits)
+        new FastifyAdapter({ trustProxy: fastifyTrustProxy() }),
         {
-            snapshot: true,
+            logger: new ServiceLogger("auth"),
+            // dependency graph for Nest Devtools, kept in memory: only when asked for
+            snapshot: process.env.NEST_DEVTOOLS === "true",
         },
     );
-    const whitelist = ["http://localhost:8080", "https://tuxify.fr"];
     const configService = app.get(ConfigService);
     app.register(fastifyCookie, {
         secret: configService.get<string>("COOKIE_SECRET"),
     });
     app.register(fastifyHelmet);
-    app.register(fastifyCsrfProtection, {
-        cookieOpts: { signed: true },
-        sessionPlugin: "@fastify/session",
-    });
-    app.register(fastifyCors, {
-        credentials: true,
-        origin: whitelist,
-    });
+    app.register(fastifyCors, corsOptions());
+    // correlation id of the HTTP requests (sent by the client or created)
+    app.useGlobalInterceptors(new RequestIdInterceptor());
     app.useGlobalPipes(
         new ValidationPipe({
             transform: true,
         }),
     );
 
-    const swaggerConfig = new DocumentBuilder()
-        .setTitle("Tuxify Authentication API")
-        .setDescription("OAuth2.0 authentication API microservice")
-        .setVersion("1.0.0")
-        .addBearerAuth()
-        .addTag("Authentication API")
-        .build();
-    const document = SwaggerModule.createDocument(app, swaggerConfig);
-    SwaggerModule.setup("api/docs", app, document);
+    // API documentation only when asked for (local development), not in production.
+    if (process.env.SWAGGER_ENABLED === "true") {
+        const swaggerConfig = new DocumentBuilder()
+            .setTitle("Tuxify Authentication API")
+            .setDescription("OAuth2.0 authentication API microservice")
+            .setVersion("1.0.0")
+            .addBearerAuth()
+            .addTag("Authentication API")
+            .build();
+        const document = SwaggerModule.createDocument(app, swaggerConfig);
+        SwaggerModule.setup("api/docs", app, document);
+    }
 
-    app.connectMicroservice({
-        transport: Transport.NATS,
-        options: {
-            servers: [process.env.NATS_SERVER_URL || "nats://localhost:4222"],
-        },
-    });
+    // NATS microservice, with the correlation id of the incoming messages
+    connectNatsMicroservice(app);
+
+    // Bring the database schema up to date before serving (one replica). The
+    // tests use an in-memory SQLite database whose schema they create directly.
+    if (process.env.AUTH_DB_DRIVER !== "sqlite") {
+        await app.get(MikroORM).migrator.up();
+    }
 
     app.startAllMicroservices();
 

@@ -1,54 +1,27 @@
 # Flows
 
-## Intro
+Stores the users' flows and runs them: when an action fires, it calls the reactions of the matching flows in order, with the outputs of the previous steps.
 
-This is the source code for the
-tutorial [Nest Authentication with OAuth2.0](https://dev.to/tugascript/nestjs-authentication-with-oauth20-adding-external-providers-2kj).
-This is the 5<sup>th</sup> and last part on a 5 part series, where we will build a production level NestJS OAuth2
-service.
+Storage: MongoDB (Mongoose).
 
-### Contents
+## Durable execution (NATS JetStream)
 
-This contains the code for a fastify based REST Authentication API, with local and external OAuth2.0 authentication.
+| Stream | Subject | Content |
+| --- | --- | --- |
+| `FLOW_EVENTS` | `events.flows.trigger` | triggers, published by google, microsoft and the gateway (manual trigger) |
+| `FLOW_RUNS` | `runs.flows.step` | one message per step to run (copy of the flow's steps, outputs so far) |
+| `FLOW_RUNS` | `runs.flows.dead` | runs abandoned, with the reason |
 
-## Local Setup
+- A trigger waits in `FLOW_EVENTS` while this service is down. The same event published twice within two minutes (same source id, e.g. the Gmail message id) is stored once.
+- Each step is acknowledged on its own once its reaction answered. A failing step is retried after 5 s, 30 s, 2 min and 10 min, from that step only; then it goes to `runs.flows.dead`. A flow that cannot succeed (invalid reference, unknown reaction) goes there at once.
+- At least once: if the service stops between a reaction and its acknowledgement, that reaction runs again.
+- Messages are kept 7 days. Code: `src/runs/` (consumers `flows-triggers` and `flows-steps`).
 
-1. Install the dependencies:
-   ```bash
-   $ yarn install
-   ```
-2. Create a .env file with all the fields equal to the [example](.env.example).
-3. Run the app in development mode:
-   ```bash
-   $ yarn start:dev
-   ```
+## Development
 
-## Testing
-
-**All Unit tests:**
+From the repository root (see the main [README](../../README.md) for the environment and Docker Compose):
 
 ```bash
-$ yarn test
+pnpm --filter @tuxify/flows start:dev   # watch mode
+pnpm --filter @tuxify/flows test        # unit tests
 ```
-
-**Individual Unit test:**
-
-```bash
-$ yarn test service-name.service.spec.ts
-```
-
-**Coverage:**
-
-```bash
-$ yarn test:cov
-```
-
-**E2E tests:**
-
-```bash
-$ yarn test:e2e
-```
-
-## License
-
-The code of this tutorial is licensed under the GNU LGPLv3 - see the [LICENSE](LICENSE) file for details.

@@ -1,28 +1,12 @@
 /*
+SPDX-License-Identifier: LGPL-3.0-or-later
 File Name: auth.service.ts
 Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 Creation Date: 2023
 Description: Service for authentification and authorization
 
+Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the 'Software'), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 */
 
 import {
@@ -35,30 +19,30 @@ import dayjs from "dayjs";
 import { compare } from "bcrypt";
 import { Cache } from "cache-manager";
 import { isEmail } from "class-validator";
-import { EmailDto } from "./dtos/email.dto";
-import { SignInDto } from "./dtos/sign-in.dto";
-import { SignUpDto } from "./dtos/sign-up.dto";
+import { EmailDto } from "./dtos/email.dto.js";
+import { SignInDto } from "./dtos/sign-in.dto.js";
+import { SignUpDto } from "./dtos/sign-up.dto.js";
 import { ConfigService } from "@nestjs/config";
-import { JwtService } from "../jwt/jwt.service";
+import { JwtService } from "../jwt/jwt.service.js";
 import { ClientProxy } from "@nestjs/microservices";
 import { RpcException } from "@nestjs/microservices";
 import { CACHE_MANAGER } from "@nestjs/cache-manager";
-import { UsersService } from "../users/users.service";
-import { CommonService } from "../common/common.service";
-import { SLUG_REGEX } from "../common/consts/regex.const";
-import { UserEntity } from "../users/entities/user.entity";
-import { ConfirmEmailDto } from "./dtos/confirm-email.dto";
-import { TokenTypeEnum } from "../jwt/enums/token-type.enum";
-import { ResetPasswordDto } from "./dtos/reset-password.dto";
-import { ChangePasswordDto } from "./dtos/change-password.dto";
-import { IAuthResult } from "./interfaces/auth-result.interface";
-import { IMessage } from "../common/interfaces/message.interface";
-import { UserResetPasswordDto } from "./dtos/user-reset-password.dto";
-import { isNull, isUndefined } from "../common/utils/validation.util";
-import { IEmailToken } from "../jwt/interfaces/email-token.interface";
-import { OAuthProvidersEnum } from "../users/enums/oauth-providers.enum";
-import { ICredentials } from "../users/interfaces/credentials.interface";
-import { IRefreshToken } from "../jwt/interfaces/refresh-token.interface";
+import { UsersService } from "../users/users.service.js";
+import { CommonService } from "../common/common.service.js";
+import { SLUG_REGEX } from "../common/consts/regex.const.js";
+import { UserEntity } from "../users/entities/user.entity.js";
+import { ConfirmEmailDto } from "./dtos/confirm-email.dto.js";
+import { TokenTypeEnum } from "../jwt/enums/token-type.enum.js";
+import { ResetPasswordDto } from "./dtos/reset-password.dto.js";
+import { ChangePasswordDto } from "./dtos/change-password.dto.js";
+import { IAuthResult } from "./interfaces/auth-result.interface.js";
+import { IMessage } from "../common/interfaces/message.interface.js";
+import { UserResetPasswordDto } from "./dtos/user-reset-password.dto.js";
+import { isNull, isUndefined } from "../common/utils/validation.util.js";
+import { IEmailToken } from "../jwt/interfaces/email-token.interface.js";
+import { OAuthProvidersEnum } from "../users/enums/oauth-providers.enum.js";
+import { ICredentials } from "../users/interfaces/credentials.interface.js";
+import { IRefreshToken } from "../jwt/interfaces/refresh-token.interface.js";
 
 /* The AuthService class is responsible for handling user authentication and
 authorization, including sign up, sign in, token verification, password reset,

@@ -1,28 +1,12 @@
 /*
+SPDX-License-Identifier: LGPL-3.0-or-later
 File Name: oauth2.service.ts
 Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 Creation Date: 2023
 Description: Service for oauth2
 
+Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the 'Software'), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 */
 
 import {
@@ -34,18 +18,18 @@ import {
 import { AxiosError } from "axios";
 import { HttpService } from "@nestjs/axios";
 import { ConfigService } from "@nestjs/config";
-import { JwtService } from "../jwt/jwt.service";
+import { JwtService } from "../jwt/jwt.service.js";
 import { catchError, firstValueFrom } from "rxjs";
-import { OAuthClass } from "./classes/oauth.class";
+import { OAuthClass } from "./classes/oauth.class.js";
 import { ClientProxy } from "@nestjs/microservices";
-import { UsersService } from "../users/users.service";
-import { IClient } from "./interfaces/client.interface";
-import { CommonService } from "../common/common.service";
-import { isNull } from "../common/utils/validation.util";
-import { ICallbackQuery } from "./interfaces/callback-query.interface";
-import { OAuthProvidersEnum } from "../users/enums/oauth-providers.enum";
-import { LocalUserProviderTokensDto } from "./dtos/local-user-provider-tokens.dto";
-import { IAuthResponseTokensInterface } from "./interfaces/auth-response-tokens.interface";
+import { UsersService } from "../users/users.service.js";
+import { IClient } from "@tuxify/common";
+import { CommonService } from "../common/common.service.js";
+import { isNull } from "../common/utils/validation.util.js";
+import { ICallbackQuery } from "./interfaces/callback-query.interface.js";
+import { OAuthProvidersEnum } from "../users/enums/oauth-providers.enum.js";
+import { LocalUserProviderTokensDto } from "./dtos/local-user-provider-tokens.dto.js";
+import { IAuthResponseTokensInterface } from "./interfaces/auth-response-tokens.interface.js";
 
 /* The `Oauth2Service` class is responsible for handling OAuth2 authentication and
 authorization for multiple providers such as Microsoft, Google, Facebook, and
@@ -152,8 +136,11 @@ export class Oauth2Service {
      * you want to get the authorization URL.
      * @returns The authorization URL for the specified OAuth provider.
      */
-    public getAuthorizationUrl(provider: OAuthProvidersEnum): string {
-        return this.getOAuth(provider).authorizationUrl;
+    public getAuthorizationUrl(
+        provider: OAuthProvidersEnum,
+        state: string,
+    ): string {
+        return this.getOAuth(provider).authorizationUrl(state);
     }
 
     /**
@@ -174,8 +161,8 @@ export class Oauth2Service {
         provider: OAuthProvidersEnum,
         cbQuery: ICallbackQuery,
     ): Promise<T> {
-        const { code, state } = cbQuery;
-        const tokens = await this.getAccessToken(provider, code, state);
+        // The state has already been checked by Oauth2Controller (cookie).
+        const tokens = await this.getAccessToken(provider, cbQuery.code);
         const userData = await firstValueFrom(
             this.httpService
                 .get<T>(this.getOAuth(provider).dataUrl, {
@@ -267,14 +254,8 @@ export class Oauth2Service {
     private async getAccessToken(
         provider: OAuthProvidersEnum,
         code: string,
-        state: string,
     ): Promise<IAuthResponseTokensInterface> {
         const oauth = this.getOAuth(provider);
-
-        if (state !== oauth.state) {
-            throw new UnauthorizedException("Corrupted state");
-        }
-
         return await this.commonService.throwInternalError(
             oauth.getToken(code),
         );

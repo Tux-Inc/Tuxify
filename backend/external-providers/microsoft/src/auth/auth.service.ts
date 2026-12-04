@@ -1,38 +1,27 @@
 /*
+ * SPDX-License-Identifier: MIT
  * File Name: auth.service.ts
  * Author: neptos
  * Creation Date: 2023
  *
  * Copyright (c) 2023 Tux Inc. (backend)
  *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
- * THE SOFTWARE.
  */
 
-import { randomBytes } from "crypto";
 import { HttpService } from "@nestjs/axios";
+import { lastValueFrom } from "rxjs";
 import { Injectable, Logger } from "@nestjs/common";
-import { ProviderEntity } from "./dtos/provider.dto";
+import {
+    AddProvider,
+    AddProviderCallback,
+    AddedProvider,
+    IProvider,
+    ProviderEntity,
+    REFRESH_REVOKED,
+    RefreshRevoked,
+    expiresInSeconds,
+} from "@tuxify/common";
 import { RpcException } from "@nestjs/microservices";
-import { AddProvider } from "./dtos/add-provider.dto";
-import { AddedProvider } from "./dtos/added-provider.dto";
-import { IProvider } from "./interfaces/provider.interface";
-import { AddProviderCallback } from "./dtos/add-provider-callback.dto";
 
 /* The AuthService class is responsible for handling authentication and
 authorization with Microsoft services. */
@@ -76,46 +65,14 @@ export class AuthService {
      */
     constructor(private readonly httpService: HttpService) {}
 
-    /**
-     * The function `genState` generates a unique state string by concatenating a
-     * random hexadecimal string with a user ID.
-     * @param {number} userId - The `userId` parameter is of type `number` and
-     * represents the unique identifier of a user.
-     * @returns a string that consists of two parts separated by a period. The
-     * first part is a randomly generated 16-byte string encoded in hexadecimal
-     * format, and the second part is the userId passed as a parameter to the
-     * function.
-     */
-    private static genState(userId: number): string {
-        return `${randomBytes(16).toString("hex")}.${userId}`;
-    }
-
-    /**
-     * The function `getTokens` is an asynchronous function that takes in a code
-     * and state as parameters, and returns a Promise that resolves to an object
-     * containing the userId, accessToken, and refreshToken.
-     * @param {string} code - The code parameter is a string that represents the
-     * authorization code received from Microsoft after the user has successfully
-     * authenticated and authorized the application.
-     * @param {string} state - The `state` parameter is a string that is generated
-     * by the client and passed to the server during the authorization process. It
-     * is used to maintain the state of the user's session and prevent cross-site
-     * request forgery attacks. In this code, the `state` parameter is expected to
-     * be in the
-     * @returns an object of type `AddedProvider` with the properties `userId`,
-     * `accessToken`, and `refreshToken`.
-     */
+    /** Exchanges the authorisation code for the tokens of the given user. */
     private async getTokens(
         code: string,
-        state: string,
+        userId: number,
     ): Promise<AddedProvider> {
-        if (!code || !state)
-            throw new RpcException(
-                "Invalid code or state received from Microsoft",
-            );
-        const [nonce, userId] = state.split(".");
-        if (!nonce || !userId)
-            throw new RpcException("Invalid state received from Microsoft");
+        if (!code || !Number.isSafeInteger(userId)) {
+            throw new RpcException("Invalid Microsoft callback");
+        }
         const params = {
             client_id: process.env.MICROSOFT_CLIENT_ID,
             client_secret: process.env.MICROSOFT_CLIENT_SECRET,
@@ -137,9 +94,11 @@ export class AuthService {
                 .toPromise();
             const { access_token, refresh_token } = data;
             return {
-                userId: parseInt(userId),
+                userId,
                 accessToken: access_token,
                 refreshToken: refresh_token,
+                accountId: await this.getAccountEmail(access_token),
+                expiresAt: expiresInSeconds(data.expires_in),
             };
         } catch (e) {
             throw new RpcException(e.message);
@@ -156,6 +115,7 @@ export class AuthService {
      * @returns a string that represents the authentication URL.
      */
     async addProvider(addProvider: AddProvider): Promise<string> {
+        if (!addProvider.state) throw new RpcException("Missing OAuth state");
         this.logger.log("Sending authentication URL to client");
         const url = `${AuthService.authProviderEndpoints.authorizeHost}${AuthService.authProviderEndpoints.authorizePath}`;
         const params = {
@@ -163,7 +123,8 @@ export class AuthService {
             response_type: "code",
             redirect_uri: `${process.env.API_BASE_URL}/providers/microsoft/callback`,
             scope: AuthService.scopes.join(" "),
-            state: AuthService.genState(addProvider.userId),
+            // Created and checked by the gateway.
+            state: addProvider.state,
         };
         const queryParams = new URLSearchParams(params).toString();
         return `${url}?${queryParams}`;
@@ -183,8 +144,9 @@ export class AuthService {
         addProviderCallback: AddProviderCallback,
     ): Promise<AddedProvider> {
         this.logger.log("Callback received from Microsoft");
-        const { code, state } = addProviderCallback;
-        const tokensUser: AddedProvider = await this.getTokens(code, state);
+        // The gateway has verified the state: the user comes from the message.
+        const { code, userId } = addProviderCallback;
+        const tokensUser: AddedProvider = await this.getTokens(code, userId);
         this.logger.log(
             `Tokens received from Microsoft for user ${tokensUser.userId}`,
         );
@@ -203,7 +165,7 @@ export class AuthService {
      */
     async refreshTokens(
         providerEntity: ProviderEntity,
-    ): Promise<ProviderEntity> {
+    ): Promise<ProviderEntity | RefreshRevoked> {
         const params = {
             client_id: process.env.MICROSOFT_CLIENT_ID,
             client_secret: process.env.MICROSOFT_CLIENT_SECRET,
@@ -227,10 +189,32 @@ export class AuthService {
                     ...providerEntity,
                     accessToken: access_token,
                     refreshToken: refresh_token,
+                    expiresAt: expiresInSeconds(data.expires_in),
                 };
             })
             .catch((e) => {
+                // only a refresh token rejected by Microsoft removes the link
+                if (e?.response?.data?.error === "invalid_grant")
+                    return REFRESH_REVOKED;
                 throw new RpcException(e.message);
             });
+    }
+
+    /** Email of the linked Microsoft account (best effort: null if it cannot be read). */
+    private async getAccountEmail(accessToken: string): Promise<string | null> {
+        try {
+            const { data } = await lastValueFrom(
+                this.httpService.get("https://graph.microsoft.com/v1.0/me", {
+                    headers: { Authorization: `Bearer ${accessToken}` },
+                }),
+            );
+            const email = data?.mail ?? data?.userPrincipalName;
+            return typeof email === "string" ? email.toLowerCase() : null;
+        } catch (error) {
+            this.logger.warn(
+                `Could not read the Microsoft account email: ${error?.message ?? error}`,
+            );
+            return null;
+        }
     }
 }

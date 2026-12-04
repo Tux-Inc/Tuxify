@@ -1,37 +1,18 @@
 /*
+SPDX-License-Identifier: LGPL-3.0-or-later
 File Name: oauth.class.ts
 Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 Creation Date: 2023
 Description: OAuth class
 
+Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the 'Software'), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 */
 
-import { randomBytes } from "crypto";
 import { AuthorizationCode } from "simple-oauth2";
-import { IClient } from "../interfaces/client.interface";
-import { IProvider } from "../interfaces/provider.interface";
-import { IAuthParams } from "../interfaces/auth-params.interface";
-import { OAuthProvidersEnum } from "../../users/enums/oauth-providers.enum";
-import { IAuthResponseTokensInterface } from "../interfaces/auth-response-tokens.interface";
+import { IAuthParams, IClient, IProvider } from "@tuxify/common";
+import { OAuthProvidersEnum } from "../../users/enums/oauth-providers.enum.js";
+import { IAuthResponseTokensInterface } from "../interfaces/auth-response-tokens.interface.js";
 
 /* The `OAuthClass` is a TypeScript class that handles OAuth authentication for
 different providers such as Microsoft, Google, Facebook, and GitHub. */
@@ -91,10 +72,12 @@ export class OAuthClass {
             "https://graph.facebook.com/v16.0/me?fields=email,name",
         [OAuthProvidersEnum.GITHUB]: "https://api.github.com/user",
         [OAuthProvidersEnum.LOCAL]: "",
+        // Sign in with Apple: identity from the id_token (oauth2/apple.ts)
+        [OAuthProvidersEnum.APPLE]: "",
     };
 
     private readonly code: AuthorizationCode;
-    private readonly authorization: IAuthParams;
+    private readonly authorization: Omit<IAuthParams, "state">;
     private readonly userDataUrl: string;
 
     /**
@@ -129,14 +112,6 @@ export class OAuthClass {
     }
 
     /**
-     * The function returns the state property of the authorization object.
-     * @returns The state property of the authorization object.
-     */
-    public get state(): string {
-        return this.authorization.state;
-    }
-
-    /**
      * The function returns the data URL of the user's data.
      * @returns The `dataUrl` property is being returned as a string.
      */
@@ -144,13 +119,9 @@ export class OAuthClass {
         return this.userDataUrl;
     }
 
-    /**
-     * The function returns the authorization URL for the given authorization
-     * code.
-     * @returns The authorization URL is being returned.
-     */
-    public get authorizationUrl(): string {
-        return this.code.authorizeURL(this.authorization);
+    /** Authorisation URL for a state generated for this login (see Oauth2Controller). */
+    public authorizationUrl(state: string): string {
+        return this.code.authorizeURL({ ...this.authorization, state });
     }
 
     /**
@@ -167,14 +138,12 @@ export class OAuthClass {
     private static genAuthorization(
         provider: OAuthProvidersEnum,
         url: string,
-    ): IAuthParams {
+    ): Omit<IAuthParams, "state"> {
         const redirect_uri = `${url}/api/auth/ext/${provider}/callback`;
-        const state = randomBytes(16).toString("hex");
 
         switch (provider) {
             case OAuthProvidersEnum.GOOGLE:
                 return {
-                    state,
                     redirect_uri,
                     scope: [
                         "https://www.googleapis.com/auth/userinfo.email",
@@ -191,19 +160,16 @@ export class OAuthClass {
                 };
             case OAuthProvidersEnum.MICROSOFT:
                 return {
-                    state,
                     redirect_uri,
                     scope: ["openid", "profile", "email"],
                 };
             case OAuthProvidersEnum.FACEBOOK:
                 return {
-                    state,
                     redirect_uri,
                     scope: ["email", "public_profile"],
                 };
             case OAuthProvidersEnum.GITHUB:
                 return {
-                    state,
                     redirect_uri,
                     scope: ["user:email", "read:user"],
                 };

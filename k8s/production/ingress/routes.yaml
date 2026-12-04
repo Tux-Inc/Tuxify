@@ -1,0 +1,77 @@
+# Behind Cloudflare ("Full (strict)"): TLS with Cloudflare Origin
+# certificates, one Secret per zone, created once by the admin:
+#   tuxify-tls-com  hosts tuxify.tux-inc.com, *.tuxify.tux-inc.com
+#   tuxify-tls-fr   hosts tuxify.tux-inc.fr,  *.tuxify.tux-inc.fr
+# Traefik picks the certificate by SNI among the Secrets of the routes.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: tuxify
+  labels:
+    app.kubernetes.io/name: tuxify
+    app.kubernetes.io/component: ingress
+spec:
+  entryPoints: [websecure]
+  routes:
+    # the longest rule wins: auth before /api, /api before the site.
+    # The auth service has two prefixes: /api/auth (sessions, OAuth) and
+    # /api/users (account: profile, email, deletion).
+    - match: Host(`tuxify.tux-inc.com`) && (PathPrefix(`/api/auth`) || PathPrefix(`/api/users`))
+      kind: Rule
+      services:
+        - name: tuxify-auth
+          port: http
+    - match: Host(`tuxify.tux-inc.com`) && PathPrefix(`/api`)
+      kind: Rule
+      middlewares:
+        - name: tuxify-strip-api
+      services:
+        - name: tuxify-gateway
+          port: http
+    - match: Host(`tuxify.tux-inc.com`)
+      kind: Rule
+      services:
+        - name: tuxify-web
+          port: http
+  tls:
+    secretName: tuxify-tls-com
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: tuxify-redirect-com
+  labels:
+    app.kubernetes.io/name: tuxify
+    app.kubernetes.io/component: ingress
+spec:
+  entryPoints: [websecure]
+  routes:
+    - match: Host(`www.tuxify.tux-inc.com`)
+      kind: Rule
+      middlewares:
+        - name: tuxify-canonical-host
+      services:
+        - name: tuxify-web
+          port: http
+  tls:
+    secretName: tuxify-tls-com
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: tuxify-redirect-fr
+  labels:
+    app.kubernetes.io/name: tuxify
+    app.kubernetes.io/component: ingress
+spec:
+  entryPoints: [websecure]
+  routes:
+    - match: Host(`tuxify.tux-inc.fr`) || Host(`www.tuxify.tux-inc.fr`)
+      kind: Rule
+      middlewares:
+        - name: tuxify-canonical-host
+      services:
+        - name: tuxify-web
+          port: http
+  tls:
+    secretName: tuxify-tls-fr

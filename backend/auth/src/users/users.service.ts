@@ -1,55 +1,45 @@
 /*
+SPDX-License-Identifier: LGPL-3.0-or-later
 File Name: users.service.ts
 Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 Creation Date: 2023
 Description: Service for users
 
+Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the 'Software'), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 */
 
 import {
     BadRequestException,
     ConflictException,
+    Inject,
     Injectable,
     UnauthorizedException,
 } from "@nestjs/common";
 import { compare, hash } from "bcrypt";
 import { isInt } from "class-validator";
 import { QueryOrder } from "@mikro-orm/core";
-import { PasswordDto } from "./dtos/password.dto";
-import { UserEntity } from "./entities/user.entity";
+import { UserEntity } from "./entities/user.entity.js";
 import { InjectRepository } from "@mikro-orm/nestjs";
-import { UpdateUserDto } from "./dtos/update-user.dto";
-import { ChangeEmailDto } from "./dtos/change-email.dto";
+import { UpdateUserDto } from "./dtos/update-user.dto.js";
+import { ChangeEmailDto } from "./dtos/change-email.dto.js";
 import { EntityRepository } from "@mikro-orm/postgresql";
-import { CommonService } from "../common/common.service";
-import { SLUG_REGEX } from "../common/consts/regex.const";
-import { OAuthProvidersEnum } from "./enums/oauth-providers.enum";
-import { isNull, isUndefined } from "../common/utils/validation.util";
-import { OAuthProviderEntity } from "./entities/oauth-provider.entity";
-import { CredentialsEmbeddable } from "./embeddables/credentials.embeddable";
+import { CommonService } from "../common/common.service.js";
+import { SLUG_REGEX } from "../common/consts/regex.const.js";
+import { OAuthProvidersEnum } from "./enums/oauth-providers.enum.js";
+import { isNull, isUndefined } from "../common/utils/validation.util.js";
+import { OAuthProviderEntity } from "./entities/oauth-provider.entity.js";
+import { CredentialsEmbeddable } from "./embeddables/credentials.embeddable.js";
+import { ClientProxy } from "@nestjs/microservices";
+import { USER_DELETED, UserDeletedEvent } from "@tuxify/common";
+import { DeleteAccountDto } from "./dtos/delete-account.dto.js";
 
 /* The UsersService class is responsible for handling user-related operations such
 as creating, finding, updating, and deleting users, as well as managing user
 authentication and authorization using OAuth providers. */
+/** bcrypt cost factor (12 = about 4x the work of the previous 10). */
+const BCRYPT_COST = 12;
+
 @Injectable()
 export class UsersService {
     /**
@@ -75,6 +65,7 @@ export class UsersService {
         @InjectRepository(OAuthProviderEntity)
         private readonly oauthProvidersRepository: EntityRepository<OAuthProviderEntity>,
         private readonly commonService: CommonService,
+        @Inject("NATS_CLIENT") private readonly natsClient: ClientProxy,
     ) {}
 
     /**
@@ -110,7 +101,7 @@ export class UsersService {
             username: await this.generateUsername(formattedName),
             password: isUndefined(password)
                 ? "UNSET"
-                : await hash(password, 10),
+                : await hash(password, BCRYPT_COST),
             confirmed: isConfirmed,
             credentials: new CredentialsEmbeddable(isConfirmed),
         });
@@ -405,19 +396,36 @@ export class UsersService {
      * user's password.
      * @param {number} userId - The `userId` parameter is the unique identifier of
      * the user that needs to be deleted. It is of type `number`.
-     * @param {PasswordDto} dto - The `dto` parameter is an object of type
-     * `PasswordDto`. It likely contains the password that the user wants to use
-     * for authentication.
+     * @param {DeleteAccountDto} dto - The password of the account, or for an
+     * account created with an external provider (no password), its email typed
+     * again.
      * @returns a Promise that resolves to a UserEntity object.
      */
-    public async delete(userId: number, dto: PasswordDto): Promise<UserEntity> {
+    public async delete(
+        userId: number,
+        dto: DeleteAccountDto,
+    ): Promise<UserEntity> {
         const user = await this.findOneById(userId);
 
-        if (!(await compare(dto.password, user.password))) {
+        if (user.password === "UNSET") {
+            // account created with an external provider: no password to check,
+            // the email typed again confirms the deletion
+            if (dto.email?.trim().toLowerCase() !== user.email) {
+                throw new BadRequestException(
+                    "Type the email of the account to confirm",
+                );
+            }
+        } else if (
+            !dto.password ||
+            !(await compare(dto.password, user.password))
+        ) {
             throw new BadRequestException("Wrong password");
         }
 
         await this.commonService.removeEntity(this.usersRepository, user);
+        // the other services delete the data of this user (flows, links)
+        const event: UserDeletedEvent = { userId };
+        this.natsClient.emit(USER_DELETED, event);
         return user;
     }
 
@@ -499,7 +507,7 @@ export class UsersService {
         password: string,
     ): Promise<UserEntity> {
         user.credentials.updatePassword(user.password);
-        user.password = await hash(password, 10);
+        user.password = await hash(password, BCRYPT_COST);
         await this.commonService.saveEntity(this.usersRepository, user);
         return user;
     }

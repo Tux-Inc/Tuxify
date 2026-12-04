@@ -1,0 +1,7 @@
+# Applied once by a cluster admin (the deploy account has no cluster-wide rights)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tuxify-prod
+  labels:
+    app.kubernetes.io/part-of: tuxify

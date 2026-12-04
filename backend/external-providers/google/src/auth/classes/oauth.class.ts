@@ -1,38 +1,26 @@
 /*
+SPDX-License-Identifier: MIT
 File Name: oauth.class.ts
 Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 Creation Date: 2023
 Description: OAuth class for OAuth class definition and configuration
 Copyright (c) 2023 Tux Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the 'Software'), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 */
 
-import { randomBytes } from "crypto";
 import { Logger } from "@nestjs/common";
 import { HttpService } from "@nestjs/axios";
 import { AuthorizationCode } from "simple-oauth2";
-import { ProviderEntity } from "../dtos/provider.dto";
-import { IClient } from "../interfaces/client.interface";
-import { AddedProvider } from "../dtos/added-provider.dto";
-import { IProvider } from "../interfaces/provider.interface";
-import { IAuthParams } from "../interfaces/auth-params.interface";
+import { lastValueFrom } from "rxjs";
+import {
+    AddedProvider,
+    IAuthParams,
+    IClient,
+    IProvider,
+    ProviderEntity,
+    REFRESH_REVOKED,
+    RefreshRevoked,
+    expiresInSeconds,
+} from "@tuxify/common";
 
 /* The `OAuthClass` is a TypeScript class that handles OAuth authentication and
 token management for Google APIs. */
@@ -66,7 +54,7 @@ export class OAuthClass {
         "https://www.googleapis.com/oauth2/v3/tokeninfo";
 
     private readonly code: AuthorizationCode;
-    private readonly authorization: IAuthParams;
+    private readonly authorization: Omit<IAuthParams, "state">;
     private readonly userDataUrl: string;
 
     /**
@@ -87,23 +75,14 @@ export class OAuthClass {
     constructor(
         private readonly client: IClient,
         private readonly url: string,
-        private readonly userId: number,
         private readonly httpService: HttpService,
     ) {
         this.code = new AuthorizationCode({
             client,
             auth: OAuthClass.authProviderEndpoints,
         });
-        this.authorization = OAuthClass.genAuthorization(url, userId);
+        this.authorization = OAuthClass.genAuthorization(url);
         this.userDataUrl = "https://www.googleapis.com/oauth2/v3/userinfo";
-    }
-
-    /**
-     * The function returns the state property of the authorization object.
-     * @returns The state property of the authorization object.
-     */
-    public get state(): string {
-        return this.authorization.state;
     }
 
     /**
@@ -114,13 +93,9 @@ export class OAuthClass {
         return this.userDataUrl;
     }
 
-    /**
-     * The function returns the authorization URL for the given authorization
-     * code.
-     * @returns The authorization URL is being returned.
-     */
-    public get authorizationUrl(): string {
-        return this.code.authorizeURL(this.authorization);
+    /** Authorisation URL for a state created by the gateway. */
+    public authorizationUrl(state: string): string {
+        return this.code.authorizeURL({ ...this.authorization, state });
     }
 
     /**
@@ -135,42 +110,53 @@ export class OAuthClass {
      * create a unique state value for the authorization process.
      * @returns an object of type `IAuthParams`.
      */
-    private static genAuthorization(url: string, userId: number): IAuthParams {
+    private static genAuthorization(url: string): Omit<IAuthParams, "state"> {
         const redirect_uri: string = `${url}/providers/google/callback`;
-        const state: string = `${randomBytes(16).toString("hex")}-${userId}`;
         return {
-            state,
             redirect_uri,
             scope: OAuthClass.scopes,
         };
     }
 
-    /**
-     * The function `getToken` takes in a code and state, retrieves a token using
-     * the code, and returns an object containing the access token, refresh token,
-     * and user ID.
-     * @param {string} code - The "code" parameter is a string that represents the
-     * authorization code obtained from the authorization server. This code is
-     * used to exchange for an access token and refresh token.
-     * @param {string} state - The "state" parameter is a string that is used to
-     * maintain the state of the application during the authorization process. It
-     * is typically used to prevent cross-site request forgery (CSRF) attacks. The
-     * value of the "state" parameter is usually generated by the application and
-     * included in the authorization request
-     * @returns an object of type `AddedProvider` with the following properties:
-     */
-    public async getToken(code: string, state: string): Promise<AddedProvider> {
+    /** Exchanges the authorisation code for the tokens of the given user. */
+    public async getToken(
+        code: string,
+        userId: number,
+    ): Promise<AddedProvider> {
         const result = await this.code.getToken({
             code,
             redirect_uri: this.authorization.redirect_uri,
             scope: this.authorization.scope,
         });
-        const userId: number = this.getUserIdFromState(state);
+        const accessToken = result.token.access_token as string;
         return {
-            accessToken: result.token.access_token as string,
+            accessToken,
             refreshToken: result.token.refresh_token as string,
             userId,
+            accountId: await this.getAccountEmail(accessToken),
+            expiresAt: result.token.expires_at
+                ? new Date(result.token.expires_at as string).toISOString()
+                : expiresInSeconds(result.token.expires_in),
         };
+    }
+
+    /** Email of the linked Google account (best effort: null if it cannot be read). */
+    private async getAccountEmail(accessToken: string): Promise<string | null> {
+        try {
+            const { data } = await lastValueFrom(
+                this.httpService.get(this.userDataUrl, {
+                    headers: { Authorization: `Bearer ${accessToken}` },
+                }),
+            );
+            return typeof data?.email === "string"
+                ? data.email.toLowerCase()
+                : null;
+        } catch (error) {
+            this.logger.warn(
+                `Could not read the Google account email: ${error?.message ?? error}`,
+            );
+            return null;
+        }
     }
 
     /**
@@ -182,32 +168,33 @@ export class OAuthClass {
      * related to the provider.
      * @returns a Promise that resolves to a ProviderEntity object.
      */
+    /**
+     * New access token from the refresh token. REFRESH_REVOKED when Google says the
+     * refresh token is no longer valid (invalid_grant); other errors are thrown.
+     */
     public async refreshTokens(
         providerEntity: ProviderEntity,
-    ): Promise<ProviderEntity> {
-        const response = await this.httpService
-            .post(this.refreshTokensPath, {
-                client_id: process.env.GOOGLE_CLIENT_ID,
-                client_secret: process.env.GOOGLE_CLIENT_SECRET,
-                refresh_token: providerEntity.refreshToken,
-                grant_type: "refresh_token",
-            })
-            .toPromise();
-
-        providerEntity.accessToken = response.data.access_token;
-        return providerEntity;
-    }
-
-    /**
-     * The function `getUserIdFromState` takes a string parameter `state` and
-     * returns the last element of the string after splitting it by hyphens and
-     * converting it to a number.
-     * @param {string} state - The `state` parameter is a string that represents a
-     * state.
-     * @returns a number, which is the last element of the decodedState array.
-     */
-    private getUserIdFromState(state: string): number {
-        const decodedState: string[] = state.split("-");
-        return Number(decodedState[decodedState.length - 1]);
+    ): Promise<ProviderEntity | RefreshRevoked> {
+        try {
+            const response = await lastValueFrom(
+                this.httpService.post(this.refreshTokensPath, {
+                    client_id: process.env.GOOGLE_CLIENT_ID,
+                    client_secret: process.env.GOOGLE_CLIENT_SECRET,
+                    refresh_token: providerEntity.refreshToken,
+                    grant_type: "refresh_token",
+                }),
+            );
+            return {
+                ...providerEntity,
+                accessToken: response.data.access_token,
+                refreshToken:
+                    response.data.refresh_token ?? providerEntity.refreshToken,
+                expiresAt: expiresInSeconds(response.data.expires_in),
+            };
+        } catch (error) {
+            if (error?.response?.data?.error === "invalid_grant")
+                return REFRESH_REVOKED;
+            throw error;
+        }
     }
 }

@@ -1,49 +1,35 @@
 /*
+SPDX-License-Identifier: MIT
 File Name: gmail.service.ts
 Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 Creation Date: 2023
 Description: GmailService for GmailService logic and routes definition
 Copyright (c) 2023 Tux Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the 'Software'), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 */
 
-import { google } from "googleapis";
+import { auth, gmail as gmailApi } from "@googleapis/gmail";
 import { lastValueFrom } from "rxjs";
 import { AxiosResponse } from "axios";
 import { HttpService } from "@nestjs/axios";
 import { Payload } from "@nestjs/microservices";
 import { Injectable, Logger } from "@nestjs/common";
 import { Cron, CronExpression } from "@nestjs/schedule";
-import { TokensService } from "../tokens/tokens.service";
-import { ProviderEntity } from "../auth/dtos/provider.dto";
-import { SendEmailInput } from "./dtos/send-email-input.dto";
-import { CommonReactionInput } from "../dtos/common-reaction-input.dto";
-import { UserProviderTokens } from "../tokens/dtos/user-provider-tokens.dto";
+import { TokensService } from "../tokens/tokens.service.js";
+import {
+    CommonReactionInput,
+    ProviderEntity,
+    UserProviderTokens,
+} from "@tuxify/common";
+import { SendEmailInput } from "./dtos/send-email-input.dto.js";
 
-const MailComposer = require("nodemailer/lib/mail-composer");
+import MailComposer from "nodemailer/lib/mail-composer/index.js";
 
 /* The GmailService class is responsible for sending emails and managing user
 subscriptions to Gmail publishers. */
 @Injectable()
 export class GmailService {
-    public readonly topicName: string = "projects/tuxinc-tuxify/topics/gmail";
+    public readonly topicName: string =
+        process.env.GMAIL_PUBSUB_TOPIC || "projects/tuxinc-tuxify/topics/gmail";
     public readonly watchUrl: string =
         "https://www.googleapis.com/gmail/v1/users/me/watch";
     public readonly logger: Logger = new Logger(GmailService.name);
@@ -80,12 +66,12 @@ export class GmailService {
             await this.tokensService.getTokens(commonReactionInput.userId);
         const { accessToken, refreshToken } = userProviderTokens;
         const { to, from, subject, body } = commonReactionInput.input;
-        const oauth2Client = new google.auth.OAuth2();
+        const oauth2Client = new auth.OAuth2();
         oauth2Client.setCredentials({
             refresh_token: refreshToken,
             access_token: accessToken,
         });
-        const gmail = google.gmail({ version: "v1", auth: oauth2Client });
+        const gmail = gmailApi({ version: "v1", auth: oauth2Client });
         const mailComposer = new MailComposer({
             to,
             subject,

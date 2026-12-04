@@ -1,37 +1,34 @@
 /*
+SPDX-License-Identifier: LGPL-3.0-or-later
 File Name: oauth2.module.ts
 Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 Creation Date: 2023
 Description: Module for oauth2
 
+Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the 'Software'), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 */
 
 import { Module } from "@nestjs/common";
 import { HttpModule } from "@nestjs/axios";
-import { JwtModule } from "../jwt/jwt.module";
-import { Oauth2Service } from "./oauth2.service";
-import { UsersModule } from "../users/users.module";
-import { Oauth2Controller } from "./oauth2.controller";
+import { JwtModule } from "../jwt/jwt.module.js";
+import { Oauth2Service } from "./oauth2.service.js";
+import { UsersModule } from "../users/users.module.js";
+import { Oauth2Controller } from "./oauth2.controller.js";
 import { ClientsModule, Transport } from "@nestjs/microservices";
+import { natsConnection, openKvBucket } from "@tuxify/common";
+import { ConfigService } from "@nestjs/config";
+import {
+    APP_EXCHANGE_STORE,
+    APP_EXCHANGE_TTL_MS,
+    MemoryAppExchangeStore,
+    NatsKvAppExchangeStore,
+} from "./app-exchange.js";
+import { AppleSignIn, type AppleConfig } from "./apple.js";
+import { APPLE_SIGN_IN } from "./oauth2.controller.js";
+
+/** NATS KV bucket of the one-time codes of the mobile app logins. */
+export const APP_EXCHANGE_BUCKET = "auth-oauth-exchange";
 
 @Module({
     imports: [
@@ -46,15 +43,42 @@ import { ClientsModule, Transport } from "@nestjs/microservices";
                 name: "NATS_CLIENT",
                 transport: Transport.NATS,
                 options: {
-                    servers: [
-                        process.env.NATS_SERVER_URL || "nats://localhost:4222",
-                    ],
+                    ...natsConnection(),
                 },
             },
         ]),
     ],
     controllers: [Oauth2Controller],
-    providers: [Oauth2Service],
+    providers: [
+        Oauth2Service,
+        {
+            // null unless the four APPLE_* variables are set
+            provide: APPLE_SIGN_IN,
+            inject: [ConfigService],
+            useFactory: (config: ConfigService) => {
+                const apple = config.get<AppleConfig | null>("oauth2.apple");
+                return apple
+                    ? new AppleSignIn(
+                          apple,
+                          `${config.get<string>("url")}/api/auth/ext/apple/callback`,
+                      )
+                    : null;
+            },
+        },
+        {
+            // shared by the replicas in NATS KV; in memory for the unit tests
+            provide: APP_EXCHANGE_STORE,
+            inject: [ConfigService],
+            useFactory: (config: ConfigService) =>
+                config.get<boolean>("natsKv")
+                    ? new NatsKvAppExchangeStore(() =>
+                          openKvBucket(APP_EXCHANGE_BUCKET, {
+                              maxAgeMs: APP_EXCHANGE_TTL_MS,
+                          }),
+                      )
+                    : new MemoryAppExchangeStore(),
+        },
+    ],
 })
 
 /* The Oauth2Module class is exported for use in a TypeScript module. */

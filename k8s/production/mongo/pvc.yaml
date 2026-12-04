@@ -1,0 +1,13 @@
+# k3s default storage class (local-path): data on the node's disk.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: tuxify-mongo
+  labels:
+    app.kubernetes.io/name: tuxify
+    app.kubernetes.io/component: mongo
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 5Gi

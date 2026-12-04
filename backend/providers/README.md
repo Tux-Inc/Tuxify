@@ -1,54 +1,23 @@
 # Providers
 
-## Intro
+Keeps the links between users and external services, with their OAuth tokens encrypted at rest, and the catalog of the available actions and reactions.
 
-This is the source code for the
-tutorial [Nest Authentication with OAuth2.0](https://dev.to/tugascript/nestjs-authentication-with-oauth20-adding-external-providers-2kj).
-This is the 5<sup>th</sup> and last part on a 5 part series, where we will build a production level NestJS OAuth2
-service.
+Storage: Postgres (TypeORM, migrations in `src/migrations`).
 
-### Contents
+## Catalog of the providers
 
-This contains the code for a fastify based REST Authentication API, with local and external OAuth2.0 authentication.
+Each provider is declared once, by a manifest in `@tuxify/common` (`common/src/providers/<name>.ts`, `defineProvider`): title, image, actions, reactions, webhook scopes. From the manifests:
 
-## Local Setup
+- the provider service writes its manifest to the NATS KV bucket `providers-catalog` when it starts; this service watches the bucket and serves the catalog (`infos.providers`, `providers`);
+- the gateway and flows only accept the declared steps as NATS subjects (`isProviderStepName`), and the gateway only the declared webhook scopes.
 
-1. Install the dependencies:
-   ```bash
-   $ yarn install
-   ```
-2. Create a .env file with all the fields equal to the [example](.env.example).
-3. Run the app in development mode:
-   ```bash
-   $ yarn start:dev
-   ```
+Adding an action or a reaction: declare it in the manifest, then handle its subject in the provider service.
 
-## Testing
+## Development
 
-**All Unit tests:**
+From the repository root (see the main [README](../../README.md) for the environment and Docker Compose):
 
 ```bash
-$ yarn test
+pnpm --filter @tuxify/providers start:dev   # watch mode
+pnpm --filter @tuxify/providers test        # unit tests
 ```
-
-**Individual Unit test:**
-
-```bash
-$ yarn test service-name.service.spec.ts
-```
-
-**Coverage:**
-
-```bash
-$ yarn test:cov
-```
-
-**E2E tests:**
-
-```bash
-$ yarn test:e2e
-```
-
-## License
-
-The code of this tutorial is licensed under the GNU LGPLv3 - see the [LICENSE](LICENSE) file for details.

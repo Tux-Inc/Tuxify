@@ -1,42 +1,25 @@
 /*
+SPDX-License-Identifier: MIT
 File Name: auth.guard.ts
 Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 Creation Date: 2023
 Description: Guard for authentification file
 Copyright (c) 2023 Tux Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the 'Software'), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 */
 
 import {
-    BadRequestException,
     CanActivate,
     ExecutionContext,
     ForbiddenException,
+    GatewayTimeoutException,
     Inject,
     Injectable,
     Logger,
     UnauthorizedException,
 } from "@nestjs/common";
-import { Request } from "express";
 import { firstValueFrom, Observable } from "rxjs";
-import { ClientProxy, RpcException } from "@nestjs/microservices";
+import { ClientProxy } from "@nestjs/microservices";
+import { withNatsTimeout } from "../nats-timeout.js";
 
 /* The AuthGuard class is a TypeScript class that implements the CanActivate
 interface and is used to authenticate and authorize requests by extracting and
@@ -72,10 +55,14 @@ export class AuthGuard implements CanActivate {
             this.logger.error("Bearer token not found");
             throw new UnauthorizedException("Bearer token not found");
         }
-        let userId: number = null;
+        let userId: number;
         try {
-            userId = await firstValueFrom(this.getUserData(bearerToken));
+            userId = await firstValueFrom(
+                this.getUserData(bearerToken).pipe(withNatsTimeout()),
+            );
         } catch (error) {
+            // the auth service did not answer: not the user's fault
+            if (error instanceof GatewayTimeoutException) throw error;
             throw new ForbiddenException(error);
         }
 

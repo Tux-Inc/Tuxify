@@ -1,45 +1,29 @@
 /*
+SPDX-License-Identifier: LGPL-3.0-or-later
 File Name: jwt.service.spec.ts
 Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 Creation Date: 2023
 Description: JWT service test file
 
+Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the 'Software'), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 */
 
 import { promisify } from "util";
-import { sign } from "jsonwebtoken";
-import { config } from "../../config";
+import jwt from "jsonwebtoken";
+import { config } from "../../config/index.js";
 import { faker } from "@faker-js/faker";
-import { JwtService } from "../jwt.service";
+import { JwtService } from "../jwt.service.js";
 import { ConfigModule } from "@nestjs/config";
 import { isJWT, isUUID } from "class-validator";
 import { Test, TestingModule } from "@nestjs/testing";
-import { TokenTypeEnum } from "../enums/token-type.enum";
-import { CommonModule } from "../../common/common.module";
-import { validationSchema } from "../../config/config.schema";
-import { IUser } from "../../users/interfaces/user.interface";
-import { IEmailToken } from "../interfaces/email-token.interface";
-import { IAccessToken } from "../interfaces/access-token.interface";
-import { IRefreshToken } from "../interfaces/refresh-token.interface";
+import { TokenTypeEnum } from "../enums/token-type.enum.js";
+import { CommonModule } from "../../common/common.module.js";
+import { validationSchema } from "../../config/config.schema.js";
+import { IUser } from "../../users/interfaces/user.interface.js";
+import { IEmailToken } from "../interfaces/email-token.interface.js";
+import { IAccessToken } from "../interfaces/access-token.interface.js";
+import { IRefreshToken } from "../interfaces/refresh-token.interface.js";
 
 describe("JwtService", () => {
     let service: JwtService;
@@ -102,7 +86,7 @@ describe("JwtService", () => {
         });
 
         it("should throw an error if the token is expired", async () => {
-            const expiredToken = sign(
+            const expiredToken = jwt.sign(
                 {
                     id: user.id,
                     version: user.credentials.version,

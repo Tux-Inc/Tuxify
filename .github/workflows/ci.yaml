@@ -1,0 +1,195 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2023 Tux Inc.
+
+# Checks of every pull request and of develop / main: formatting, lint, build,
+# unit and HTTP tests of the backend, static build of the frontend.
+# Reusable (workflow_call) so that the build workflow can run it first.
+# The iOS build only runs for main (pushes, pull requests into main, the
+# build workflow) or on demand: macOS runners are scarce and often queue.
+name: CI
+
+on:
+    pull_request:
+    push:
+        branches: [develop, main]
+    workflow_call:
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+# A new push to a pull request cancels its previous run; pushes to branches
+# always run to the end.
+concurrency:
+    group: ci-${{ github.head_ref || github.run_id }}
+    cancel-in-progress: true
+
+jobs:
+    backend:
+        name: Backend (lint, build, tests)
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+
+            - name: Set up pnpm
+              # version read from packageManager in package.json
+              uses: pnpm/action-setup@v6
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: pnpm
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Check formatting
+              run: pnpm format:check
+
+            - name: Lint
+              run: pnpm lint
+
+            - name: Build
+              # the services import @tuxify/common, built first
+              run: pnpm build
+
+            - name: Type check (sources and tests)
+              # Vitest does not type-check the tests
+              run: pnpm typecheck
+
+            - name: Unit tests
+              run: pnpm test
+
+            - name: API client up to date
+              # openapi.json and the client types are generated from the
+              # gateway schemas: run "pnpm api:generate" after changing them
+              run: |
+                  pnpm api:generate
+                  git diff --exit-code -- api-client
+
+            - name: HTTP tests (gateway, auth)
+              run: pnpm test:e2e
+
+    frontend:
+        name: Frontend (static build)
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+
+            - name: Set up pnpm
+              uses: pnpm/action-setup@v6
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: pnpm
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Generate the static site
+              run: pnpm build:frontend
+
+            - name: Check the generated pages
+              run: |
+                  pages=$(find frontend/.output/public -name '*.html' | wc -l)
+                  echo "$pages pages generated"
+                  if [ "$pages" -lt 15 ]; then
+                      echo "::error::only $pages pages generated, expected about 19"
+                      exit 1
+                  fi
+
+    docs:
+        name: Documentation (links)
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+
+            - name: Check the links and page names
+              run: node .github/scripts/docs-wiki.mjs check
+
+    android:
+        name: Android (debug build)
+        runs-on: ubuntu-latest
+        timeout-minutes: 25
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+
+            - name: Set up pnpm
+              uses: pnpm/action-setup@v6
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: pnpm
+
+            - name: Set up Java 21
+              uses: actions/setup-java@v6
+              with:
+                  distribution: temurin
+                  java-version: "21"
+                  cache: gradle
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Generate the site and copy it into the app
+              working-directory: frontend
+              env:
+                  NUXT_IS_CAPACITOR: "true"
+              run: pnpm exec nuxt generate && pnpm exec cap sync android
+
+            - name: Build the debug APK
+              working-directory: frontend/android
+              run: ./gradlew --no-daemon assembleDebug
+
+    ios:
+        name: iOS (simulator build)
+        if: github.ref == 'refs/heads/main' || github.base_ref == 'main' || github.event_name == 'workflow_dispatch'
+        runs-on: macos-26
+        timeout-minutes: 30
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+
+            - name: Set up pnpm
+              uses: pnpm/action-setup@v6
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: pnpm
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Generate the site and copy it into the app
+              working-directory: frontend
+              env:
+                  NUXT_IS_CAPACITOR: "true"
+              run: pnpm exec nuxt generate && pnpm exec cap sync ios
+
+            - name: Build for the simulator (no signing)
+              working-directory: frontend/ios/App
+              run: |
+                  xcodebuild -project App.xcodeproj -scheme App \
+                    -sdk iphonesimulator -configuration Debug \
+                    -derivedDataPath "$RUNNER_TEMP/ios" \
+                    CODE_SIGNING_ALLOWED=NO build | tail -20
+                  test "${PIPESTATUS[0]}" = 0

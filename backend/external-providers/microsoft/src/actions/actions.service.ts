@@ -1,52 +1,62 @@
 /*
+ * SPDX-License-Identifier: MIT
  * File Name: actions.service.ts
  * Author: neptos
  * Creation Date: 2023
  *
  * Copyright (c) 2023 Tux Inc. (backend)
  *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
- * THE SOFTWARE.
  */
 
-import { randomBytes } from "crypto";
+import {
+    FLOW_EVENTS_PUBLISHER,
+    type FlowTriggerPublisher,
+} from "@tuxify/common";
 import { HttpService } from "@nestjs/axios";
-import { ClientProxy } from "@nestjs/microservices";
-import { TokensService } from "../tokens/tokens.service";
+import { Cron, CronExpression } from "@nestjs/schedule";
+import { TokensService } from "../tokens/tokens.service.js";
 import { from, lastValueFrom, map, mergeMap } from "rxjs";
 import { Inject, Injectable, Logger } from "@nestjs/common";
-import { FlowActionData } from "./dtos/flow-action-data.dto";
-import { TodoNotification } from "./dtos/todo-notification.dto";
-import { ReactionsService } from "../reactions/reactions.service";
-import { SubscribeTodoInput } from "./dtos/subscribe-todo-input.dto";
-import { TasksTodoGetInput } from "src/dtos/tasks-todo-get-input.dto";
-import { TasksTodoGetOutput } from "src/dtos/tasks-todo-get-output.dto";
-import { CommonReactionInput } from "../dtos/common-reaction-input.dto";
-import { CommonSubscribeInput } from "./dtos/common-subscribe-input.dto";
-import { OutlookGetEmailInput } from "../dtos/outlook-get-email-input.dto";
-import { SubscribeOutlookInput } from "./dtos/subscribe-outlook-input.dto";
-import { OutlookGetEmailOutput } from "../dtos/outlook-get-email-output.dto";
-import { UserProviderTokens } from "../tokens/dtos/user-provider-tokens.dto";
-import { OutlookMessageNotification } from "./dtos/outlook-message-notification.dto";
+import { FlowActionData } from "./dtos/flow-action-data.dto.js";
+import { TodoNotification } from "./dtos/todo-notification.dto.js";
+import { ReactionsService } from "../reactions/reactions.service.js";
+import { SubscribeTodoInput } from "./dtos/subscribe-todo-input.dto.js";
+import { TasksTodoGetInput } from "../dtos/tasks-todo-get-input.dto.js";
+import { TasksTodoGetOutput } from "../dtos/tasks-todo-get-output.dto.js";
+import {
+    CommonReactionInput,
+    signUserState,
+    UserProviderTokens,
+    verifyUserState,
+} from "@tuxify/common";
+import { CommonSubscribeInput } from "./dtos/common-subscribe-input.dto.js";
+import { OutlookGetEmailInput } from "../dtos/outlook-get-email-input.dto.js";
+import { SubscribeOutlookInput } from "./dtos/subscribe-outlook-input.dto.js";
+import { OutlookGetEmailOutput } from "../dtos/outlook-get-email-output.dto.js";
+import { OutlookMessageNotification } from "./dtos/outlook-message-notification.dto.js";
 
 /* The ActionsService class is responsible for subscribing to Microsoft Outlook
 and Microsoft Todo notifications, receiving and processing the notifications,
 and emitting the processed data to a NATS client. */
+const GRAPH_SUBSCRIPTIONS = "https://graph.microsoft.com/v1.0/subscriptions";
+/** Graph allows about 3 days for mail and To Do subscriptions: renew every 12 hours. */
+const SUBSCRIPTION_TTL_MS = 2 * 24 * 60 * 60 * 1000;
+const subscriptionExpiration = (): string =>
+    new Date(Date.now() + SUBSCRIPTION_TTL_MS).toISOString();
+
+/** `Users/{id}/todo/lists/{listId}/tasks/{taskId}` (resource of a To Do notification). */
+export function parseTodoResource(
+    resource: string | undefined,
+): { listId: string; taskId: string } | null {
+    const match = /todo\/lists\/([^/]+)\/tasks\/([^/]+)/i.exec(resource ?? "");
+    return match
+        ? {
+              listId: decodeURIComponent(match[1]),
+              taskId: decodeURIComponent(match[2]),
+          }
+        : null;
+}
+
 @Injectable()
 export class ActionsService {
     private readonly logger: Logger = new Logger(ActionsService.name);
@@ -69,45 +79,32 @@ export class ActionsService {
      * related to tokens, such as generating and validating tokens.
      */
     constructor(
-        @Inject("NATS_CLIENT") private readonly natsClient: ClientProxy,
+        @Inject(FLOW_EVENTS_PUBLISHER)
+        private readonly flowEvents: FlowTriggerPublisher,
         private readonly reactionService: ReactionsService,
         private readonly httpService: HttpService,
         private readonly tokensService: TokensService,
     ) {}
 
     /**
-     * The genState function generates a unique state string by concatenating a
-     * random hexadecimal string with a user ID.
-     * @param {number} userId - The `userId` parameter is a number that represents
-     * the unique identifier of a user.
-     * @returns a string that consists of a randomly generated 16-byte hexadecimal
-     * string followed by a period (.) and the userId.
+     * The Graph clientState is echoed back in every notification, and the
+     * notification endpoint is public: sign the user id with
+     * MICROSOFT_WEBHOOK_SECRET so that a forged notification cannot target
+     * another user.
      */
     private genState(userId: number): string {
-        try {
-            return `${randomBytes(16).toString("hex")}.${userId}`;
-        } catch (e) {
-            this.logger.error(e);
-            throw e;
-        }
+        return signUserState(
+            userId,
+            process.env.MICROSOFT_WEBHOOK_SECRET ?? "",
+        );
     }
 
-    /**
-     * The function `parseState` takes a string as input, splits it by ".", and
-     * returns the last element as a number.
-     * @param {string} state - The `state` parameter is a string that represents a
-     * state.
-     * @returns a number.
-     */
-    private parseState(state: string): number {
-        try {
-            this.logger.debug(`Parsing state ${state}`);
-            const decodedState: string[] = state.split(".");
-            return Number(decodedState[decodedState.length - 1]);
-        } catch (e) {
-            this.logger.error(e);
-            throw e;
-        }
+    /** Returns the user id of a signed clientState, or null when it is invalid. */
+    private parseState(state: string): number | null {
+        return verifyUserState(
+            state,
+            process.env.MICROSOFT_WEBHOOK_SECRET ?? "",
+        );
     }
 
     /**
@@ -133,9 +130,7 @@ export class ActionsService {
                     changeType: "created",
                     notificationUrl: `${process.env.API_BASE_URL}/providers/microsoft/action/outlook`,
                     resource: "me/mailFolders('Inbox')/messages",
-                    expirationDateTime: new Date(
-                        Date.now() + 86400000,
-                    ).toISOString(),
+                    expirationDateTime: subscriptionExpiration(),
                     clientState: state,
                 };
                 try {
@@ -177,9 +172,7 @@ export class ActionsService {
                     changeType: "created",
                     notificationUrl: `${process.env.API_BASE_URL}/providers/microsoft/action/todo`,
                     resource: `me/todo/lists/${csi.input.todoTaskListId}/tasks`,
-                    expirationDateTime: new Date(
-                        Date.now() + 86400000,
-                    ).toISOString(),
+                    expirationDateTime: subscriptionExpiration(),
                     clientState: state,
                 };
                 try {
@@ -209,49 +202,141 @@ export class ActionsService {
      * notification from Outlook.
      */
     public async receiveEmail(data: OutlookMessageNotification): Promise<void> {
-        this.logger.debug("Received email from Outlook");
-        const actionReactionInput: CommonReactionInput<OutlookGetEmailInput> = {
-            userId: this.parseState(data.value[0].clientState),
-            input: {
-                messageId: data.value[0].resourceData.id,
-            },
-        };
-        const emailData: OutlookGetEmailOutput =
-            await lastValueFrom<OutlookGetEmailOutput>(
-                this.reactionService.getEmail(actionReactionInput),
+        for (const notification of data?.value ?? []) {
+            const userId = this.parseState(notification.clientState);
+            if (userId === null) {
+                this.logger.warn(
+                    "Ignoring an Outlook notification with an invalid clientState",
+                );
+                continue;
+            }
+            const actionReactionInput: CommonReactionInput<OutlookGetEmailInput> =
+                {
+                    userId,
+                    input: {
+                        messageId: notification.resourceData.id,
+                    },
+                };
+            const emailData: OutlookGetEmailOutput =
+                await lastValueFrom<OutlookGetEmailOutput>(
+                    this.reactionService.getEmail(actionReactionInput),
+                );
+            const flowActionData: FlowActionData = {
+                userId,
+                actionName: "provider.microsoft.action.outlook",
+                data: emailData,
+            };
+            // the message id deduplicates a notification Graph sends twice
+            await this.storeTrigger(
+                flowActionData,
+                `outlook.${userId}.${notification.resourceData.id}`,
             );
-        const flowActionData: FlowActionData = {
-            userId: actionReactionInput.userId,
-            actionName: "provider.microsoft.action.outlook",
-            data: emailData,
-        };
-        this.natsClient.emit("flows.actions", flowActionData);
+        }
     }
 
     /**
-     * The function receives a todo notification, retrieves the corresponding task
-     * data, and emits a flow action with the task data.
-     * @param {TodoNotification} data - The `data` parameter is of type
-     * `TodoNotification`. It represents the data received from the Todo service.
+     * Microsoft Graph sends notifications as `{ value: [...] }`, like for
+     * Outlook: each one is checked separately.
      */
-    public async receiveTodo(data: TodoNotification): Promise<void> {
-        this.logger.debug("Received todo from Todo");
-        const actionReactionInput: CommonReactionInput<TasksTodoGetInput> = {
-            userId: this.parseState(data.clientState),
-            input: {
-                listId: data.resourceData.id,
-                taskId: data.resourceData.id,
-            },
-        };
-        const todoData: TasksTodoGetOutput =
-            await lastValueFrom<TasksTodoGetOutput>(
-                this.reactionService.getTask(actionReactionInput),
+    public async receiveTodo(data: {
+        value?: TodoNotification[];
+    }): Promise<void> {
+        for (const notification of data?.value ?? []) {
+            const userId = this.parseState(notification.clientState);
+            if (userId === null) {
+                this.logger.warn(
+                    "Ignoring a To Do notification with an invalid clientState",
+                );
+                continue;
+            }
+            const task = parseTodoResource(notification.resource);
+            if (!task) {
+                this.logger.warn(
+                    "Ignoring a To Do notification without a task resource",
+                );
+                continue;
+            }
+            const actionReactionInput: CommonReactionInput<TasksTodoGetInput> =
+                {
+                    userId,
+                    // the list and the task come from the resource path (B5: both used
+                    // to be the task id)
+                    input: task,
+                };
+            const todoData: TasksTodoGetOutput =
+                await lastValueFrom<TasksTodoGetOutput>(
+                    this.reactionService.getTask(actionReactionInput),
+                );
+            const flowActionData: FlowActionData = {
+                userId,
+                actionName: "provider.microsoft.action.todo",
+                data: todoData,
+            };
+            await this.storeTrigger(flowActionData);
+        }
+    }
+
+    /** Stores a trigger in JetStream; a failure is logged, never thrown. */
+    private async storeTrigger(
+        trigger: FlowActionData,
+        dedupId?: string,
+    ): Promise<void> {
+        try {
+            await this.flowEvents.publishTrigger(trigger, dedupId);
+        } catch (error) {
+            this.logger.error(
+                `Could not store the ${trigger.actionName} trigger of user ${trigger.userId}: ${error?.message ?? error}`,
             );
-        const flowActionData: FlowActionData = {
-            userId: actionReactionInput.userId,
-            actionName: "provider.microsoft.action.todo",
-            data: todoData,
-        };
-        this.natsClient.emit("flows.actions", flowActionData);
+        }
+    }
+
+    /**
+     * B2: Graph subscriptions expire after a few days and were never renewed, so
+     * Outlook and To Do triggers stopped working one day after the flow was saved.
+     * Every 12 hours, extend the Tuxify subscriptions of every linked user.
+     */
+    @Cron(CronExpression.EVERY_12_HOURS, { name: "renewGraphSubscriptions" })
+    public async renewSubscriptions(): Promise<number> {
+        const notificationPrefix = `${process.env.API_BASE_URL}/providers/microsoft/action/`;
+        let renewed = 0;
+        let links: { userId: number; accessToken: string }[];
+        try {
+            links = await this.tokensService.getAllTokens();
+        } catch (error) {
+            this.logger.error(
+                `Cannot list the Microsoft links: ${error?.message ?? error}`,
+            );
+            return 0;
+        }
+        for (const { userId, accessToken } of links) {
+            const headers = { Authorization: `Bearer ${accessToken}` };
+            try {
+                const { data } = await lastValueFrom(
+                    this.httpService.get(GRAPH_SUBSCRIPTIONS, { headers }),
+                );
+                for (const subscription of data?.value ?? []) {
+                    if (
+                        !String(subscription.notificationUrl ?? "").startsWith(
+                            notificationPrefix,
+                        )
+                    )
+                        continue;
+                    await lastValueFrom(
+                        this.httpService.patch(
+                            `${GRAPH_SUBSCRIPTIONS}/${subscription.id}`,
+                            { expirationDateTime: subscriptionExpiration() },
+                            { headers },
+                        ),
+                    );
+                    renewed++;
+                }
+            } catch (error) {
+                this.logger.warn(
+                    `Could not renew the subscriptions of user ${userId}: ${error?.message ?? error}`,
+                );
+            }
+        }
+        this.logger.log(`Renewed ${renewed} Microsoft Graph subscription(s)`);
+        return renewed;
     }
 }

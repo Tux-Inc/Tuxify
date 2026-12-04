@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Tuxify</string>
+    <string name="title_activity_main">Tuxify</string>
+    <string name="package_name">com.tuxinc.tuxify</string>
+    <string name="custom_url_scheme">com.tuxinc.tuxify</string>
+</resources>

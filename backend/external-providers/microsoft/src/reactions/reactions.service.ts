@@ -1,48 +1,31 @@
 /*
+ * SPDX-License-Identifier: MIT
  * File Name: reactions.service.ts
  * Author: neptos
  * Creation Date: 2023
  *
  * Copyright (c) 2023 Tux Inc. (backend)
  *
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- *
- * The above copyright notice and this permission notice shall be included in
- * all copies or substantial portions of the Software.
- *
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
- * THE SOFTWARE.
  */
 
 import { HttpService } from "@nestjs/axios";
 import { Injectable, Logger } from "@nestjs/common";
 import { from, map, mergeMap, Observable } from "rxjs";
-import { TokensService } from "../tokens/tokens.service";
-import { TasksTodoInput } from "../dtos/tasks-todo-input.dto";
-import { TasksListInput } from "../dtos/tasks-list-input.dto";
-import { TasksTodoOutput } from "../dtos/tasks-todo-output.dto";
-import { TasksListOutput } from "../dtos/tasks-list-output.dto";
-import { OneNotePageInput } from "../dtos/onenote-page-input.dto";
-import { OneNotePageOutput } from "../dtos/onenote-page-output.dto";
-import { TasksTodoGetInput } from "src/dtos/tasks-todo-get-input.dto";
-import { TasksTodoGetOutput } from "src/dtos/tasks-todo-get-output.dto";
-import { CommonReactionInput } from "../dtos/common-reaction-input.dto";
-import { TasksTodoDeleteInput } from "../dtos/tasks-todo-delete-input.dto";
-import { TasksListDeleteInput } from "../dtos/tasks-list-delete-input.dto";
-import { OutlookGetEmailInput } from "../dtos/outlook-get-email-input.dto";
-import { OutlookGetEmailOutput } from "../dtos/outlook-get-email-output.dto";
-import { UserProviderTokens } from "../tokens/dtos/user-provider-tokens.dto";
-import { OutlookSendEmailInput } from "../dtos/outlook-send-email-input.dto";
+import { TokensService } from "../tokens/tokens.service.js";
+import { TasksTodoInput } from "../dtos/tasks-todo-input.dto.js";
+import { TasksListInput } from "../dtos/tasks-list-input.dto.js";
+import { TasksTodoOutput } from "../dtos/tasks-todo-output.dto.js";
+import { TasksListOutput } from "../dtos/tasks-list-output.dto.js";
+import { OneNotePageInput } from "../dtos/onenote-page-input.dto.js";
+import { OneNotePageOutput } from "../dtos/onenote-page-output.dto.js";
+import { TasksTodoGetInput } from "../dtos/tasks-todo-get-input.dto.js";
+import { TasksTodoGetOutput } from "../dtos/tasks-todo-get-output.dto.js";
+import { CommonReactionInput, UserProviderTokens } from "@tuxify/common";
+import { TasksTodoDeleteInput } from "../dtos/tasks-todo-delete-input.dto.js";
+import { TasksListDeleteInput } from "../dtos/tasks-list-delete-input.dto.js";
+import { OutlookGetEmailInput } from "../dtos/outlook-get-email-input.dto.js";
+import { OutlookGetEmailOutput } from "../dtos/outlook-get-email-output.dto.js";
+import { OutlookSendEmailInput } from "../dtos/outlook-send-email-input.dto.js";
 
 /* The ReactionsService class is responsible for handling various reactions
 related to email, tasks, and OneNote in a Microsoft Graph API integration. */
@@ -93,13 +76,11 @@ export class ReactionsService {
                 );
             }),
             map((response) => response.data),
-            map(
-                (data: any): OutlookGetEmailOutput => ({
-                    from: data.from.emailAddress.address,
-                    subject: data.subject,
-                    body: data.body.content,
-                }),
-            ),
+            map((data: any): OutlookGetEmailOutput => ({
+                from: data.from.emailAddress.address,
+                subject: data.subject,
+                body: data.body.content,
+            })),
         );
     }
 
@@ -131,12 +112,10 @@ export class ReactionsService {
                 );
             }),
             map((response) => response.data),
-            map(
-                (data: any): TasksTodoGetOutput => ({
-                    title: data.title,
-                    content: data.body.content,
-                }),
-            ),
+            map((data: any): TasksTodoGetOutput => ({
+                title: data.title,
+                content: data.body.content,
+            })),
         );
     }
 
@@ -181,13 +160,11 @@ export class ReactionsService {
                 );
             }),
             map((response) => response.data),
-            map(
-                (data: any): OneNotePageOutput => ({
-                    id: data.id,
-                    oneNoteWebUrl: data.links.oneNoteWebUrl.href,
-                    oneNoteClientUrl: data.links.oneNoteClientUrl.href,
-                }),
-            ),
+            map((data: any): OneNotePageOutput => ({
+                id: data.id,
+                oneNoteWebUrl: data.links.oneNoteWebUrl.href,
+                oneNoteClientUrl: data.links.oneNoteClientUrl.href,
+            })),
         );
     }
 
@@ -281,11 +258,9 @@ export class ReactionsService {
                 }
             }),
             map((response) => response.data),
-            map(
-                (data: any): TasksListOutput => ({
-                    listId: data.id,
-                }),
-            ),
+            map((data: any): TasksListOutput => ({
+                listId: data.id,
+            })),
         );
     }
 
@@ -324,11 +299,9 @@ export class ReactionsService {
                 }
             }),
             map((response) => response.data),
-            map(
-                (data: any): TasksListOutput => ({
-                    listId: data.id,
-                }),
-            ),
+            map((data: any): TasksListOutput => ({
+                listId: data.id,
+            })),
         );
     }
 
@@ -373,11 +346,9 @@ export class ReactionsService {
                 }
             }),
             map((response) => response.data),
-            map(
-                (data: any): TasksTodoOutput => ({
-                    taskId: data.id,
-                }),
-            ),
+            map((data: any): TasksTodoOutput => ({
+                taskId: data.id,
+            })),
         );
     }
 
@@ -415,11 +386,9 @@ export class ReactionsService {
                 }
             }),
             map((response) => response.data),
-            map(
-                (data: any): TasksTodoOutput => ({
-                    taskId: data.id,
-                }),
-            ),
+            map((data: any): TasksTodoOutput => ({
+                taskId: data.id,
+            })),
         );
     }
 }

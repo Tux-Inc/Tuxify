@@ -1,60 +1,48 @@
 /*
+SPDX-License-Identifier: LGPL-3.0-or-later
 File Name: auth.controller.spec.ts
 Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 Creation Date: 2023
 Description: Auth controller test file
 
+Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the 'Software'), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 */
 
-import { config } from "../../config";
+import { config } from "../../config/index.js";
 import { faker } from "@faker-js/faker";
 import { MikroORM } from "@mikro-orm/core";
-import { AuthService } from "../auth.service";
-import { JwtModule } from "../../jwt/jwt.module";
-import { JwtService } from "../../jwt/jwt.service";
+import { AuthService } from "../auth.service.js";
+import { JwtModule } from "../../jwt/jwt.module.js";
+import { JwtService } from "../../jwt/jwt.service.js";
 import { MikroOrmModule } from "@mikro-orm/nestjs";
 import { CacheModule } from "@nestjs/cache-manager";
 import { ThrottlerModule } from "@nestjs/throttler";
-import { AuthController } from "../auth.controller";
+import { AuthController } from "../auth.controller.js";
 import { Test, TestingModule } from "@nestjs/testing";
-import { UsersModule } from "../../users/users.module";
-import { CommonModule } from "../../common/common.module";
-import { MailerService } from "../../mailer/mailer.service";
+import { UsersModule } from "../../users/users.module.js";
+import { CommonModule } from "../../common/common.module.js";
 import { ConfigModule, ConfigService } from "@nestjs/config";
-import { IUser } from "../../users/interfaces/user.interface";
-import { validationSchema } from "../../config/config.schema";
-import { MikroOrmConfig } from "../../config/mikroorm.config";
-import { ThrottlerConfig } from "../../config/throttler.config";
-import { TokenTypeEnum } from "../../jwt/enums/token-type.enum";
-import { MessageMapper } from "../../common/mappers/message.mapper";
-import { createRequestMock } from "../../common/tests/mocks/request.mock";
-import { createResponseMock } from "../../common/tests/mocks/response.mock";
-import { OAuthProvidersEnum } from "../../users/enums/oauth-providers.enum";
-import { AuthResponseUserMapper } from "../mappers/auth-response-user.mapper";
+import { IUser } from "../../users/interfaces/user.interface.js";
+import { validationSchema } from "../../config/config.schema.js";
+import { MikroOrmConfig } from "../../config/mikroorm.config.js";
+import { ThrottlerConfig } from "../../config/throttler.config.js";
+import { TokenTypeEnum } from "../../jwt/enums/token-type.enum.js";
+import { MessageMapper } from "../../common/mappers/message.mapper.js";
+import { createRequestMock } from "../../common/tests/mocks/request.mock.js";
+import { createResponseMock } from "../../common/tests/mocks/response.mock.js";
+import { OAuthProvidersEnum } from "../../users/enums/oauth-providers.enum.js";
+import { AuthResponseUserMapper } from "../mappers/auth-response-user.mapper.js";
 
 describe("AuthController", () => {
+    // The auth service sends emails through the mailer service over NATS.
+    const mailerClient = { emit: vi.fn() };
+    const emitted = (pattern: string) =>
+        mailerClient.emit.mock.calls.filter(([subject]) => subject === pattern)
+            .length;
+
     let module: TestingModule,
         controller: AuthController,
-        mailerService: MailerService,
         jwtService: JwtService,
         orm: MikroORM,
         origin: string,
@@ -84,21 +72,18 @@ describe("AuthController", () => {
                     useClass: ThrottlerConfig,
                 }),
             ],
-            providers: [AuthService, CommonModule],
+            providers: [
+                AuthService,
+                CommonModule,
+                { provide: "MAILER_SERVICE", useValue: mailerClient },
+            ],
             controllers: [AuthController],
         }).compile();
 
         controller = module.get<AuthController>(AuthController);
 
         orm = module.get<MikroORM>(MikroORM);
-        await orm.getSchemaGenerator().createSchema();
-
-        mailerService = module.get<MailerService>(MailerService);
-        jest.spyOn(mailerService, "sendEmail").mockImplementation();
-        jest.spyOn(
-            mailerService,
-            "sendResetPasswordEmail",
-        ).mockImplementation();
+        await orm.schema.create();
 
         jwtService = module.get<JwtService>(JwtService);
 
@@ -109,7 +94,7 @@ describe("AuthController", () => {
 
     it("should be defined", () => {
         expect(controller).toBeDefined();
-        expect(mailerService).toBeDefined();
+        expect(mailerClient).toBeDefined();
         expect(jwtService).toBeDefined();
         expect(orm).toBeDefined();
         expect(origin).toBeDefined();
@@ -136,7 +121,7 @@ describe("AuthController", () => {
                     password1: password,
                     password2: faker.internet.password(10),
                 }),
-            ).rejects.toThrowError("Passwords do not match");
+            ).rejects.toThrow("Passwords do not match");
         });
 
         it("should create a user and return a message", async () => {
@@ -158,7 +143,7 @@ describe("AuthController", () => {
                     password1: password,
                     password2: password,
                 }),
-            ).rejects.toThrowError("Email already in use");
+            ).rejects.toThrow("Email already in use");
         });
     });
 
@@ -174,7 +159,7 @@ describe("AuthController", () => {
                     },
                     res,
                 ),
-            ).rejects.toThrowError("Invalid token");
+            ).rejects.toThrow("Invalid token");
         });
 
         it("should create json a response if token is valid", async () => {
@@ -203,7 +188,7 @@ describe("AuthController", () => {
                     emailOrUsername: faker.internet.email(),
                     password,
                 }),
-            ).rejects.toThrowError("Invalid credentials");
+            ).rejects.toThrow("Invalid credentials");
         });
 
         it("should throw a invalid credentials if password is wrong", async () => {
@@ -212,7 +197,7 @@ describe("AuthController", () => {
                     emailOrUsername: email,
                     password: faker.internet.password(10),
                 }),
-            ).rejects.toThrowError("Invalid credentials");
+            ).rejects.toThrow("Invalid credentials");
         });
 
         it("should throw a invalid credentials if username is wrong", async () => {
@@ -221,7 +206,7 @@ describe("AuthController", () => {
                     emailOrUsername: "wrong",
                     password,
                 }),
-            ).rejects.toThrowError("Invalid credentials");
+            ).rejects.toThrow("Invalid credentials");
         });
 
         it("should sign in user", async () => {
@@ -247,7 +232,7 @@ describe("AuthController", () => {
                     emailOrUsername: newEmail,
                     password,
                 }),
-            ).rejects.toThrowError(
+            ).rejects.toThrow(
                 "Please confirm your email, a new email has been sent",
             );
         });
@@ -258,16 +243,16 @@ describe("AuthController", () => {
         const res = createResponseMock();
 
         it("should throw a UnauthorizedException if there is no token", async () => {
-            await expect(
-                controller.refreshAccess(req, res),
-            ).rejects.toThrowError("Unauthorized");
+            await expect(controller.refreshAccess(req, res)).rejects.toThrow(
+                "Unauthorized",
+            );
         });
 
         it("should throw a UnauthorizedException if the token is invalid", async () => {
             req.setCookie(cookieName, "invalid");
-            await expect(
-                controller.refreshAccess(req, res),
-            ).rejects.toThrowError("Invalid token");
+            await expect(controller.refreshAccess(req, res)).rejects.toThrow(
+                "Invalid token",
+            );
         });
 
         it("should refresh token", async () => {
@@ -288,14 +273,14 @@ describe("AuthController", () => {
         const res = createResponseMock();
 
         it("should throw a UnauthorizedException if there is no token", async () => {
-            await expect(controller.logout(req, res)).rejects.toThrowError(
+            await expect(controller.logout(req, res)).rejects.toThrow(
                 "Unauthorized",
             );
         });
 
         it("should throw a UnauthorizedException if the token is invalid", async () => {
             req.setCookie(cookieName, "invalid");
-            await expect(controller.logout(req, res)).rejects.toThrowError(
+            await expect(controller.logout(req, res)).rejects.toThrow(
                 "Invalid token",
             );
         });
@@ -320,7 +305,7 @@ describe("AuthController", () => {
             });
             expect(message).toBeInstanceOf(MessageMapper);
             expect(message.message).toBe("Reset password email sent");
-            expect(mailerService.sendResetPasswordEmail).not.toHaveBeenCalled();
+            expect(emitted("user.reset_password")).toBe(0);
         });
 
         it("should send an email if user exists", async () => {
@@ -329,7 +314,7 @@ describe("AuthController", () => {
             });
             expect(message).toBeInstanceOf(MessageMapper);
             expect(message.message).toBe("Reset password email sent");
-            expect(mailerService.sendResetPasswordEmail).toHaveBeenCalled();
+            expect(emitted("user.reset_password")).toBe(1);
         });
     });
 
@@ -342,7 +327,7 @@ describe("AuthController", () => {
                     password1: password,
                     password2: password,
                 }),
-            ).rejects.toThrowError("Invalid token");
+            ).rejects.toThrow("Invalid token");
         });
 
         it("should throw a BadRequestException if the passwords do not match", async () => {
@@ -357,7 +342,7 @@ describe("AuthController", () => {
                     password1: password,
                     password2: faker.internet.password(10),
                 }),
-            ).rejects.toThrowError("Passwords do not match");
+            ).rejects.toThrow("Passwords do not match");
         });
     });
 
@@ -374,7 +359,7 @@ describe("AuthController", () => {
                     password1: faker.internet.password(10),
                     password2: faker.internet.password(10),
                 }),
-            ).rejects.toThrowError("Passwords do not match");
+            ).rejects.toThrow("Passwords do not match");
         });
 
         it("should throw a BadRequestException if the token is invalid", async () => {
@@ -384,7 +369,7 @@ describe("AuthController", () => {
                     password1: password,
                     password2: password,
                 }),
-            ).rejects.toThrowError("Invalid token");
+            ).rejects.toThrow("Invalid token");
         });
 
         it("should reset the password", async () => {
@@ -417,7 +402,7 @@ describe("AuthController", () => {
                     },
                     res,
                 ),
-            ).rejects.toThrowError("Passwords do not match");
+            ).rejects.toThrow("Passwords do not match");
         });
 
         it("should throw a BadRequestException if the old password is wrong", async () => {
@@ -432,7 +417,7 @@ describe("AuthController", () => {
                     },
                     res,
                 ),
-            ).rejects.toThrowError("Wrong password");
+            ).rejects.toThrow("Wrong password");
         });
 
         it("should throw a password if password is the same", async () => {
@@ -447,7 +432,7 @@ describe("AuthController", () => {
                     },
                     res,
                 ),
-            ).rejects.toThrowError("New password must be different");
+            ).rejects.toThrow("New password must be different");
         });
 
         it("should change the password", async () => {
@@ -484,7 +469,7 @@ describe("AuthController", () => {
     });
 
     afterAll(async () => {
-        await orm.getSchemaGenerator().dropSchema();
+        await orm.schema.drop();
         await orm.close(true);
         await module.close();
     });

@@ -1,28 +1,12 @@
 /*
+SPDX-License-Identifier: LGPL-3.0-or-later
 File Name: common.service.ts
 Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 Creation Date: 2023
 Description: Common service
 
+Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the 'Software'), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 */
 
 import {
@@ -34,12 +18,15 @@ import {
     LoggerService,
     NotFoundException,
 } from "@nestjs/common";
-import slugify from "slugify";
+import slugifyModule from "slugify";
 import { validate } from "class-validator";
 import { Dictionary } from "@mikro-orm/core";
 import { EntityRepository } from "@mikro-orm/postgresql";
-import { MessageMapper } from "./mappers/message.mapper";
-import { isNull, isUndefined } from "./utils/validation.util";
+import { MessageMapper } from "./mappers/message.mapper.js";
+import { isNull, isUndefined } from "./utils/validation.util.js";
+
+// CommonJS package whose typings declare an ES default export
+const slugify = slugifyModule.default;
 
 @Injectable()
 export class CommonService {
@@ -112,11 +99,13 @@ export class CommonService {
     ): Promise<void> {
         await this.validateEntity(entity);
 
+        // MikroORM 6: persisting and flushing go through the EntityManager
+        const em = repo.getEntityManager();
         if (isNew) {
-            repo.persist(entity);
+            em.persist(entity);
         }
 
-        await this.throwDuplicateError(repo.flush());
+        await this.throwDuplicateError(em.flush());
     }
 
     /**
@@ -133,7 +122,9 @@ export class CommonService {
         repo: EntityRepository<T>,
         entity: T,
     ): Promise<void> {
-        await this.throwInternalError(repo.removeAndFlush(entity));
+        await this.throwInternalError(
+            repo.getEntityManager().remove(entity).flush(),
+        );
     }
 
     /**
@@ -210,7 +201,7 @@ export class CommonService {
         return slugify(str, {
             lower: true,
             replacement: ".",
-            remove: /['_\.\-]/g,
+            remove: /['_.-]/g,
         });
     }
 

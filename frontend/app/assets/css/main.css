@@ -1,0 +1,98 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+/* DM Sans is self-hosted (@fontsource-variable/dm-sans in nuxt.config.ts):
+   no request to Google, and the mobile app works offline. */
+
+/* Theme (was tailwind.config.js): font and site colors. The primary and
+   neutral colors of the components are set in app.config.ts. */
+@theme {
+    --font-sans: "DM Sans Variable", "DM Sans", sans-serif;
+    --color-base-dark: #111827;
+    --color-base-light: #e9f3ff;
+    --color-tint-dark: #1b2329;
+    --color-tint-light: #f5f7fa;
+}
+
+/* Tailwind 3 defaults kept with Tailwind 4 (upgrade guide): gray borders
+   instead of currentColor, pointer cursor on buttons. */
+@layer base {
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+
+    button:not(:disabled),
+    [role="button"]:not(:disabled) {
+        cursor: pointer;
+    }
+}
+
+:root {
+    --header-height: 4rem;
+    --sidebar-width: 12rem;
+    --mobile-menu-height: 5.5rem;
+}
+
+.vue-flow__handle {
+    height: 16px;
+    width: 16px;
+}
+
+.vue-flow__handle-right {
+    right: -8px;
+}
+
+.vue-flow__handle-left {
+    left: -8px;
+}
+
+.vue-flow__handle-top {
+    top: -8px;
+}
+
+.vue-flow__handle-bottom {
+    bottom: -8px;
+}
+
+html {
+    background-color: var(--color-gray-50);
+}
+
+html.dark {
+    background-color: var(--color-gray-900);
+}
+
+*::-webkit-scrollbar {
+    background-color: transparent;
+    width: .6em;
+    height: .6em;
+}
+
+*::-webkit-scrollbar-track {
+    background-color: var(--color-gray-100);
+}
+
+*::-webkit-scrollbar-thumb {
+    background-color: var(--color-gray-300);
+    border-radius: .6em;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-gray-400);
+}
+
+*.dark ::-webkit-scrollbar-track {
+    background-color: var(--color-gray-800);
+}
+
+*.dark ::-webkit-scrollbar-thumb {
+    background-color: var(--color-gray-700);
+}
+
+*.dark ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-gray-600);
+}

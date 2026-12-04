@@ -1,35 +1,21 @@
 /*
+SPDX-License-Identifier: MIT
 File Name: tokens.service.ts
 Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 Creation Date: 2023
 Description: TokensService for TokensService logic and routes definition
 Copyright (c) 2023 Tux Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the 'Software'), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 */
 
-import { lastValueFrom, toArray } from "rxjs";
-import { ProviderEntity } from "../auth/dtos/provider.dto";
+import { lastValueFrom } from "rxjs";
+import {
+    FindProviderByAccount,
+    ProviderEntity,
+    ProviderRequestTokens,
+    UserProviderTokens,
+} from "@tuxify/common";
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { ClientProxy, RpcException } from "@nestjs/microservices";
-import { UserProviderTokens } from "./dtos/user-provider-tokens.dto";
-import { ProviderRequestTokens } from "../reactions/dtos/provider-request-tokens.dto";
 
 /* The `TokensService` class is an Injectable service that provides methods for
 retrieving user tokens and all provider tokens. */
@@ -62,7 +48,7 @@ export class TokensService {
                 provider: "google",
                 userId,
             };
-            return lastValueFrom<UserProviderTokens>(
+            return await lastValueFrom<UserProviderTokens>(
                 this.natsClient.send(
                     "providers.google.getTokens",
                     providerRequestTokens,
@@ -84,11 +70,22 @@ export class TokensService {
                 "providers.google.getAllTokens",
                 "google",
             );
-            return lastValueFrom<ProviderEntity[]>(
+            return await lastValueFrom<ProviderEntity[]>(
                 usersProviderTokensObservable,
             );
         } catch (err) {
             throw new RpcException(err);
         }
+    }
+
+    /** Link of the Google account with this email (fresh tokens), or null. */
+    public async findByAccount(email: string): Promise<ProviderEntity | null> {
+        const request: FindProviderByAccount = {
+            provider: "google",
+            accountId: email.toLowerCase(),
+        };
+        return lastValueFrom(
+            this.natsClient.send("providers.google.findByAccount", request),
+        );
     }
 }

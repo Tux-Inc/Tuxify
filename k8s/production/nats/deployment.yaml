@@ -1,0 +1,73 @@
+# NATS: messages between the services, and JetStream for the KV buckets
+# (auth: revoked refresh tokens, rate limit counters), stored on a volume.
+# Clients must send NATS_TOKEN.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tuxify-nats
+  labels:
+    app.kubernetes.io/name: tuxify
+    app.kubernetes.io/component: nats
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: tuxify
+      app.kubernetes.io/component: nats
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: tuxify
+        app.kubernetes.io/component: nats
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000             # the JetStream volume is writable by NATS
+      containers:
+        - name: nats
+          image: nats:2.15
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: NATS_TOKEN
+              valueFrom:
+                secretKeyRef: { name: tuxify-infra, key: NATS_TOKEN }
+          # $(NATS_TOKEN) is expanded by Kubernetes; -m: monitoring for the probes
+          args: ["--auth", "$(NATS_TOKEN)", "-m", "8222", "--jetstream", "--store_dir", "/data"]
+          ports:
+            - name: client
+              containerPort: 4222
+            - name: monitor
+              containerPort: 8222
+          readinessProbe:
+            httpGet:
+              # also checks that JetStream is up
+              path: /healthz?js-enabled-only=true
+              port: monitor
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: monitor
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: tuxify-nats

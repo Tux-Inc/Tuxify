@@ -1,60 +1,73 @@
 /*
+SPDX-License-Identifier: LGPL-3.0-or-later
 File Name: index.ts
 Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 Creation Date: 2023
 Description: Configuration file for the auth module
 
+Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the 'Software'), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 */
 
+import { createRequire } from "node:module";
 import { join } from "path";
-import { readFileSync } from "fs";
-import { Injectable } from "@nestjs/common";
+import { UserEntity } from "../users/entities/user.entity.js";
+import { OAuthProviderEntity } from "../users/entities/oauth-provider.entity.js";
+import { CredentialsEmbeddable } from "../users/embeddables/credentials.embeddable.js";
+import { loadKey } from "./utils/load-key.util.js";
 import { LoadStrategy } from "@mikro-orm/core";
-import { IConfig } from "./interfaces/config.interface";
-import { isUndefined } from "../common/utils/validation.util";
-import { redisUrlParser } from "./utils/redis-url-parser.util";
+import { ReflectMetadataProvider } from "@mikro-orm/decorators/legacy";
+import { Migrator } from "@mikro-orm/migrations";
+import { IConfig } from "./interfaces/config.interface.js";
+import { isUndefined } from "../common/utils/validation.util.js";
 import { defineConfig as definePGConfig } from "@mikro-orm/postgresql";
-import { defineConfig as defineSqliteConfig } from "@mikro-orm/sqlite";
 
 /**
  * The `config` function returns a configuration object with various properties
  * and values based on environment variables.
  * @returns The `config()` function returns an object of type `IConfig`.
  */
+/**
+ * In-memory SQLite database for the tests (AUTH_DB_DRIVER=sqlite). The driver is
+ * a dev dependency, loaded only here so that production images never need it.
+ */
+function sqliteTestConfig(options: Record<string, unknown>) {
+    const require = createRequire(import.meta.url);
+    const { defineConfig } = require("@mikro-orm/libsql");
+    return defineConfig({ ...options, dbName: ":memory:" });
+}
+
 export function config(): IConfig {
-    const publicKey = readFileSync(
-        join(__dirname, "..", "..", "keys/public.key"),
-        "utf-8",
+    const keysDir = join(import.meta.dirname, "..", "..", "keys");
+    const publicKey = loadKey(
+        "JWT_ACCESS_PUBLIC_KEY",
+        join(keysDir, "public.key"),
     );
-    const privateKey = readFileSync(
-        join(__dirname, "..", "..", "keys/private.key"),
-        "utf-8",
+    const privateKey = loadKey(
+        "JWT_ACCESS_PRIVATE_KEY",
+        join(keysDir, "private.key"),
     );
     const testing = process.env.NODE_ENV !== "production";
     const dbOptions = {
-        entities: ["dist/**/*.entity.js", "dist/**/*.embeddable.js"],
-        entitiesTs: ["src/**/*.entity.ts", "src/**/*.embeddable.ts"],
+        // explicit classes: no file discovery (works the same compiled, with
+        // ts-node and in the tests)
+        entities: [UserEntity, OAuthProviderEntity, CredentialsEmbeddable],
         loadStrategy: LoadStrategy.JOINED,
-        allowGlobalContext: true,
+        // The global EntityManager keeps every loaded entity forever (memory leak):
+        // only the tests, which call services outside of a request, may use it.
+        allowGlobalContext: process.env.NODE_ENV === "test",
+        // property types from the TypeScript metadata (emitDecoratorMetadata)
+        metadataProvider: ReflectMetadataProvider,
+        extensions: [Migrator],
+        // The schema comes from the migrations in src/migrations, applied at start.
+        migrations: {
+            path: "dist/migrations",
+            pathTs: "src/migrations",
+            glob: "!(*.d).{js,ts}",
+            transactional: true,
+            allOrNothing: true,
+            snapshot: false,
+        },
     };
 
     return {
@@ -90,22 +103,46 @@ export function config(): IConfig {
                 pass: process.env.EMAIL_PASSWORD,
             },
         },
-        db: definePGConfig({
-            ...dbOptions,
-            password: process.env.POSTGRES_PASSWORD,
-            user: process.env.POSTGRES_USER,
-            host: process.env.POSTGRES_HOST,
-            port: parseInt(process.env.POSTGRES_PORT, 10),
-            dbName: process.env.POSTGRES_DB,
-            schema: process.env.POSTGRES_DB,
-        }),
-        redis: redisUrlParser(process.env.REDIS_HOST),
+        db:
+            process.env.AUTH_DB_DRIVER === "sqlite"
+                ? sqliteTestConfig(dbOptions)
+                : definePGConfig({
+                      ...dbOptions,
+                      password: process.env.POSTGRES_PASSWORD,
+                      user: process.env.POSTGRES_USER,
+                      host: process.env.POSTGRES_HOST,
+                      port: parseInt(process.env.POSTGRES_PORT, 10),
+                      dbName: process.env.POSTGRES_DB,
+                      schema: process.env.POSTGRES_DB,
+                  }),
+        // revoked tokens and rate limit counters in NATS KV, shared by the
+        // replicas; in memory for the unit tests (no NATS server)
+        natsKv: process.env.NODE_ENV !== "test",
         throttler: {
-            ttl: parseInt(process.env.NESTSV_AUTH_THROTTLE_TTL, 10),
+            // NESTSV_AUTH_THROTTLE_TTL is in seconds, the throttler counts in ms
+            ttl: parseInt(process.env.NESTSV_AUTH_THROTTLE_TTL, 10) * 1000,
             limit: parseInt(process.env.NESTSV_AUTH_THROTTLE_LIMIT, 10),
         },
         testing,
         oauth2: {
+            // default: <domain>/oauth/app (see Oauth2Controller)
+            appRedirect: process.env.OAUTH_APP_REDIRECT || undefined,
+            apple:
+                process.env.APPLE_CLIENT_ID &&
+                process.env.APPLE_TEAM_ID &&
+                process.env.APPLE_KEY_ID &&
+                process.env.APPLE_PRIVATE_KEY
+                    ? {
+                          clientId: process.env.APPLE_CLIENT_ID,
+                          teamId: process.env.APPLE_TEAM_ID,
+                          keyId: process.env.APPLE_KEY_ID,
+                          // a .p8 key in one line: "\n" escapes become new lines
+                          privateKey: process.env.APPLE_PRIVATE_KEY.replace(
+                              /\\n/g,
+                              "\n",
+                          ),
+                      }
+                    : null,
             microsoft:
                 isUndefined(process.env.MICROSOFT_CLIENT_ID) ||
                 isUndefined(process.env.MICROSOFT_CLIENT_SECRET)

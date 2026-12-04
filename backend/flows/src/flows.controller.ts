@@ -1,40 +1,18 @@
 /*
+SPDX-License-Identifier: MIT
 File Name: flows.controller.ts
 Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 Creation Date: 2023
 Description: Controller for flows module
 Copyright (c) 2023 Tux Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the 'Software'), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 */
 
-import {
-    Ctx,
-    EventPattern,
-    MessagePattern,
-    Payload,
-} from "@nestjs/microservices";
-import { Flow } from "./schemas/flow.schema";
-import { FlowsService } from "./flows.service";
-import { GetFlow } from "./events/GetFlow.event";
-import { Controller, Logger } from "@nestjs/common";
-import { FlowActionData } from "./events/FlowActionData.event";
+import { EventPattern, MessagePattern, Payload } from "@nestjs/microservices";
+import { Flow } from "./schemas/flow.schema.js";
+import { FlowsService } from "./flows.service.js";
+import { GetFlow } from "./events/GetFlow.event.js";
+import { Controller } from "@nestjs/common";
+import { USER_DELETED, userIdOfDeletedEvent } from "@tuxify/common";
 
 /* The FlowsController class is a TypeScript controller that handles various
 message and event patterns related to flows. */
@@ -120,19 +98,12 @@ export class FlowsController {
         return this.flowsService.deleteFlow(getFlow);
     }
 
-    @EventPattern("flows.actions")
-    /**
-     * The function "handleActions" takes in a payload of flow action data and
-     * returns a promise that resolves to a string.
-     * @param {FlowActionData} flowActionData - The `flowActionData` parameter is
-     * of type `FlowActionData`. It is a payload that contains data related to the
-     * flow actions being handled.
-     * @returns The handleActions method is returning a Promise that resolves to a
-     * string.
-     */
-    async handleActions(
-        @Payload() flowActionData: FlowActionData,
-    ): Promise<string> {
-        return this.flowsService.handleActions(flowActionData);
+    /** An account was deleted (auth): delete the flows of that user. */
+    @EventPattern(USER_DELETED)
+    async handleUserDeleted(@Payload() event: unknown): Promise<void> {
+        const userId = userIdOfDeletedEvent(event);
+        if (userId !== undefined) {
+            await this.flowsService.deleteUserFlows(userId);
+        }
     }
 }

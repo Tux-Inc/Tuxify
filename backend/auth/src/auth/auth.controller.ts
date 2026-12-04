@@ -1,28 +1,12 @@
 /*
+SPDX-License-Identifier: LGPL-3.0-or-later
 File Name: auth.controller.ts
 Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 Creation Date: 2023
 Description: Controller for auth
 
+Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the 'Software'), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 */
 
 import {
@@ -47,36 +31,39 @@ import {
     ApiTags,
     ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
-import { EmailDto } from "./dtos/email.dto";
-import { AuthService } from "./auth.service";
-import { SignInDto } from "./dtos/sign-in.dto";
-import { SignUpDto } from "./dtos/sign-up.dto";
-import { UsersService } from "../users/users.service";
+import { EmailDto } from "./dtos/email.dto.js";
+import { AuthService } from "./auth.service.js";
+import { SignInDto } from "./dtos/sign-in.dto.js";
+import { SignUpDto } from "./dtos/sign-up.dto.js";
+import { UsersService } from "../users/users.service.js";
 import { FastifyReply, FastifyRequest } from "fastify";
-import { Origin } from "./decorators/origin.decorator";
-import { Public } from "./decorators/public.decorator";
-import { ConfirmEmailDto } from "./dtos/confirm-email.dto";
-import { ResetPasswordDto } from "./dtos/reset-password.dto";
-import { ChangePasswordDto } from "./dtos/change-password.dto";
+import { Origin } from "./decorators/origin.decorator.js";
+import { Public } from "./decorators/public.decorator.js";
+import { ConfirmEmailDto } from "./dtos/confirm-email.dto.js";
+import { ResetPasswordDto } from "./dtos/reset-password.dto.js";
+import { ChangePasswordDto } from "./dtos/change-password.dto.js";
 import { MessagePattern, Payload } from "@nestjs/microservices";
-import { MessageMapper } from "../common/mappers/message.mapper";
-import { CurrentUser } from "./decorators/current-user.decorator";
-import { IMessage } from "../common/interfaces/message.interface";
-import { AuthResponseMapper } from "./mappers/auth-response.mapper";
-import { isNull, isUndefined } from "../common/utils/validation.util";
-// import { FastifyThrottlerGuard } from './guards/fastify-throttler.guard';
-import { AuthResponseUserMapper } from "./mappers/auth-response-user.mapper";
-import { IAuthResponseUser } from "./interfaces/auth-response-user.interface";
-import { OAuthProvidersResponseMapper } from "./mappers/oauth-provider-response.mapper";
-import { IOAuthProvidersResponse } from "./interfaces/oauth-provider-response.interface";
+import { MessageMapper } from "../common/mappers/message.mapper.js";
+import { CurrentUser } from "./decorators/current-user.decorator.js";
+import { IMessage } from "../common/interfaces/message.interface.js";
+import { AuthResponseMapper } from "./mappers/auth-response.mapper.js";
+import {
+    clearRefreshCookie,
+    readRefreshCookie,
+    setRefreshCookie,
+} from "../common/utils/refresh-cookie.util.js";
+import { FastifyThrottlerGuard } from "./guards/fastify-throttler.guard.js";
+import { AuthResponseUserMapper } from "./mappers/auth-response-user.mapper.js";
+import { IAuthResponseUser } from "./interfaces/auth-response-user.interface.js";
+import { OAuthProvidersResponseMapper } from "./mappers/oauth-provider-response.mapper.js";
+import { IOAuthProvidersResponse } from "./interfaces/oauth-provider-response.interface.js";
 
 /* The AuthController class handles authentication-related API endpoints and their
 corresponding logic. */
 @ApiTags("Auth")
 @Controller("api/auth")
-// @UseGuards(FastifyThrottlerGuard)
+@UseGuards(FastifyThrottlerGuard)
 export class AuthController {
-    private readonly cookiePath = "/api/auth";
     private readonly cookieName: string;
     private readonly refreshTime: number;
     private readonly testing: boolean;
@@ -182,7 +169,9 @@ export class AuthController {
         @Body() singInDto: SignInDto,
     ): Promise<void> {
         const result = await this.authService.signIn(singInDto, origin);
-        res.status(HttpStatus.OK).send(AuthResponseMapper.map(result));
+        this.saveRefreshCookie(res, result.refreshToken)
+            .status(HttpStatus.OK)
+            .send(AuthResponseMapper.map(result));
     }
 
     @Public()
@@ -221,7 +210,9 @@ export class AuthController {
             token,
             req.headers.origin,
         );
-        res.status(HttpStatus.OK).send(AuthResponseMapper.map(result));
+        this.saveRefreshCookie(res, result.refreshToken)
+            .status(HttpStatus.OK)
+            .send(AuthResponseMapper.map(result));
     }
 
     @Post("/logout")
@@ -254,7 +245,8 @@ export class AuthController {
     ): Promise<void> {
         const token = this.refreshTokenFromReq(req);
         const message = await this.authService.logout(token);
-        res.header("Content-Type", "application/json")
+        clearRefreshCookie(res, this.cookieName)
+            .header("Content-Type", "application/json")
             .status(HttpStatus.OK)
             .send(message);
     }
@@ -296,7 +288,9 @@ export class AuthController {
         @Res() res: FastifyReply,
     ): Promise<void> {
         const result = await this.authService.confirmEmail(confirmEmailDto);
-        res.status(HttpStatus.OK).send(AuthResponseMapper.map(result));
+        this.saveRefreshCookie(res, result.refreshToken)
+            .status(HttpStatus.OK)
+            .send(AuthResponseMapper.map(result));
     }
 
     @Public()
@@ -395,7 +389,9 @@ export class AuthController {
             changePasswordDto,
             origin,
         );
-        res.status(HttpStatus.OK).send(AuthResponseMapper.map(result));
+        this.saveRefreshCookie(res, result.refreshToken)
+            .status(HttpStatus.OK)
+            .send(AuthResponseMapper.map(result));
     }
 
     @Get("/me")
@@ -444,49 +440,27 @@ export class AuthController {
         return OAuthProvidersResponseMapper.map(providers);
     }
 
-    /**
-     * The function extracts and returns the token from the authorization header
-     * of a request, throwing an UnauthorizedException if the token is undefined
-     * or null.
-     * @param {FastifyRequest} req - The parameter `req` is of type
-     * `FastifyRequest`. It represents the incoming request object in a Fastify
-     * server.
-     * @returns a string value, which is the token extracted from the request
-     * headers.
-     */
+    /** The refresh token comes from the signed httpOnly cookie only. */
     private refreshTokenFromReq(req: FastifyRequest): string {
-        const token: string | undefined =
-            req.headers.authorization?.split(" ")[1];
-
-        if (isUndefined(token) || isNull(token)) {
+        const token = readRefreshCookie(req, this.cookieName);
+        if (!token) {
             throw new UnauthorizedException();
         }
-
         return token;
     }
 
-    /**
-     * The function saves a refresh token as a cookie in the response and sets
-     * additional cookie options.
-     * @param {FastifyReply} res - The `res` parameter is the response object that
-     * is returned by the Fastify server. It is used to set the response headers
-     * and cookies.
-     * @param {string} refreshToken - A string representing the refresh token that
-     * needs to be saved as a cookie.
-     * @returns a FastifyReply object.
-     */
     private saveRefreshCookie(
         res: FastifyReply,
         refreshToken: string,
     ): FastifyReply {
-        return res
-            .cookie(this.cookieName, refreshToken, {
+        return setRefreshCookie(
+            res,
+            {
+                name: this.cookieName,
+                maxAge: this.refreshTime,
                 secure: !this.testing,
-                httpOnly: true,
-                signed: true,
-                path: this.cookiePath,
-                expires: new Date(Date.now() + this.refreshTime * 1000),
-            })
-            .header("Content-Type", "application/json");
+            },
+            refreshToken,
+        ).header("Content-Type", "application/json");
     }
 }

@@ -1,0 +1,94 @@
+# One Postgres server, two databases: tuxify (auth, user tuxify) and providers
+# (user providers, created by init-providers.sh). Volume ReadWriteOnce:
+# Recreate, one replica.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tuxify-postgres
+  labels:
+    app.kubernetes.io/name: tuxify
+    app.kubernetes.io/component: postgres
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: tuxify
+      app.kubernetes.io/component: postgres
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: tuxify
+        app.kubernetes.io/component: postgres
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70          # postgres user of the alpine image
+        runAsGroup: 70
+        fsGroup: 70
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                configMapKeyRef: { name: tuxify-constants, key: POSTGRES_USER }
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef: { name: tuxify-constants, key: POSTGRES_DB }
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: tuxify-postgres, key: POSTGRES_PASSWORD }
+            - name: PROVIDERS_USER
+              valueFrom:
+                configMapKeyRef: { name: tuxify-constants, key: NESTSV_PROVIDERS_POSTGRES_USER }
+            - name: PROVIDERS_DB
+              valueFrom:
+                configMapKeyRef: { name: tuxify-constants, key: NESTSV_PROVIDERS_POSTGRES_DB }
+            - name: PROVIDERS_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: tuxify-postgres, key: NESTSV_PROVIDERS_POSTGRES_PASSWORD }
+            # subdirectory: the volume root may hold lost+found
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          ports:
+            - name: postgres
+              containerPort: 5432
+          readinessProbe:
+            exec:
+              # -U/-d: the non-root uid has no user name for the default
+              command: ["sh", "-c", 'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"']
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command: ["sh", "-c", 'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"']
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d
+            - name: run
+              mountPath: /var/run/postgresql
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: tuxify-postgres
+        - name: init
+          configMap:
+            name: tuxify-postgres-init
+            defaultMode: 0555
+        - name: run
+          emptyDir: {}

@@ -1,34 +1,16 @@
 /*
+SPDX-License-Identifier: MIT
 File Name: actions.controller.ts
 Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 Creation Date: 2023
 Description: Actions controller for Actions controller logic and routes definition
 Copyright (c) 2023 Tux Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the 'Software'), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 */
 
-import { ActionsService } from "./actions.service";
+import { ActionsService } from "./actions.service.js";
 import { Controller, Inject } from "@nestjs/common";
-import { ActionReaction } from "../dtos/action-reaction.dto";
 import { ClientProxy, MessagePattern, Payload } from "@nestjs/microservices";
-import { GmailPubsubPublishEvent } from "./events/gmail-pubsub-publish.event";
+import { PubsubPushBody } from "./events/gmail-pubsub-publish.event.js";
 
 /* The ActionsController class is responsible for handling actions related to
 receiving emails from a Gmail account and emitting available actions to a NATS
@@ -49,38 +31,7 @@ export class ActionsController {
     constructor(
         public readonly actionsService: ActionsService,
         @Inject("NATS_CLIENT") private readonly natsClient: ClientProxy,
-    ) {
-        setInterval(() => {
-            const availableActions: ActionReaction[] = [
-                {
-                    name: "provider.google.action.gmail.receive",
-                    type: "action",
-                    title: "Receive an email",
-                    description:
-                        "Triggered when a new email is received on your Gmail account",
-                    inputs: [],
-                    outputs: [
-                        {
-                            name: "from",
-                            title: "From",
-                        },
-                        {
-                            name: "subject",
-                            title: "Subject",
-                        },
-                        {
-                            name: "body",
-                            title: "Body",
-                        },
-                    ],
-                },
-            ];
-            this.natsClient.emit<ActionReaction[]>(
-                "heartbeat.providers.google.actions",
-                availableActions,
-            );
-        }, 5000);
-    }
+    ) {}
 
     @MessagePattern("provider.google.action.gmail.receive")
     /**
@@ -93,9 +44,7 @@ export class ActionsController {
      * recipient, subject, and body.
      * @returns a Promise that resolves to void.
      */
-    async receiveEmail(
-        @Payload() data: GmailPubsubPublishEvent,
-    ): Promise<void> {
+    async receiveEmail(@Payload() data: PubsubPushBody): Promise<void> {
         return await this.actionsService.receiveEmail(data);
     }
 }

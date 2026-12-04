@@ -1,48 +1,34 @@
 /*
+SPDX-License-Identifier: LGPL-3.0-or-later
 File Name: users.service.spec.ts
 Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 Creation Date: 2023
 Description: Users service tests
 
+Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the 'Software'), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 */
 
 import { compare } from "bcrypt";
-import { config } from "../../config";
+import { config } from "../../config/index.js";
 import { faker } from "@faker-js/faker";
 import { MikroORM } from "@mikro-orm/core";
 import { ConfigModule } from "@nestjs/config";
-import { UsersService } from "../users.service";
+import { UsersService } from "../users.service.js";
 import { MikroOrmModule } from "@mikro-orm/nestjs";
 import { CacheModule } from "@nestjs/cache-manager";
-import { UserEntity } from "../entities/user.entity";
+import { UserEntity } from "../entities/user.entity.js";
 import { Test, TestingModule } from "@nestjs/testing";
-import { CommonModule } from "../../common/common.module";
-import { CommonService } from "../../common/common.service";
-import { validationSchema } from "../../config/config.schema";
-import { MikroOrmConfig } from "../../config/mikroorm.config";
-import { OAuthProvidersEnum } from "../enums/oauth-providers.enum";
-import { OAuthProviderEntity } from "../entities/oauth-provider.entity";
+import { CommonModule } from "../../common/common.module.js";
+import { CommonService } from "../../common/common.service.js";
+import { validationSchema } from "../../config/config.schema.js";
+import { MikroOrmConfig } from "../../config/mikroorm.config.js";
+import { OAuthProvidersEnum } from "../enums/oauth-providers.enum.js";
+import { OAuthProviderEntity } from "../entities/oauth-provider.entity.js";
 
 describe("UsersService", () => {
+    // user.deleted events sent to the other services
+    const natsClient = { emit: vi.fn() };
     let module: TestingModule,
         service: UsersService,
         commonService: CommonService,
@@ -67,13 +53,17 @@ describe("UsersService", () => {
                 MikroOrmModule.forFeature([UserEntity, OAuthProviderEntity]),
                 CommonModule,
             ],
-            providers: [UsersService, CommonModule],
+            providers: [
+                UsersService,
+                CommonModule,
+                { provide: "NATS_CLIENT", useValue: natsClient },
+            ],
         }).compile();
 
         service = module.get<UsersService>(UsersService);
         commonService = module.get<CommonService>(CommonService);
         orm = module.get<MikroORM>(MikroORM);
-        await orm.getSchemaGenerator().createSchema();
+        await orm.schema.create();
     });
 
     const email = faker.internet.email();
@@ -117,7 +107,7 @@ describe("UsersService", () => {
                     faker.name.firstName(),
                     faker.internet.password(8),
                 ),
-            ).rejects.toThrowError("Email already in use");
+            ).rejects.toThrow("Email already in use");
         });
 
         it("should create a user with a different username", async () => {
@@ -159,7 +149,7 @@ describe("UsersService", () => {
             });
 
             it("should throw a not found exception", async () => {
-                await expect(service.findOneById(4)).rejects.toThrowError(
+                await expect(service.findOneById(4)).rejects.toThrow(
                     "User not found",
                 );
             });
@@ -176,13 +166,13 @@ describe("UsersService", () => {
             it("should throw a not found exception", async () => {
                 await expect(
                     service.findOneByUsername("not-found"),
-                ).rejects.toThrowError("User not found");
+                ).rejects.toThrow("User not found");
             });
 
             it("should throw an unauthorized exception", async () => {
                 await expect(
                     service.findOneByUsername("not-found", true),
-                ).rejects.toThrowError("Invalid credentials");
+                ).rejects.toThrow("Invalid credentials");
             });
         });
 
@@ -195,7 +185,7 @@ describe("UsersService", () => {
             it("should throw an unauthorized exception", async () => {
                 await expect(
                     service.findOneByEmail("not-found"),
-                ).rejects.toThrowError("Invalid credentials");
+                ).rejects.toThrow("Invalid credentials");
             });
 
             it("should return null if not found", async () => {
@@ -213,7 +203,7 @@ describe("UsersService", () => {
             it("should throw an unauthorized exception", async () => {
                 await expect(
                     service.findOneByCredentials(1, 1),
-                ).rejects.toThrowError("Invalid credentials");
+                ).rejects.toThrow("Invalid credentials");
             });
         });
     });
@@ -231,7 +221,7 @@ describe("UsersService", () => {
             it("should throw a conflict exception", async () => {
                 await expect(
                     service.update(2, { username: "new-username" }),
-                ).rejects.toThrowError("Username already in use");
+                ).rejects.toThrow("Username already in use");
             });
         });
 
@@ -242,7 +232,7 @@ describe("UsersService", () => {
                         email: faker.internet.email(),
                         password: password + "1",
                     }),
-                ).rejects.toThrowError("Wrong password");
+                ).rejects.toThrow("Wrong password");
             });
 
             it("should update a user email", async () => {
@@ -258,7 +248,7 @@ describe("UsersService", () => {
             it("should throw a conflict exception", async () => {
                 await expect(
                     service.updateEmail(1, { email: email2, password }),
-                ).rejects.toThrowError("Email already in use");
+                ).rejects.toThrow("Email already in use");
             });
         });
 
@@ -279,7 +269,7 @@ describe("UsersService", () => {
             it("should throw a bad request exception if the new password is the same", async () => {
                 await expect(
                     service.updatePassword(1, newPassword, newPassword),
-                ).rejects.toThrowError("New password must be different");
+                ).rejects.toThrow("New password must be different");
             });
 
             it("should throw a bad request exception if the password is wrong", async () => {
@@ -289,7 +279,7 @@ describe("UsersService", () => {
                         "wrong-password",
                         faker.internet.password(8),
                     ),
-                ).rejects.toThrowError("Wrong password");
+                ).rejects.toThrow("Wrong password");
             });
 
             it("should reset a user password", async () => {
@@ -302,7 +292,7 @@ describe("UsersService", () => {
             it("should throw an unauthorized exception", async () => {
                 await expect(
                     service.resetPassword(1, 0, faker.internet.password(8)),
-                ).rejects.toThrowError("Invalid credentials");
+                ).rejects.toThrow("Invalid credentials");
             });
 
             it("should add a local provider if you have an external provider", async () => {
@@ -322,19 +312,56 @@ describe("UsersService", () => {
         it("should throw an error if password is wrong", async () => {
             await expect(
                 service.delete(1, { password: password + "1" }),
-            ).rejects.toThrowError("Wrong password");
+            ).rejects.toThrow("Wrong password");
         });
 
         it("should delete a user", async () => {
+            natsClient.emit.mockClear();
             await service.delete(1, { password });
-            await expect(service.findOneById(1)).rejects.toThrowError(
+            await expect(service.findOneById(1)).rejects.toThrow(
                 "User not found",
             );
+            // the other services delete the flows and links of the user
+            expect(natsClient.emit).toHaveBeenCalledWith("user.deleted", {
+                userId: 1,
+            });
+        });
+
+        it("requires the password of an account that has one", async () => {
+            const user = await service.findOneByEmail(email2);
+            await expect(
+                service.delete(user.id, { email: email2 }),
+            ).rejects.toThrow("Wrong password");
+        });
+
+        it("deletes an account created with a provider when its email is typed again", async () => {
+            const oauthEmail = "oauth.only@example.com";
+            const user = await service.create(
+                OAuthProvidersEnum.GOOGLE,
+                oauthEmail,
+                "Oauth Only",
+            );
+            expect(user.password).toBe("UNSET");
+            await expect(
+                service.delete(user.id, { email: "other@example.com" }),
+            ).rejects.toThrow("Type the email of the account to confirm");
+            await expect(service.delete(user.id, {})).rejects.toThrow(
+                "Type the email of the account to confirm",
+            );
+
+            natsClient.emit.mockClear();
+            await service.delete(user.id, { email: oauthEmail.toUpperCase() });
+            await expect(service.findOneById(user.id)).rejects.toThrow(
+                "User not found",
+            );
+            expect(natsClient.emit).toHaveBeenCalledWith("user.deleted", {
+                userId: user.id,
+            });
         });
     });
 
     afterAll(async () => {
-        await orm.getSchemaGenerator().dropSchema();
+        await orm.schema.drop();
         await orm.close(true);
         await module.close();
     });

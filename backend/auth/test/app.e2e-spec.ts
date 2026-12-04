@@ -1,28 +1,12 @@
 /*
+SPDX-License-Identifier: LGPL-3.0-or-later
 File Name: app.e2e-spec.ts
 Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 Creation Date: 2023
 Description: E2E tests for the app controller
 
+Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the 'Software'), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 */
 
 import {
@@ -32,21 +16,28 @@ import {
 import request from "supertest";
 import { faker } from "@faker-js/faker";
 import fastifyCookie from "@fastify/cookie";
-import { AppModule } from "../src/app.module";
+import fastifyCors from "@fastify/cors";
+import { corsOptions } from "../src/config/cors.js";
+import { AppModule } from "../src/app.module.js";
 import { ConfigService } from "@nestjs/config";
-import { JwtService } from "../src/jwt/jwt.service";
+import { JwtService } from "../src/jwt/jwt.service.js";
 import { Test, TestingModule } from "@nestjs/testing";
-import { UsersService } from "../src/users/users.service";
+import { UsersService } from "../src/users/users.service.js";
 import { HttpStatus, ValidationPipe } from "@nestjs/common";
-import { MailerService } from "../src/mailer/mailer.service";
-import { CommonService } from "../src/common/common.service";
-import { IUser } from "../src/users/interfaces/user.interface";
-import { TokenTypeEnum } from "../src/jwt/enums/token-type.enum";
-import { OAuthProvidersEnum } from "../src/users/enums/oauth-providers.enum";
+import { MikroORM } from "@mikro-orm/core";
+import { CommonService } from "../src/common/common.service.js";
+import { IUser } from "../src/users/interfaces/user.interface.js";
+import { TokenTypeEnum } from "../src/jwt/enums/token-type.enum.js";
+import { OAuthProvidersEnum } from "../src/users/enums/oauth-providers.enum.js";
 
 describe("AppController (e2e)", () => {
+    // Emails go through the mailer service over NATS: record what would be sent.
+    const mailerClient = { emit: vi.fn(), send: vi.fn() };
+    const natsClient = { emit: vi.fn(), send: vi.fn() };
+    const emitted = (pattern: string) =>
+        mailerClient.emit.mock.calls.filter(([subject]) => subject === pattern)
+            .length;
     let app: NestFastifyApplication,
-        mailerService: MailerService,
         jwtService: JwtService,
         usersService: UsersService,
         commonService: CommonService;
@@ -54,24 +45,23 @@ describe("AppController (e2e)", () => {
     beforeAll(async () => {
         const moduleFixture: TestingModule = await Test.createTestingModule({
             imports: [AppModule],
-        }).compile();
+        })
+            .overrideProvider("MAILER_SERVICE")
+            .useValue(mailerClient)
+            .overrideProvider("NATS_CLIENT")
+            .useValue(natsClient)
+            .compile();
 
         app = moduleFixture.createNestApplication<NestFastifyApplication>(
             new FastifyAdapter(),
         );
-
-        mailerService = app.get(MailerService);
-        jest.spyOn(mailerService, "sendEmail").mockImplementation();
-        jest.spyOn(
-            mailerService,
-            "sendResetPasswordEmail",
-        ).mockImplementation();
 
         jwtService = app.get(JwtService);
         usersService = app.get(UsersService);
         commonService = app.get(CommonService);
 
         const configService = app.get(ConfigService);
+        await app.register(fastifyCors, corsOptions("http://localhost:8080"));
         await app.register(fastifyCookie, {
             secret: configService.get<string>("COOKIE_SECRET"),
         });
@@ -83,8 +73,13 @@ describe("AppController (e2e)", () => {
 
         await app.init();
         await app.getHttpAdapter().getInstance().ready();
+        // in-memory SQLite database (see setup-env.ts)
+        await app.get(MikroORM).schema.create();
     });
 
+    // Fixed seed: random data made the suite fail now and then (a first name
+    // shorter than 3 characters or a password without a lowercase letter).
+    faker.seed(2026);
     const name = faker.name.firstName();
     const email = faker.internet.email().toLowerCase();
     const password = faker.internet.password(10) + "A1!";
@@ -97,6 +92,37 @@ describe("AppController (e2e)", () => {
         },
     } as IUser;
     const newEmail = faker.internet.email().toLowerCase();
+
+    describe("CORS", () => {
+        it("lets the site send PATCH and DELETE (account update and deletion)", async () => {
+            const res = await request(app.getHttpServer())
+                .options("/api/users")
+                .set("Origin", "http://localhost:8080")
+                .set("Access-Control-Request-Method", "DELETE")
+                .expect(204);
+            expect(res.headers["access-control-allow-origin"]).toBe(
+                "http://localhost:8080",
+            );
+            expect(res.headers["access-control-allow-methods"]).toContain(
+                "DELETE",
+            );
+            expect(res.headers["access-control-allow-methods"]).toContain(
+                "PATCH",
+            );
+        });
+    });
+
+    describe("health (Kubernetes probes)", () => {
+        it("answers 200 with the database state, without authentication", async () => {
+            const res = await request(app.getHttpServer())
+                .get("/api/auth/health")
+                .expect(200);
+            expect(res.body).toEqual({
+                status: "up",
+                details: { database: "up" },
+            });
+        });
+    });
 
     describe("api/auth", () => {
         const baseUrl = "/api/auth";
@@ -335,6 +361,8 @@ describe("AppController (e2e)", () => {
                     user: expect.any(Object),
                     accessToken: expect.any(String),
                 });
+                // tells the settings page what deleting the account requires
+                expect(response.body.user.hasPassword).toBe(true);
             });
 
             it("should sign in the user with username", async () => {
@@ -414,9 +442,7 @@ describe("AppController (e2e)", () => {
                     id: expect.any(String),
                     message: "Reset password email sent",
                 });
-                expect(
-                    mailerService.sendResetPasswordEmail,
-                ).not.toHaveBeenCalled();
+                expect(emitted("user.reset_password")).toBe(0);
             });
 
             it("should send forgot password email", async () => {
@@ -430,7 +456,7 @@ describe("AppController (e2e)", () => {
                     id: expect.any(String),
                     message: "Reset password email sent",
                 });
-                expect(mailerService.sendResetPasswordEmail).toHaveBeenCalled();
+                expect(emitted("user.reset_password")).toBe(1);
             });
         });
 
@@ -864,6 +890,10 @@ describe("AppController (e2e)", () => {
                         password,
                     })
                     .expect(HttpStatus.NO_CONTENT);
+                // flows and providers delete the data of the account
+                expect(natsClient.emit).toHaveBeenCalledWith("user.deleted", {
+                    userId: signInRes.body.user.id,
+                });
             });
         });
     });

@@ -1,0 +1,90 @@
+# Public API (/api on the site, prefix removed by the ingress). Readiness: TCP only:
+# its GET /health aggregates every service, a service down must not take the
+# gateway out.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tuxify-gateway
+  labels:
+    app.kubernetes.io/name: tuxify
+    app.kubernetes.io/component: gateway
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: tuxify
+      app.kubernetes.io/component: gateway
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: tuxify
+        app.kubernetes.io/component: gateway
+    spec:
+      # Created by the workflow from GHCR_PULL_TOKEN; ignored when missing
+      imagePullSecrets:
+        - name: github-container-registry
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+      initContainers:
+        # the service connects to NATS at start: wait for them
+        - name: wait-for-nats
+          image: busybox:1.37
+          command: ["sh", "-c", "until nc -z tuxify-nats 4222; do echo waiting for tuxify-nats; sleep 2; done"]
+          securityContext:
+            allowPrivilegeEscalation: false
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { memory: 32Mi }
+      containers:
+        - name: gateway
+          image: ghcr.io/tux-inc/tuxify-api-gateway:latest   # tag replaced by the commit SHA on deploy
+          # Tags are commit SHAs (immutable): no need to pull again
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: tuxify-constants      # k8s/production/constants.yaml
+            - configMapRef:
+                name: tuxify-app-config     # GitHub Variables
+                optional: true
+            - secretRef:
+                name: tuxify-infra          # NATS_TOKEN
+            - secretRef:
+                name: tuxify-gateway            # GitHub Secrets of this service
+          ports:
+            - name: http
+              containerPort: 3000
+          readinessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            # the process answers; dependencies are checked by the readiness probe
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            failureThreshold: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 384Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

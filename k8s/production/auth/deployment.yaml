@@ -1,0 +1,99 @@
+# Accounts and sessions (/api/auth on the site). Runs its migrations at start:
+# Recreate, so two versions never migrate at the same time.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tuxify-auth
+  labels:
+    app.kubernetes.io/name: tuxify
+    app.kubernetes.io/component: auth
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: tuxify
+      app.kubernetes.io/component: auth
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: tuxify
+        app.kubernetes.io/component: auth
+    spec:
+      # Created by the workflow from GHCR_PULL_TOKEN; ignored when missing
+      imagePullSecrets:
+        - name: github-container-registry
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+      initContainers:
+        # the service connects to NATS and tuxify-postgres at start: wait for them
+        - name: wait-for-nats
+          image: busybox:1.37
+          command: ["sh", "-c", "until nc -z tuxify-nats 4222; do echo waiting for tuxify-nats; sleep 2; done"]
+          securityContext:
+            allowPrivilegeEscalation: false
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { memory: 32Mi }
+        - name: wait-for-postgres
+          image: busybox:1.37
+          command: ["sh", "-c", "until nc -z tuxify-postgres 5432; do echo waiting for tuxify-postgres; sleep 2; done"]
+          securityContext:
+            allowPrivilegeEscalation: false
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { memory: 32Mi }
+      containers:
+        - name: auth
+          image: ghcr.io/tux-inc/tuxify-api-auth:latest   # tag replaced by the commit SHA on deploy
+          # Tags are commit SHAs (immutable): no need to pull again
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: tuxify-constants      # k8s/production/constants.yaml
+            - configMapRef:
+                name: tuxify-app-config     # GitHub Variables
+                optional: true
+            - secretRef:
+                name: tuxify-infra          # NATS_TOKEN
+            - secretRef:
+                name: tuxify-auth            # GitHub Secrets of this service
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: tuxify-postgres, key: POSTGRES_PASSWORD }
+          ports:
+            - name: http
+              containerPort: 3010
+          readinessProbe:
+            httpGet:
+              path: /api/auth/health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            # the process answers; dependencies are checked by the readiness probe
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            failureThreshold: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 384Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

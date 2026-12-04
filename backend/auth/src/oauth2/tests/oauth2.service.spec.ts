@@ -1,48 +1,32 @@
 /*
+SPDX-License-Identifier: LGPL-3.0-or-later
 File Name: oauth2.service.spec.ts
 Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 Creation Date: 2023
 Description: Unit tests for oauth2 service
 
+Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the 'Software'), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 */
 
-import { config } from "../../config";
+import { config } from "../../config/index.js";
 import { faker } from "@faker-js/faker";
 import { isJWT } from "class-validator";
 import { HttpModule } from "@nestjs/axios";
 import { MikroORM } from "@mikro-orm/core";
 import { ConfigModule } from "@nestjs/config";
-import { JwtModule } from "../../jwt/jwt.module";
-import { Oauth2Service } from "../oauth2.service";
+import { JwtModule } from "../../jwt/jwt.module.js";
+import { Oauth2Service } from "../oauth2.service.js";
 import { MikroOrmModule } from "@mikro-orm/nestjs";
 import { CacheModule } from "@nestjs/cache-manager";
 import { Test, TestingModule } from "@nestjs/testing";
-import { UsersModule } from "../../users/users.module";
-import { UsersService } from "../../users/users.service";
-import { CommonModule } from "../../common/common.module";
-import { CommonService } from "../../common/common.service";
-import { validationSchema } from "../../config/config.schema";
-import { MikroOrmConfig } from "../../config/mikroorm.config";
-import { OAuthProvidersEnum } from "../../users/enums/oauth-providers.enum";
+import { UsersModule } from "../../users/users.module.js";
+import { UsersService } from "../../users/users.service.js";
+import { CommonModule } from "../../common/common.module.js";
+import { CommonService } from "../../common/common.service.js";
+import { validationSchema } from "../../config/config.schema.js";
+import { MikroOrmConfig } from "../../config/mikroorm.config.js";
+import { OAuthProvidersEnum } from "../../users/enums/oauth-providers.enum.js";
 
 describe("Oauth2Service", () => {
     let module: TestingModule,
@@ -75,14 +59,22 @@ describe("Oauth2Service", () => {
                     maxRedirects: 5,
                 }),
             ],
-            providers: [Oauth2Service, CommonModule],
+            providers: [
+                Oauth2Service,
+                CommonModule,
+                // the service publishes oauth2.user.connected over NATS
+                {
+                    provide: "NATS_CLIENT",
+                    useValue: { emit: vi.fn(), send: vi.fn() },
+                },
+            ],
         }).compile();
 
         oauth2Service = module.get<Oauth2Service>(Oauth2Service);
         usersService = module.get<UsersService>(UsersService);
         commonService = module.get<CommonService>(CommonService);
         orm = module.get<MikroORM>(MikroORM);
-        await orm.getSchemaGenerator().createSchema();
+        await orm.schema.create();
     });
 
     it("should be defined", () => {
@@ -97,8 +89,11 @@ describe("Oauth2Service", () => {
         it("should return the microsoft authorization url", () => {
             const url = oauth2Service.getAuthorizationUrl(
                 OAuthProvidersEnum.MICROSOFT,
+                "state-for-this-login",
             );
             expect(url).toBeDefined();
+            // the state of this login, not a value shared by every login (2b)
+            expect(url).toContain("state=state-for-this-login");
             expect(url).toContain(
                 "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
             );
@@ -106,8 +101,11 @@ describe("Oauth2Service", () => {
         it("should return the google authorization url", () => {
             const url = oauth2Service.getAuthorizationUrl(
                 OAuthProvidersEnum.GOOGLE,
+                "state-for-this-login",
             );
             expect(url).toBeDefined();
+            // the state of this login, not a value shared by every login (2b)
+            expect(url).toContain("state=state-for-this-login");
             expect(url).toContain(
                 "https://accounts.google.com/o/oauth2/v2/auth",
             );
@@ -115,15 +113,21 @@ describe("Oauth2Service", () => {
         it("should return the facebook authorization url", () => {
             const url = oauth2Service.getAuthorizationUrl(
                 OAuthProvidersEnum.FACEBOOK,
+                "state-for-this-login",
             );
             expect(url).toBeDefined();
+            // the state of this login, not a value shared by every login (2b)
+            expect(url).toContain("state=state-for-this-login");
             expect(url).toContain("https://facebook.com/v9.0/dialog/oauth");
         });
         it("should return the github authorization url", () => {
             const url = oauth2Service.getAuthorizationUrl(
                 OAuthProvidersEnum.GITHUB,
+                "state-for-this-login",
             );
             expect(url).toBeDefined();
+            // the state of this login, not a value shared by every login (2b)
+            expect(url).toContain("state=state-for-this-login");
             expect(url).toContain("https://github.com/login/oauth/authorize");
         });
     });
@@ -137,6 +141,10 @@ describe("Oauth2Service", () => {
                 OAuthProvidersEnum.GOOGLE,
                 email,
                 name,
+                {
+                    accessToken: "provider-access",
+                    refreshToken: "provider-refresh",
+                },
             );
 
             expect(accessToken).toBeDefined();
@@ -160,6 +168,10 @@ describe("Oauth2Service", () => {
                 OAuthProvidersEnum.MICROSOFT,
                 email,
                 name,
+                {
+                    accessToken: "provider-access",
+                    refreshToken: "provider-refresh",
+                },
             );
 
             expect(accessToken).toBeDefined();
@@ -180,7 +192,7 @@ describe("Oauth2Service", () => {
     });
 
     afterAll(async () => {
-        await orm.getSchemaGenerator().dropSchema();
+        await orm.schema.drop();
         await orm.close(true);
         await module.close();
     });

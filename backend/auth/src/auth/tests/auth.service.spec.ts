@@ -1,61 +1,48 @@
 /*
+SPDX-License-Identifier: LGPL-3.0-or-later
 File Name: auth.service.spec.ts
 Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 Creation Date: 2023
 Description: Auth service test file
 
+Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the 'Software'), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 */
 
 import { Cache } from "cache-manager";
-import { config } from "../../config";
+import { config } from "../../config/index.js";
 import { faker } from "@faker-js/faker";
 import { MikroORM } from "@mikro-orm/core";
-import { AuthService } from "../auth.service";
+import { AuthService } from "../auth.service.js";
 import { ConfigModule } from "@nestjs/config";
 import { isJWT, isUUID } from "class-validator";
-import { JwtModule } from "../../jwt/jwt.module";
-import { JwtService } from "../../jwt/jwt.service";
+import { JwtModule } from "../../jwt/jwt.module.js";
+import { JwtService } from "../../jwt/jwt.service.js";
 import { MikroOrmModule } from "@mikro-orm/nestjs";
 import { ThrottlerModule } from "@nestjs/throttler";
 import { Test, TestingModule } from "@nestjs/testing";
-import { UsersModule } from "../../users/users.module";
-import { UsersService } from "../../users/users.service";
-import { CommonModule } from "../../common/common.module";
-import { CommonService } from "../../common/common.service";
-import { MailerModule } from "../../mailer/mailer.module";
-import { MailerService } from "../../mailer/mailer.service";
-import { validationSchema } from "../../config/config.schema";
-import { MikroOrmConfig } from "../../config/mikroorm.config";
-import { UserEntity } from "../../users/entities/user.entity";
-import { IUser } from "../../users/interfaces/user.interface";
-import { ThrottlerConfig } from "../../config/throttler.config";
-import { TokenTypeEnum } from "../../jwt/enums/token-type.enum";
+import { UsersModule } from "../../users/users.module.js";
+import { UsersService } from "../../users/users.service.js";
+import { CommonModule } from "../../common/common.module.js";
+import { CommonService } from "../../common/common.service.js";
+import { validationSchema } from "../../config/config.schema.js";
+import { MikroOrmConfig } from "../../config/mikroorm.config.js";
+import { UserEntity } from "../../users/entities/user.entity.js";
+import { IUser } from "../../users/interfaces/user.interface.js";
+import { ThrottlerConfig } from "../../config/throttler.config.js";
+import { TokenTypeEnum } from "../../jwt/enums/token-type.enum.js";
 import { CACHE_MANAGER, CacheModule } from "@nestjs/cache-manager";
-import { IRefreshToken } from "../../jwt/interfaces/refresh-token.interface";
+import { IRefreshToken } from "../../jwt/interfaces/refresh-token.interface.js";
 
 describe("AuthService", () => {
+    // The auth service sends emails through the mailer service over NATS.
+    const mailerClient = { emit: vi.fn() };
+    const emitted = (pattern: string) =>
+        mailerClient.emit.mock.calls.filter(([subject]) => subject === pattern)
+            .length;
+
     let module: TestingModule,
         authService: AuthService,
-        mailerService: MailerService,
         usersService: UsersService,
         jwtService: JwtService,
         commonService: CommonService,
@@ -81,25 +68,25 @@ describe("AuthService", () => {
                 CommonModule,
                 UsersModule,
                 JwtModule,
-                MailerModule,
                 ThrottlerModule.forRootAsync({
                     imports: [ConfigModule],
                     useClass: ThrottlerConfig,
                 }),
             ],
-            providers: [AuthService, CommonModule],
+            providers: [
+                AuthService,
+                CommonModule,
+                { provide: "MAILER_SERVICE", useValue: mailerClient },
+            ],
         }).compile();
 
         authService = module.get<AuthService>(AuthService);
-        mailerService = module.get<MailerService>(MailerService);
         usersService = module.get<UsersService>(UsersService);
         jwtService = module.get<JwtService>(JwtService);
         commonService = module.get<CommonService>(CommonService);
         cacheManager = module.get<Cache>(CACHE_MANAGER);
         orm = module.get<MikroORM>(MikroORM);
-        await orm.getSchemaGenerator().createSchema();
-
-        jest.spyOn(mailerService, "sendEmail").mockImplementation();
+        await orm.schema.create();
     });
 
     const name = faker.name.firstName();
@@ -116,7 +103,7 @@ describe("AuthService", () => {
     it("should be defined", () => {
         expect(module).toBeDefined();
         expect(authService).toBeDefined();
-        expect(mailerService).toBeDefined();
+        expect(mailerClient).toBeDefined();
         expect(usersService).toBeDefined();
         expect(jwtService).toBeDefined();
         expect(commonService).toBeDefined();
@@ -126,11 +113,6 @@ describe("AuthService", () => {
 
     describe("sign up", () => {
         it("should create a new user", async () => {
-            jest.spyOn(
-                mailerService,
-                "sendConfirmationEmail",
-            ).mockImplementation();
-
             const message = await authService.signUp({
                 name,
                 email,
@@ -139,7 +121,7 @@ describe("AuthService", () => {
             });
             expect(message.message).toStrictEqual("Registration successful");
             expect(isUUID(message.id)).toBe(true);
-            expect(mailerService.sendConfirmationEmail).toHaveBeenCalled();
+            expect(emitted("user.created")).toBe(1);
         });
 
         it("should throw an error if the passwords do not match", async () => {
@@ -151,7 +133,7 @@ describe("AuthService", () => {
                     password1: password,
                     password2: password + "1",
                 }),
-            ).rejects.toThrowError("Passwords do not match");
+            ).rejects.toThrow("Passwords do not match");
         });
     });
 
@@ -184,7 +166,7 @@ describe("AuthService", () => {
                 authService.confirmEmail({
                     confirmationToken: token + "1",
                 }),
-            ).rejects.toThrowError("Invalid token");
+            ).rejects.toThrow("Invalid token");
         });
 
         it("should throw an unauthorized error if token already used", async () => {
@@ -192,7 +174,7 @@ describe("AuthService", () => {
                 authService.confirmEmail({
                     confirmationToken: token,
                 }),
-            ).rejects.toThrowError("Invalid credentials");
+            ).rejects.toThrow("Invalid credentials");
         });
 
         it("should throw a bad request error if user is already confirmed", async () => {
@@ -210,7 +192,7 @@ describe("AuthService", () => {
                 authService.confirmEmail({
                     confirmationToken: newToken,
                 }),
-            ).rejects.toThrowError("Email already confirmed");
+            ).rejects.toThrow("Email already confirmed");
         });
     });
 
@@ -245,7 +227,7 @@ describe("AuthService", () => {
                     emailOrUsername: email,
                     password: password + "1",
                 }),
-            ).rejects.toThrowError("Invalid credentials");
+            ).rejects.toThrow("Invalid credentials");
         });
 
         it("should throw an unauthorized exception if email or username is wrong", async () => {
@@ -254,7 +236,7 @@ describe("AuthService", () => {
                     emailOrUsername: faker.internet.email(),
                     password,
                 }),
-            ).rejects.toThrowError("Invalid credentials");
+            ).rejects.toThrow("Invalid credentials");
         });
 
         it("should throw a bad request exception if the email is malformed", async () => {
@@ -263,7 +245,7 @@ describe("AuthService", () => {
                     emailOrUsername: faker.internet.email() + "&",
                     password,
                 }),
-            ).rejects.toThrowError("Invalid email");
+            ).rejects.toThrow("Invalid email");
         });
 
         it("should throw a bad request exception if the username is malformed", async () => {
@@ -272,7 +254,7 @@ describe("AuthService", () => {
                     emailOrUsername: "username&",
                     password,
                 }),
-            ).rejects.toThrowError("Invalid username");
+            ).rejects.toThrow("Invalid username");
         });
 
         it("should throw an error if the user is not confirmed", async () => {
@@ -288,7 +270,7 @@ describe("AuthService", () => {
                     emailOrUsername: email2,
                     password,
                 }),
-            ).rejects.toThrowError(
+            ).rejects.toThrow(
                 "Please confirm your email, a new email has been sent",
             );
         });
@@ -323,7 +305,7 @@ describe("AuthService", () => {
         it("should throw an error if the token is invalid", async () => {
             await expect(
                 authService.refreshTokenAccess(token + "1"),
-            ).rejects.toThrowError("Invalid token");
+            ).rejects.toThrow("Invalid token");
         });
     });
 
@@ -347,32 +329,29 @@ describe("AuthService", () => {
                 await cacheManager.get(`blacklist:${id}:${tokenId}`),
             ).toBeDefined();
 
-            await expect(
-                authService.refreshTokenAccess(token),
-            ).rejects.toThrowError("Invalid token");
+            await expect(authService.refreshTokenAccess(token)).rejects.toThrow(
+                "Invalid token",
+            );
         });
     });
 
     describe("reset password email", () => {
         it("should send the reset password email", async () => {
-            jest.spyOn(
-                mailerService,
-                "sendResetPasswordEmail",
-            ).mockImplementation();
-
             const message = await authService.resetPasswordEmail({ email });
             expect(message.message).toStrictEqual("Reset password email sent");
             expect(isUUID(message.id)).toBe(true);
-            expect(mailerService.sendResetPasswordEmail).toBeCalledTimes(1);
+            expect(emitted("user.reset_password")).toBe(1);
         });
 
         it("should not sent the reset password email", async () => {
+            mailerClient.emit.mockClear();
             const message = await authService.resetPasswordEmail({
                 email: faker.internet.email(),
             });
             expect(message.message).toStrictEqual("Reset password email sent");
             expect(isUUID(message.id)).toBe(true);
-            expect(mailerService.sendResetPasswordEmail).toBeCalledTimes(1);
+            // unknown email: same answer (no account enumeration), but no email
+            expect(emitted("user.reset_password")).toBe(0);
         });
     });
 
@@ -402,7 +381,7 @@ describe("AuthService", () => {
                     password1: newPassword,
                     password2: newPassword + "1",
                 }),
-            ).rejects.toThrowError("Passwords do not match");
+            ).rejects.toThrow("Passwords do not match");
         });
 
         it("should reset the password", async () => {
@@ -424,7 +403,7 @@ describe("AuthService", () => {
                     password1: newPassword,
                     password2: newPassword,
                 }),
-            ).rejects.toThrowError("Invalid token");
+            ).rejects.toThrow("Invalid token");
         });
 
         it("should throw an unauthorized exception if token has been used", async () => {
@@ -434,7 +413,7 @@ describe("AuthService", () => {
                     password1: newPassword,
                     password2: newPassword,
                 }),
-            ).rejects.toThrowError("Invalid credentials");
+            ).rejects.toThrow("Invalid credentials");
         });
 
         it("old password should not work", async () => {
@@ -443,7 +422,7 @@ describe("AuthService", () => {
                     emailOrUsername: email,
                     password,
                 }),
-            ).rejects.toThrowError("You changed your password recently");
+            ).rejects.toThrow("You changed your password recently");
         });
     });
 
@@ -456,7 +435,7 @@ describe("AuthService", () => {
                     password2: newPassword2 + "1",
                     password: newPassword,
                 }),
-            ).rejects.toThrowError("Passwords do not match");
+            ).rejects.toThrow("Passwords do not match");
         });
 
         it("should throw an error if the old password is incorrect", async () => {
@@ -466,7 +445,7 @@ describe("AuthService", () => {
                     password2: newPassword2,
                     password: newPassword + "1",
                 }),
-            ).rejects.toThrowError("Wrong password");
+            ).rejects.toThrow("Wrong password");
         });
 
         it("should throw an error if password is the same as the old password", async () => {
@@ -476,7 +455,7 @@ describe("AuthService", () => {
                     password2: newPassword,
                     password: newPassword,
                 }),
-            ).rejects.toThrowError("New password must be different");
+            ).rejects.toThrow("New password must be different");
         });
 
         it("should change the password", async () => {
@@ -498,12 +477,12 @@ describe("AuthService", () => {
                     emailOrUsername: email,
                     password: newPassword,
                 }),
-            ).rejects.toThrowError("You changed your password recently");
+            ).rejects.toThrow("You changed your password recently");
         });
     });
 
     afterAll(async () => {
-        await orm.getSchemaGenerator().dropSchema();
+        await orm.schema.drop();
         await orm.close(true);
         await module.close();
     });

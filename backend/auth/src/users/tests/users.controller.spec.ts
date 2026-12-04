@@ -1,50 +1,36 @@
 /*
+SPDX-License-Identifier: LGPL-3.0-or-later
 File Name: users.controller.spec.ts
 Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 Creation Date: 2023
 Description: Tests for users controller
 
+Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the 'Software'), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 */
 
-import { config } from "../../config";
+import { config } from "../../config/index.js";
 import { faker } from "@faker-js/faker";
 import { MikroORM } from "@mikro-orm/core";
 import { ConfigModule } from "@nestjs/config";
-import { UsersService } from "../users.service";
+import { UsersService } from "../users.service.js";
 import { MikroOrmModule } from "@mikro-orm/nestjs";
 import { CacheModule } from "@nestjs/cache-manager";
-import { UserEntity } from "../entities/user.entity";
-import { UsersController } from "../users.controller";
+import { UserEntity } from "../entities/user.entity.js";
+import { UsersController } from "../users.controller.js";
 import { Test, TestingModule } from "@nestjs/testing";
-import { CommonModule } from "../../common/common.module";
-import { validationSchema } from "../../config/config.schema";
-import { MikroOrmConfig } from "../../config/mikroorm.config";
-import { OAuthProvidersEnum } from "../enums/oauth-providers.enum";
-import { ResponseUserMapper } from "../mappers/response-user.mapper";
-import { OAuthProviderEntity } from "../entities/oauth-provider.entity";
-import { createResponseMock } from "../../common/tests/mocks/response.mock";
-import { AuthResponseUserMapper } from "../../auth/mappers/auth-response-user.mapper";
+import { CommonModule } from "../../common/common.module.js";
+import { validationSchema } from "../../config/config.schema.js";
+import { MikroOrmConfig } from "../../config/mikroorm.config.js";
+import { OAuthProvidersEnum } from "../enums/oauth-providers.enum.js";
+import { ResponseUserMapper } from "../mappers/response-user.mapper.js";
+import { OAuthProviderEntity } from "../entities/oauth-provider.entity.js";
+import { createResponseMock } from "../../common/tests/mocks/response.mock.js";
+import { AuthResponseUserMapper } from "../../auth/mappers/auth-response-user.mapper.js";
 
 describe("UsersController", () => {
+    // user.deleted events sent to the other services
+    const natsClient = { emit: vi.fn() };
     let module: TestingModule,
         service: UsersService,
         controller: UsersController,
@@ -74,14 +60,18 @@ describe("UsersController", () => {
                 MikroOrmModule.forFeature([UserEntity, OAuthProviderEntity]),
                 CommonModule,
             ],
-            providers: [UsersService, CommonModule],
+            providers: [
+                UsersService,
+                CommonModule,
+                { provide: "NATS_CLIENT", useValue: natsClient },
+            ],
             controllers: [UsersController],
         }).compile();
 
         service = module.get<UsersService>(UsersService);
         controller = module.get<UsersController>(UsersController);
         orm = module.get<MikroORM>(MikroORM);
-        await orm.getSchemaGenerator().createSchema();
+        await orm.schema.create();
 
         user = await service.create(
             OAuthProvidersEnum.LOCAL,
@@ -241,7 +231,7 @@ describe("UsersController", () => {
     });
 
     afterAll(async () => {
-        await orm.getSchemaGenerator().dropSchema();
+        await orm.schema.drop();
         await orm.close(true);
         await module.close();
     });

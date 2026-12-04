@@ -1,48 +1,33 @@
 /*
+SPDX-License-Identifier: LGPL-3.0-or-later
 File Name: auth.module.ts
 Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 Creation Date: 2023
 Description: Module for auth
 
+Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the 'Software'), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 */
 
-import { config } from "./config";
+import { config } from "./config/index.js";
 import { Module } from "@nestjs/common";
 import { APP_GUARD } from "@nestjs/core";
-import { AppService } from "./app.service";
-import { JwtModule } from "./jwt/jwt.module";
+import { AppService } from "./app.service.js";
+import { JwtModule } from "./jwt/jwt.module.js";
 import { ConfigModule } from "@nestjs/config";
-import { AuthModule } from "./auth/auth.module";
-import { UsersModule } from "./users/users.module";
+import { AuthModule } from "./auth/auth.module.js";
+import { UsersModule } from "./users/users.module.js";
 import { MikroOrmModule } from "@mikro-orm/nestjs";
-import { CacheConfig } from "./config/cache.config";
+import { CacheConfig } from "./config/cache.config.js";
 import { CacheModule } from "@nestjs/cache-manager";
 import { ThrottlerModule } from "@nestjs/throttler";
-import { AuthGuard } from "./auth/guards/auth.guard";
-import { CommonModule } from "./common/common.module";
-import { Oauth2Module } from "./oauth2/oauth2.module";
-import { validationSchema } from "./config/config.schema";
-import { MikroOrmConfig } from "./config/mikroorm.config";
-import { ThrottlerConfig } from "./config/throttler.config";
+import { AuthGuard } from "./auth/guards/auth.guard.js";
+import { CommonModule } from "./common/common.module.js";
+import { Oauth2Module } from "./oauth2/oauth2.module.js";
+import { validationSchema } from "./config/config.schema.js";
+import { MikroOrmConfig } from "./config/mikroorm.config.js";
+import { ThrottlerConfig } from "./config/throttler.config.js";
+import { HealthController } from "./health.controller.js";
 
 @Module({
     imports: [
@@ -70,6 +55,7 @@ import { ThrottlerConfig } from "./config/throttler.config";
         JwtModule,
         Oauth2Module,
     ],
+    controllers: [HealthController],
     providers: [
         AppService,
         {

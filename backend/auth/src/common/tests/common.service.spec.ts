@@ -1,9 +1,13 @@
-import { EntityMock } from "./mocks/entity.mock";
-import { CommonService } from "../common.service";
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Copyright (c) 2023 Afonso Barracha
+// Copyright (c) 2023 Tux Inc.
+
+import { EntityMock } from "./mocks/entity.mock.js";
+import { CommonService } from "../common.service.js";
 import { Test, TestingModule } from "@nestjs/testing";
 import { EntityRepository } from "@mikro-orm/postgresql";
 import { InternalServerErrorException } from "@nestjs/common";
-import { EntityRepositoryMock } from "./mocks/entity-repository.mock";
+import { EntityRepositoryMock } from "./mocks/entity-repository.mock.js";
 
 describe("CommonService", () => {
     let service: CommonService;
@@ -17,24 +21,24 @@ describe("CommonService", () => {
     });
 
     describe("entity validation", () => {
-        it("should throw a BadRequestException with one error", () => {
+        it("should throw a BadRequestException with one error", async () => {
             const invalidEntity = new EntityMock("a!_a9{");
-            expect(service.validateEntity(invalidEntity)).rejects.toThrowError(
+            await expect(service.validateEntity(invalidEntity)).rejects.toThrow(
                 "name must not have special characters",
             );
         });
 
-        it("should throw a BadRequestException with multiple", () => {
+        it("should throw a BadRequestException with multiple", async () => {
             const invalidEntity = new EntityMock("a!");
             invalidEntity.id = "invalid id";
-            expect(service.validateEntity(invalidEntity)).rejects.toThrowError(
+            await expect(service.validateEntity(invalidEntity)).rejects.toThrow(
                 "id must be a UUID,\nname must not have special characters,\nname must be longer than or equal to 3 characters",
             );
         });
 
-        it("should not throw a BadRequestException", () => {
+        it("should not throw a BadRequestException", async () => {
             const validEntity = new EntityMock("Valid Name");
-            expect(
+            await expect(
                 service.validateEntity(validEntity),
             ).resolves.toBeUndefined();
         });
@@ -55,10 +59,10 @@ describe("CommonService", () => {
         it("should throw a ConflictException if code is correct", async () => {
             await expect(
                 service.throwDuplicateError(mockPromise("23505")),
-            ).rejects.toThrowError("Duplicated value in database");
+            ).rejects.toThrow("Duplicated value in database");
             await expect(
                 service.throwDuplicateError(mockPromise("23514")),
-            ).rejects.toThrowError("mock error");
+            ).rejects.toThrow("mock error");
         });
 
         it("should throw a InternalServerErrorException", async () => {
@@ -69,38 +73,40 @@ describe("CommonService", () => {
     });
 
     describe("entity actions", () => {
-        const repository =
-            new EntityRepositoryMock() as unknown as EntityRepository<EntityMock>;
+        const mock = new EntityRepositoryMock();
+        const repository = mock as unknown as EntityRepository<EntityMock>;
         const entity = new EntityMock("Valid Name");
 
         it("check entity existence", () => {
             expect(() =>
                 service.checkEntityExistence(entity, "Entity"),
             ).not.toThrow();
-            expect(() =>
-                service.checkEntityExistence(null, "Entity"),
-            ).toThrowError("Entity not found");
+            expect(() => service.checkEntityExistence(null, "Entity")).toThrow(
+                "Entity not found",
+            );
             expect(() =>
                 service.checkEntityExistence(undefined, "Entity"),
-            ).toThrowError("Entity not found");
+            ).toThrow("Entity not found");
         });
 
         it("save entity", async () => {
             await service.saveEntity(repository, entity);
-            expect(repository.flush).toBeCalledTimes(1);
+            expect(mock.em.flush).toHaveBeenCalledTimes(1);
 
             await service.saveEntity(repository, entity, true);
-            expect(repository.persist).toBeCalledTimes(1);
-            expect(repository.flush).toBeCalledTimes(2);
+            expect(mock.em.persist).toHaveBeenCalledTimes(1);
+            expect(mock.em.flush).toHaveBeenCalledTimes(2);
 
             await expect(
                 service.saveEntity(repository, new EntityMock("a!cc")),
-            ).rejects.toThrowError("name must not have special characters");
+            ).rejects.toThrow("name must not have special characters");
         });
 
         it("remove entity", async () => {
+            mock.em.flush.mockClear();
             await service.removeEntity(repository, entity);
-            expect(repository.removeAndFlush).toBeCalledTimes(1);
+            expect(mock.em.remove).toHaveBeenCalledWith(entity);
+            expect(mock.em.flush).toHaveBeenCalledTimes(1);
         });
     });
 

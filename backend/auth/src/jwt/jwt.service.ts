@@ -1,28 +1,12 @@
 /*
+SPDX-License-Identifier: LGPL-3.0-or-later
 File Name: jwt.service.ts
 Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 Creation Date: 2023
 Description: JWT service
 
+Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the 'Software'), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 */
 
 import {
@@ -34,20 +18,22 @@ import {
 import {
     IAccessPayload,
     IAccessToken,
-} from "./interfaces/access-token.interface";
+} from "./interfaces/access-token.interface.js";
 import {
     IRefreshPayload,
     IRefreshToken,
-} from "./interfaces/refresh-token.interface";
-import { v4 } from "uuid";
-import * as jwt from "jsonwebtoken";
-import { logger } from "@mikro-orm/nestjs";
+} from "./interfaces/refresh-token.interface.js";
+import { randomUUID } from "crypto";
+import jwt from "jsonwebtoken";
 import { ConfigService } from "@nestjs/config";
-import { TokenTypeEnum } from "./enums/token-type.enum";
-import { CommonService } from "../common/common.service";
-import { IJwt } from "../config/interfaces/jwt.interface";
-import { IUser } from "../users/interfaces/user.interface";
-import { IEmailPayload, IEmailToken } from "./interfaces/email-token.interface";
+import { TokenTypeEnum } from "./enums/token-type.enum.js";
+import { CommonService } from "../common/common.service.js";
+import { IJwt } from "../config/interfaces/jwt.interface.js";
+import { IUser } from "../users/interfaces/user.interface.js";
+import {
+    IEmailPayload,
+    IEmailToken,
+} from "./interfaces/email-token.interface.js";
 
 /* The JwtService class is responsible for generating and verifying JSON Web
 Tokens (JWTs) for different token types. */
@@ -183,7 +169,7 @@ export class JwtService {
      * @param {string} [tokenId] - The `tokenId` parameter is an optional string
      * that represents the unique identifier for the token. It is used in the case
      * of refresh tokens to track and manage the validity of the token. If a
-     * `tokenId` is not provided, a new one will be generated using the `v4()`
+     * `tokenId` is not provided, a new one will be generated using the `randomUUID()`
      * function from
      * @returns a Promise that resolves to a string.
      */
@@ -196,12 +182,14 @@ export class JwtService {
         const jwtOptions: jwt.SignOptions = {
             issuer: this.issuer,
             subject: user.email,
-            // audience: domain ?? this.domain,
+            // Always the configured frontend domain, never the request Origin
+            // (chosen by the client): tokens are only valid for this audience.
+            audience: this.domain,
             algorithm: "HS256",
         };
 
         switch (tokenType) {
-            case TokenTypeEnum.ACCESS:
+            case TokenTypeEnum.ACCESS: {
                 const { privateKey, time: accessTime } = this.jwtConfig.access;
                 return this.commonService.throwInternalError(
                     JwtService.generateTokenAsync({ id: user.id }, privateKey, {
@@ -210,7 +198,8 @@ export class JwtService {
                         algorithm: "RS256",
                     }),
                 );
-            case TokenTypeEnum.REFRESH:
+            }
+            case TokenTypeEnum.REFRESH: {
                 const { secret: refreshSecret, time: refreshTime } =
                     this.jwtConfig.refresh;
                 return this.commonService.throwInternalError(
@@ -218,7 +207,7 @@ export class JwtService {
                         {
                             id: user.id,
                             version: user.credentials.version,
-                            tokenId: tokenId ?? v4(),
+                            tokenId: tokenId ?? randomUUID(),
                         },
                         refreshSecret,
                         {
@@ -227,8 +216,9 @@ export class JwtService {
                         },
                     ),
                 );
+            }
             case TokenTypeEnum.CONFIRMATION:
-            case TokenTypeEnum.RESET_PASSWORD:
+            case TokenTypeEnum.RESET_PASSWORD: {
                 const { secret, time } = this.jwtConfig[tokenType];
                 return this.commonService.throwInternalError(
                     JwtService.generateTokenAsync(
@@ -240,6 +230,7 @@ export class JwtService {
                         },
                     ),
                 );
+            }
         }
     }
 
@@ -261,11 +252,11 @@ export class JwtService {
     >(token: string, tokenType: TokenTypeEnum): Promise<T> {
         const jwtOptions: jwt.VerifyOptions = {
             issuer: this.issuer,
-            // audience: new RegExp(this.domain), // ENABLE FOR PRODUCTION
+            audience: this.domain,
         };
 
         switch (tokenType) {
-            case TokenTypeEnum.ACCESS:
+            case TokenTypeEnum.ACCESS: {
                 const { publicKey, time: accessTime } = this.jwtConfig.access;
                 return JwtService.throwBadRequest(
                     JwtService.verifyTokenAsync(token, publicKey, {
@@ -274,9 +265,10 @@ export class JwtService {
                         algorithms: ["RS256"],
                     }),
                 );
+            }
             case TokenTypeEnum.REFRESH:
             case TokenTypeEnum.CONFIRMATION:
-            case TokenTypeEnum.RESET_PASSWORD:
+            case TokenTypeEnum.RESET_PASSWORD: {
                 const { secret, time } = this.jwtConfig[tokenType];
                 return JwtService.throwBadRequest(
                     JwtService.verifyTokenAsync(token, secret, {
@@ -285,6 +277,7 @@ export class JwtService {
                         algorithms: ["HS256"],
                     }),
                 );
+            }
         }
     }
 

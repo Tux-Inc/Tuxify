@@ -1,14 +1,62 @@
 {
-  "name": "tuxify-common",
-  "version": "1.0.0",
-  "description": "Tuxify shared functionalities including types and utilities",
-  "types": "index.d.ts",
-  "scripts": {
-    "build": "tsc"
-  },
-  "author": "Neeptossss",
-  "license": "ISC",
-  "devDependencies": {
-    "typescript": "^4.0.5"
-  }
+    "name": "@tuxify/common",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "description": "Types and DTOs shared by the Tuxify services",
+    "license": "MIT",
+    "main": "dist/index.js",
+    "types": "dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "default": "./dist/index.js"
+        },
+        "./telemetry": "./dist/telemetry/register.js",
+        "./package.json": "./package.json"
+    },
+    "files": [
+        "dist"
+    ],
+    "scripts": {
+        "build": "tsc -p tsconfig.json",
+        "prepare": "tsc -p tsconfig.json",
+        "test": "tsc -p tsconfig.test.json && node --test --test-reporter=spec \"dist-test/**/*.test.js\""
+    },
+    "dependencies": {
+        "@opentelemetry/api": "catalog:",
+        "@opentelemetry/sdk-node": "catalog:",
+        "@opentelemetry/exporter-trace-otlp-http": "catalog:",
+        "@opentelemetry/exporter-metrics-otlp-http": "catalog:",
+        "@opentelemetry/sdk-metrics": "catalog:",
+        "@opentelemetry/instrumentation": "catalog:",
+        "@opentelemetry/instrumentation-http": "catalog:",
+        "@opentelemetry/instrumentation-express": "catalog:",
+        "@opentelemetry/instrumentation-undici": "catalog:",
+        "@opentelemetry/instrumentation-pg": "catalog:",
+        "@opentelemetry/instrumentation-mongoose": "catalog:",
+        "@opentelemetry/instrumentation-nestjs-core": "catalog:",
+        "zod": "catalog:"
+    },
+    "devDependencies": {
+        "@opentelemetry/sdk-trace": "catalog:",
+        "@nats-io/jetstream": "catalog:",
+        "@nats-io/kv": "catalog:",
+        "@nestjs/common": "catalog:",
+        "@nestjs/core": "catalog:",
+        "@nestjs/microservices": "catalog:",
+        "@types/node": "catalog:",
+        "@nats-io/transport-node": "catalog:",
+        "reflect-metadata": "catalog:",
+        "rxjs": "catalog:",
+        "typescript": "catalog:"
+    },
+    "peerDependencies": {
+        "@nats-io/jetstream": "^3.0.0",
+        "@nats-io/kv": "^3.0.0",
+        "@nestjs/common": "^12.0.0",
+        "@nestjs/microservices": "^12.0.0",
+        "@nats-io/transport-node": "^3.0.0",
+        "rxjs": "^7.0.0"
+    }
 }

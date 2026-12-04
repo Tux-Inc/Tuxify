@@ -1,28 +1,12 @@
 /*
+SPDX-License-Identifier: LGPL-3.0-or-later
 File Name: config.schema.ts
 Author: Gwenaël Hubler, Stephane Fievez, Roman Lopes, Alexandre Kévin De Freitas Martins, Bouna Diallo
 Creation Date: 2023
 Description: Schema for the config file
 
+Copyright (c) 2023 Afonso Barracha
 Copyright (c) 2023 Tux Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the 'Software'), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
 */
 
 import Joi from "joi";
@@ -41,7 +25,6 @@ export const validationSchema = Joi.object({
     POSTGRES_USER: Joi.string().required(),
     POSTGRES_PASSWORD: Joi.string().required(),
     POSTGRES_DB: Joi.string().required(),
-    REDIS_HOST: Joi.string().required(),
     JWT_ACCESS_TIME: Joi.number().required(),
     JWT_CONFIRMATION_SECRET: Joi.string().required(),
     JWT_CONFIRMATION_TIME: Joi.number().required(),
@@ -51,6 +34,10 @@ export const validationSchema = Joi.object({
     JWT_REFRESH_TIME: Joi.number().required(),
     REFRESH_COOKIE: Joi.string().required(),
     COOKIE_SECRET: Joi.string().required(),
+    JWT_ACCESS_PRIVATE_KEY: Joi.string().optional(),
+    JWT_ACCESS_PRIVATE_KEY_FILE: Joi.string().optional(),
+    JWT_ACCESS_PUBLIC_KEY: Joi.string().optional(),
+    JWT_ACCESS_PUBLIC_KEY_FILE: Joi.string().optional(),
     NESTSV_AUTH_THROTTLE_TTL: Joi.number().required(),
     NESTSV_AUTH_THROTTLE_LIMIT: Joi.number().required(),
     MICROSOFT_CLIENT_ID: Joi.string().optional(),
@@ -61,4 +48,9 @@ export const validationSchema = Joi.object({
     FACEBOOK_CLIENT_SECRET: Joi.string().optional(),
     GH_CLIENT_ID: Joi.string().optional(),
     GH_CLIENT_SECRET: Joi.string().optional(),
+    OAUTH_APP_REDIRECT: Joi.string().uri().optional(),
+    APPLE_CLIENT_ID: Joi.string().optional(),
+    APPLE_TEAM_ID: Joi.string().optional(),
+    APPLE_KEY_ID: Joi.string().optional(),
+    APPLE_PRIVATE_KEY: Joi.string().optional(),
 });
