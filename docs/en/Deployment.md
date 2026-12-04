@@ -1,3 +1,5 @@
+[Français](../fr/Deploiement.md) · **English**
+
 # Deployment
 
 Tuxify runs on a k3s cluster (Traefik) behind Cloudflare. Every push to
@@ -8,10 +10,10 @@ Cloudflare (proxy, TLS)
    │  https://tuxify.tux-inc.com
    ▼
 Traefik (k3s) ── tuxify.tux-inc.fr, www.* ──► 301 to tuxify.tux-inc.com
-   ├─ /api/auth/*  ─► auth        (Fastify)        ─┐
-   ├─ /api/*       ─► gateway     (prefix removed) ─┤ NATS (token)
-   └─ /*           ─► web         (static site, nginx)
-                                                    │
+   ├─ /api/auth/*, /api/users/*  ─► auth     (Fastify)        ─┐
+   ├─ /api/*                     ─► gateway  (prefix removed) ─┤ NATS (token)
+   └─ /*                         ─► web      (static site, nginx)
+                                                               │
    providers · flows · mailer · google · github · microsoft
    Postgres (tuxify + providers) · MongoDB (flows) · NATS JetStream (auth KV, flow runs)
 ```
@@ -142,7 +144,8 @@ Microsoft Graph subscriptions are created by the service with
 
 ## First deployment
 
-Merge into `main` (or re-run the last "Build and push the images"). Then:
+Merge into `main` (or re-run the last "Build and push the images"), as
+described in [Release process](Release-process.md). Then:
 
 ```bash
 kubectl -n tuxify-prod get pods                 # 13 pods Running 1/1
@@ -157,7 +160,7 @@ providers apply their migrations when they start.
 ## Mobile beta (Google Play, TestFlight)
 
 `.github/workflows/mobile.yaml` builds the signed apps and uploads them to the
-test tracks, on a `v*` tag (`git tag v1.2.0 && git push origin v1.2.0`, the
+test tracks, on a `vX.Y.Z` tag (`git tag v1.2.0 && git push origin v1.2.0`, the
 version shown in the stores) or by hand (Actions → Mobile beta). The build
 number is the run number of the workflow. Each job checks its secrets first
 and stops with a notice when they are missing.

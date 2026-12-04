@@ -5,7 +5,7 @@ a flow starts from an action (a new email in Gmail, a new task in Microsoft
 To Do...) and runs reactions (send an email, add a calendar event, create a
 GitHub issue...) with the data of the previous steps.
 
-- `frontend/`: web and mobile application (Nuxt 3, Nuxt UI, Capacitor)
+- `frontend/`: web and mobile application (Nuxt 4, Nuxt UI 4, Capacitor 9)
 - `backend/`: NestJS microservices that talk over NATS: `gateway` (public
   API), `auth`, `flows`, `providers`, `mailer` and one service per
   external provider (`external-providers/google`, `github`, `microsoft`)
@@ -151,7 +151,15 @@ Production runs on a k3s cluster behind Cloudflare, at
 https://tuxify.tux-inc.com (the API under `/api`). Every pull request is
 checked by `.github/workflows/ci.yaml`; every push to `main` builds the images
 and deploys them. Setup, secrets, operations and backups:
-[docs/deployment.md](docs/deployment.md).
+[docs/en/Deployment.md](docs/en/Deployment.md).
+
+## Documentation
+
+The documentation, in English and French, is in [docs/](docs/Home.md):
+architecture, flows engine, API, security, mobile app, how to add a provider,
+tests, guidelines, deployment and releases. It is mirrored to the
+[wiki](https://github.com/Tux-Inc/Tuxify/wiki) on every change on `main`
+(edit it in `docs/`, through a pull request).
 
 ## Contributors
 

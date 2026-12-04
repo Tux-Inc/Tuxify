@@ -179,10 +179,10 @@ upload key when `ANDROID_UPLOAD_KEYSTORE_PATH` and its passwords are set),
 `xcodebuild ... MARKETING_VERSION=1.2.0 CURRENT_PROJECT_VERSION=42`. Every
 pull request builds both apps (CI jobs *Android* and *iOS*).
 
-The restricted beta goes through `.github/workflows/mobile.yaml`: on a `v*`
+The restricted beta goes through `.github/workflows/mobile.yaml`: on a `vX.Y.Z`
 tag or by hand, it builds the signed apps and uploads them to the Google Play
 internal track and to TestFlight with fastlane (`fastlane/Fastfile`). Secrets
-and variables: `docs/deployment.md`, "Mobile beta".
+and variables: `docs/en/Deployment.md`, "Mobile beta".
 
 ## License
 

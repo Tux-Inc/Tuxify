@@ -105,6 +105,22 @@ jobs:
                       exit 1
                   fi
 
+    docs:
+        name: Documentation (links)
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v7
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+
+            - name: Check the links and page names
+              run: node .github/scripts/docs-wiki.mjs check
+
     android:
         name: Android (debug build)
         runs-on: ubuntu-latest
